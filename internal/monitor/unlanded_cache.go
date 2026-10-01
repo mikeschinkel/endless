@@ -545,7 +545,7 @@ func storeUnlanded(ctx context.Context, worktreeDir, base string, commits []stri
 		return
 	}
 	if err := c.writeEntry(baseTip, head, commits); err != nil {
-		recordUnlandedCacheFault(c.dir, err)
+		recordUnlandedCacheFault(worktreeDir, c.dir, err)
 	}
 }
 
@@ -556,12 +556,18 @@ func storeUnlanded(ctx context.Context, worktreeDir, base string, commits []stri
 // is one condition with one remedy, and a pass over 135 worktrees must not raise
 // 135 incidents about it. This mirrors recordDefaultBranchFault's treatment of a
 // resolver that will never succeed.
-func recordUnlandedCacheFault(dir string, err error) {
+// originDir is the repository or worktree the write was for, and is used ONLY
+// for attribution; the fingerprint stays the cache directory, because one
+// unwritable directory is one condition however many worktrees met it. The two
+// are different paths, so the origin cannot be derived from the fingerprint —
+// hence the second parameter (E-2128).
+func recordUnlandedCacheFault(originDir, dir string, err error) {
 	if errors.Is(err, ErrGitInterrupted) {
 		return
 	}
 	faults.Record(faults.Fault{
 		Code:        faults.ErrCodeUnlandedCacheUnwritable,
+		ProjectID:   projectIDForDir(originDir),
 		Source:      "worktree:unlanded-cache",
 		Fingerprint: dir,
 		Summary:     "the unlanded-verdict cache cannot be written, so every worktree reads as not yet determined",
@@ -639,4 +645,24 @@ func writeFileAtomic(path string, data []byte) error {
 		return err
 	}
 	return nil
+}
+
+// projectIDForDir names the registered project enclosing dir, or 0.
+//
+// Zero is a legitimate answer and the reason this returns no error: attribution
+// is a refinement of a fault report, so a fault that cannot say where it happened
+// must still be recorded. The faults package says the same thing from its side —
+// its ProjectResolver documents (0, "") as an answer rather than a failure — and
+// 0 reaches the row as SQL NULL, which is honest, where a guessed id would not be.
+//
+// Read-only by construction: ProjectForDir walks up and never mints a project
+// row, unlike the otherwise-identical ProjectIDForPath. Minting one as the side
+// effect of recording a diagnostic would be a considerably worse bug than the one
+// being reported.
+func projectIDForDir(dir string) int64 {
+	id, _, err := ProjectForDir(dir)
+	if err != nil {
+		return 0
+	}
+	return id
 }

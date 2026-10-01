@@ -157,6 +157,8 @@ mon TestRefreshRecordsAnUnresolvableBaseWithoutFailingTheSweep \
     "one project's unresolvable base records ERR-0011 and does not fail the sweep"
 mon TestRefreshSkipsAProjectWithNoTaskWorktrees \
     "a project with no task worktrees is skipped before any git call runs"
+mon TestFaultsAreAttributedToTheRepositoryTheyAreAbout \
+    "a fault names the repository it is about, not the project the process is in"
 
 go_claim ./internal/sessionstatuscmd/ TestUnsettledMark \
     "all four column states, with ~ outranking ◆ on an uncomputed row"

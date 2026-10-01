@@ -103,15 +103,33 @@ func ProjectByName(name string) (id int64, resolved string, err error) {
 // for a read view, which would mint a project row every time someone ran it in
 // the wrong directory.
 func ProjectForCwd() (id int64, name string, err error) {
-	db, err := DB()
-	if err != nil {
-		return 0, "", err
-	}
 	cwd, err := os.Getwd()
 	if err != nil {
 		return 0, "", err
 	}
-	dir, err := ResolvedProjectPath(cwd)
+	return ProjectForDir(cwd)
+}
+
+// ProjectForDir is ProjectForCwd for a directory the caller names rather than
+// the one the process happens to be standing in.
+//
+// Extracted because a BACKGROUND JOB attributing a diagnostic has the same
+// question and the opposite default (E-2128). The job sweeps every registered
+// project, so the directory it is reporting about is almost never the one the
+// process is running in: a fault recorded through the cwd fallback lands on the
+// project whose monitor pane happens to be open, naming an innocent project in
+// `endless errors` while the one with the condition shows nothing. Two surfaces
+// then disagree about whether anything is wrong, which is worse than either
+// answer alone.
+//
+// Every property of ProjectForCwd holds here — it walks up, it is read-only, and
+// it never mints a project row — because this IS that function's body.
+func ProjectForDir(dir string) (id int64, name string, err error) {
+	db, err := DB()
+	if err != nil {
+		return 0, "", err
+	}
+	dir, err = ResolvedProjectPath(dir)
 	if err != nil {
 		return 0, "", err
 	}
@@ -127,7 +145,7 @@ func ProjectForCwd() (id int64, name string, err error) {
 	case VerdictDisallowed:
 		return 0, "", fmt.Errorf("%w: %s cannot be an Endless project (%s is %s)", ErrNoProject, cwd, v.At, v.Rule)
 	}
-	return 0, "", fmt.Errorf("%w: no registered project encloses %s", ErrNoProject, cwd)
+	return 0, "", fmt.Errorf("%w: no registered project encloses %s", ErrNoProject, dir)
 }
 
 // ProjectStatusRows returns every non-terminal task of one project in the

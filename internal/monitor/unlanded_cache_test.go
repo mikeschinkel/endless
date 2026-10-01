@@ -927,3 +927,50 @@ func TestRefreshSkipsAProjectWithNoTaskWorktrees(t *testing.T) {
 		}
 	})
 }
+
+// TestFaultsAreAttributedToTheRepositoryTheyAreAbout is the mis-attribution
+// E-2128 shipped, found on use.
+//
+// The job sweeps every registered project, so the directory a diagnostic is ABOUT
+// is almost never the one the process is running in. Both recorders named no
+// project, which sent the fault through the resolver's cwd fallback and attributed
+// it to whichever project the monitor pane happened to be open on. The observable
+// symptom was two surfaces disagreeing: `endless errors show` printed "no errors"
+// from inside one project while the status line reported an error belonging to
+// another.
+//
+// Driven through the real recorders rather than through projectIDForDir, because
+// the defect was never in the lookup — it was that neither recorder asked.
+func TestFaultsAreAttributedToTheRepositoryTheyAreAbout(t *testing.T) {
+	db := bindFaultsForTest(t)
+	t.Cleanup(SetTestDB(db))
+	resetDefaultBranchCache()
+	t.Cleanup(resetDefaultBranchCache)
+
+	// Two registered projects. The fault is about the SECOND; nothing about this
+	// test runs in either, which is the point.
+	subject := fixtureRepo(t, "develop") // no resolvable default branch
+	mustGit(t, subject, "worktree", "add", "-b", "task/1",
+		filepath.Join(subject, ".endless", "worktrees", "e-1"), "develop")
+	for id, path := range map[int64]string{1: t.TempDir(), 2: subject} {
+		if _, err := db.Exec(
+			`INSERT INTO projects (id, name, path, status, created_at, updated_at)
+			 VALUES (?, ?, ?, 'active', '2026-01-01T00:00:00', '2026-01-01T00:00:00')`,
+			id, "proj"+strconv.FormatInt(id, 10), path,
+		); err != nil {
+			t.Fatalf("seed project %d: %v", id, err)
+		}
+	}
+
+	if err := RefreshUnlandedCache(context.Background(), subject); err != nil {
+		t.Fatalf("RefreshUnlandedCache: %v", err)
+	}
+
+	incidents := listIncidents(t)
+	if len(incidents) != 1 {
+		t.Fatalf("got %d incidents, want exactly 1: %+v", len(incidents), incidents)
+	}
+	if got := incidents[0].ProjectID; got != 2 {
+		t.Errorf("fault attributed to project %d, want 2 — the repository it is about", got)
+	}
+}

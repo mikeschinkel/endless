@@ -73,7 +73,7 @@ func RefreshUnlandedCache(ctx context.Context, repoDir string) error {
 		// recompute every time. Correct, just not fast — so it is recorded once,
 		// against the directory, and the pass ends without an error the runner
 		// would back off or re-alarm on.
-		recordUnlandedCacheFault(cache.dir, err)
+		recordUnlandedCacheFault(repoDir, cache.dir, err)
 		return nil
 	}
 
@@ -100,7 +100,7 @@ func RefreshUnlandedCache(ctx context.Context, repoDir string) error {
 
 	if verdict := classifyBaseMovement(ctx, cache, repoDir, base, baseTip); verdict == baseRewritten {
 		if err = cache.flushSettled(); err != nil {
-			recordUnlandedCacheFault(cache.dir, err)
+			recordUnlandedCacheFault(repoDir, cache.dir, err)
 			return nil
 		}
 	}
@@ -113,7 +113,7 @@ func RefreshUnlandedCache(ctx context.Context, repoDir string) error {
 	// a cold start already has, and strictly better than readers trusting a tip
 	// the cache is no longer being written under.
 	if err = cache.writeWatermark(base, baseTip); err != nil {
-		recordUnlandedCacheFault(cache.dir, err)
+		recordUnlandedCacheFault(repoDir, cache.dir, err)
 		return nil
 	}
 
@@ -178,7 +178,14 @@ func recordRefreshDefaultBranchFault(repoDir string, err error) {
 		return
 	}
 	faults.Record(faults.Fault{
-		Code:        faults.ErrCodeDefaultBranchUnresolved,
+		Code: faults.ErrCodeDefaultBranchUnresolved,
+		// Attributed to the repository this is ABOUT, not to whichever project the
+		// process happens to be running in. The job sweeps every registered
+		// project, so the ambient fallback is wrong for all but one of them — and
+		// wrong in the way that is hardest to see, because `endless errors` scopes
+		// to the current project and would show nothing while the status line
+		// counted the incident (E-2128).
+		ProjectID:   projectIDForDir(repoDir),
 		Source:      "worktree:unlanded-cache",
 		Fingerprint: repoDir,
 		Summary: fmt.Sprintf(
