@@ -439,7 +439,7 @@ mark_src="$(cat "${WT}/internal/sessionstatuscmd/session_status.go")"
 assert_contains "~ is tested FIRST in the column" \
     "case !r.UnsettledKnown:" "${mark_src}"
 assert_contains "and the legend documents it like the other states" \
-    'undeterminedGlyph+" not yet determined"' "${mark_src}"
+    'legendEntry{undeterminedGlyph, "not yet determined"}' "${mark_src}"
 
 assert_contains "the job is wired by blank import, like the other three" \
     '_ "github.com/mikeschinkel/endless/internal/unlandedjob"' \
