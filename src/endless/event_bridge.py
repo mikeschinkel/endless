@@ -138,7 +138,7 @@ def resolve_actor(
     actor_kind: str,
     actor_id: str | None,
     session_id: str | None,
-    project: str,
+    project: str | None,
     prompt_verb: str | None = None,
 ) -> tuple[str, str, str | None]:
     """The actor an event this process emits is attributed to.
@@ -245,10 +245,10 @@ def project_root_for(project: str) -> str:
 
 def emit_event(
     kind: str,
-    project: str,
     entity_type: str,
     entity_id: str | int,
     payload: dict,
+    project: str | None = None,
     actor_kind: str = "cli",
     actor_id: str | None = None,
     session_id: str | None = None,
@@ -262,6 +262,12 @@ def emit_event(
 
     Returns the parsed JSON output (contains ts, kind, and
     optionally id for created tasks), or None if stdout was empty.
+
+    `project` names the project for an event that has no entity yet — a
+    create. An event about an existing task, decision or task question omits
+    it: endless-go takes the project, ledger and repo from the entity itself
+    (E-2216), so the caller's cwd never decides where that history is
+    recorded. A `project` passed for such an event is ignored there.
 
     `session_id` populates `actor.session_id` on the emitted event so
     events can be attributed to the session that caused them. When None,
@@ -295,7 +301,7 @@ def emit_event(
     node_id = _get_or_create_node_id()
     actor_kind, actor_id, session_id = resolve_actor(
         actor_kind, actor_id, session_id, project, prompt_verb)
-    if project_root is None:
+    if project_root is None and project is not None:
         project_root = project_root_for(project)
 
     # E-1429: refuse early with the friendly message if --db is required but
@@ -305,15 +311,17 @@ def emit_event(
     cmd = [
         event_bin, *config.go_db_context_args(), "event", "emit",
         "--kind", kind,
-        "--project", project,
         "--entity-type", entity_type,
         "--entity-id", str(entity_id),
         "--actor-kind", actor_kind,
         "--actor-id", actor_id,
         "--node-id", node_id,
-        "--project-root", project_root,
         "--payload", json.dumps(payload),
     ]
+    if project is not None:
+        cmd.extend(["--project", project])
+    if project_root is not None:
+        cmd.extend(["--project-root", project_root])
 
     if session_id:
         cmd.extend(["--session-id", session_id])

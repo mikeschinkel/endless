@@ -3236,10 +3236,8 @@ def remove_item(item_id: int, cascade: bool = False):
     # `--cascade` above is about CHILDREN and predates this.
     _refuse_removal_with_relations(item_id, cascade, removal_ids)
 
-    _, proj_name = _resolve_project(None)
     emit_event(
         kind="task.removed",
-        project=proj_name,
         entity_type="task",
         entity_id=str(item_id),
         payload={
@@ -3768,7 +3766,6 @@ def complete_item(item_id: int, outcome: str | None = None):
         )
         return
 
-    _, proj_name = _resolve_project(None)
     payload = {
         "old_status": row[0]["status"],
         "new_status": "confirmed",
@@ -3777,7 +3774,6 @@ def complete_item(item_id: int, outcome: str | None = None):
         payload["outcome"] = outcome
     emit_event(
         kind="task.status_changed",
-        project=proj_name,
         entity_type="task",
         entity_id=str(item_id),
         payload=payload,
@@ -3822,7 +3818,6 @@ def assume_item(item_id: int, outcome: str | None = None):
         )
         return
 
-    _, proj_name = _resolve_project(None)
     payload = {
         "old_status": row[0]["status"],
         "new_status": "assumed",
@@ -3831,7 +3826,6 @@ def assume_item(item_id: int, outcome: str | None = None):
         payload["outcome"] = outcome
     emit_event(
         kind="task.status_changed",
-        project=proj_name,
         entity_type="task",
         entity_id=str(item_id),
         payload=payload,
@@ -3884,7 +3878,6 @@ def mark_completed_item(item_id: int, outcome: str):
         )
         return
 
-    _, proj_name = _resolve_project(None)
     payload = {
         "old_status": row[0]["status"],
         "new_status": "completed",
@@ -3892,7 +3885,6 @@ def mark_completed_item(item_id: int, outcome: str):
     }
     emit_event(
         kind="task.status_changed",
-        project=proj_name,
         entity_type="task",
         entity_id=str(item_id),
         payload=payload,
@@ -3934,10 +3926,8 @@ def decline_item(item_id: int, reason: str):
         )
         return
 
-    _, proj_name = _resolve_project(None)
     emit_event(
         kind="task.status_changed",
-        project=proj_name,
         entity_type="task",
         entity_id=str(item_id),
         payload={
@@ -3998,14 +3988,13 @@ def _resolve_ratings(row, complexity: str | None, risk: str | None):
     return effective, changed
 
 
-def _emit_ratings(item_id: int, proj_name: str, changed: dict):
+def _emit_ratings(item_id: int, changed: dict):
     """Write rating changes as one task.fields_updated. No-op when empty."""
     if not changed:
         return
     from endless.event_bridge import emit_event
     emit_event(
         kind="task.fields_updated",
-        project=proj_name,
         entity_type="task",
         entity_id=str(item_id),
         payload={"fields": changed},
@@ -4118,12 +4107,11 @@ def submit_item(item_id: int, complexity: str | None = None,
     row = _read_for_rating(item_id)
     current = row["status"]
     effective, changed = _resolve_ratings(row, complexity, risk)
-    _, proj_name = _resolve_project(None)
 
     if current == "submitted":
         # Re-proposing ratings on an already-submitted task is a rating edit,
         # not a second submission.
-        _emit_ratings(item_id, proj_name, changed)
+        _emit_ratings(item_id, changed)
         if changed:
             _emit_field_changes(item_id, row["title"], [
                 (a, row[a], v) for a, v in changed.items()
@@ -4170,10 +4158,9 @@ def submit_item(item_id: int, complexity: str | None = None,
         "Submitting proposes both ratings for the user to ratify at approve.",
     )
 
-    _emit_ratings(item_id, proj_name, changed)
+    _emit_ratings(item_id, changed)
     emit_event(
         kind="task.status_changed",
-        project=proj_name,
         entity_type="task",
         entity_id=str(item_id),
         payload={
@@ -4287,15 +4274,13 @@ def approve_item(item_id: int, complexity: str | None = None,
         # the type the task now is.
         emit_event(
             kind="task.fields_updated",
-            project=proj_name,
             entity_type="task",
             entity_id=str(item_id),
             payload={"fields": {"type": target_type, "becomes": None}},
         )
-    _emit_ratings(item_id, proj_name, changed)
+    _emit_ratings(item_id, changed)
     emit_event(
         kind="task.status_changed",
-        project=proj_name,
         entity_type="task",
         entity_id=str(item_id),
         payload={
@@ -5346,7 +5331,7 @@ def _perform_claim_work(
     title: str | None,
     current_status: str,
     target_session: int | None,
-    proj_name: str,
+    proj_name: str | None = None,
     project_root: Path | None = None,
     unattended: bool = False,
     name_project: bool = False,
@@ -5379,11 +5364,11 @@ def _perform_claim_work(
     including ones that do have a session to name. This names the actor
     correctly for the one claim that genuinely has none.
 
-    `project_root` defaults to cwd's project, which is right for every
-    interactive claim. `session resume`'s task-less auto-claim (E-1918) passes
-    it explicitly: there the project is a property of the RESUMED session, and
-    the resuming shell can be standing anywhere. So does `task spawn` (E-2405),
-    whose project is the task's, and `name_project` then prints it above the
+    `project_root` defaults to the main checkout of the project that owns the
+    task, never the cwd's (E-2216): claiming a task from another project's
+    checkout must create its worktree in its own repo. `session resume`'s
+    task-less auto-claim (E-1918) passes it explicitly, and so does `task
+    spawn` (E-2405), whose `name_project` then prints the project above the
     worktree when it is not cwd's.
     """
     from endless.event_bridge import emit_event
@@ -5400,7 +5385,7 @@ def _perform_claim_work(
     # carrying real work, a DB/file plan mismatch, an undeletable branch),
     # the task's status is left untouched rather than stranded underway.
     if project_root is None:
-        project_root = _project_root()
+        project_root = _main_root_for_task(item_id) or _project_root()
     wt_path, created = create_task_worktree(item_id, project_root)
 
     rows: list[tuple[str, str]] = (
@@ -5410,7 +5395,6 @@ def _perform_claim_work(
     if current_status != "underway":
         emit_event(
             kind="task.status_changed",
-            project=proj_name,
             entity_type="task",
             entity_id=str(item_id),
             payload={
@@ -5425,7 +5409,6 @@ def _perform_claim_work(
     if target_session is not None:
         emit_event(
             kind="task.claimed",
-            project=proj_name,
             entity_type="task",
             entity_id=str(item_id),
             payload={"session_id": target_session},
@@ -5493,7 +5476,6 @@ def create_claimed_task_for_session(
         title=title,
         current_status="underway",
         target_session=session_id,
-        proj_name=project_name,
         project_root=project_root,
     )
     return item_id, wt_path
@@ -6351,7 +6333,6 @@ def bind_item(item_id: int) -> None:
 
     emit_event(
         kind="task.bound",
-        project=proj_name,
         entity_type="task",
         entity_id=str(item_id),
         payload={"session_id": target_session},
@@ -6573,11 +6554,9 @@ def _reopen_task_core(item_id: int, by: str | None = None) -> tuple[str, str, bo
     plan_present = bool(db.task_content(item_id).get("plan"))
     new_status = "revisit"
 
-    _, proj_name = _resolve_project(None)
 
     emit_event(
         kind="task.status_changed",
-        project=proj_name,
         entity_type="task",
         entity_id=str(item_id),
         payload={
@@ -7182,7 +7161,6 @@ def update_plan(
     if fields:
         emit_event(
             kind="task.fields_updated",
-            project=proj_name,
             entity_type="task",
             entity_id=str(item_id),
             payload={"fields": fields},
@@ -9319,7 +9297,6 @@ def move_task(
     root: bool = False,
     with_children: bool = False,
     children_of: int | None = None,
-    project_name: str | None = None,
 ):
     """Move tasks between parents, to root, or batch-move children."""
     # Validation: must specify exactly one destination
@@ -9381,30 +9358,44 @@ def move_task(
                 _NO_SUCH_ID_REMEDY,
             )
 
-        # Count children — parent_id, because this number previews the UPDATE
-        # below, which matches on parent_id (E-2161). `--children-of` re-parents
-        # rows; it must count exactly the rows it will write, not the wider set
-        # that merely renders under this task.
-        count = db.scalar(
-            "SELECT count(*) FROM live_tasks WHERE parent_id = ?",
+        # Children by parent_id, not effective parent (E-2161): `--children-of`
+        # re-parents the rows filed under this task, not the wider set that
+        # merely renders under it.
+        children = db.query(
+            "SELECT id, phase FROM live_tasks WHERE parent_id = ? ORDER BY id",
             (children_of,),
-        ) or 0
-        if count == 0:
+        )
+        if not children:
             click.echo(
                 bullet
                 + f" {task_id_display(children_of)} has no children to move."
             )
             return
 
-        # Move children
-        db.execute(
-            "UPDATE tasks SET parent_id = ? WHERE parent_id = ?",
-            (target_parent_id, children_of),
-        )
+        # Refuse up front what would refuse part-way: the moves below are one
+        # event each, so a maybe-phase child found third would leave two moved.
+        for child in children:
+            _reject_maybe_with_parent(child["phase"], target_parent_id)
+
+        # One task.moved per child (E-2216). This used to be a raw UPDATE, which
+        # recorded nothing in the ledger and skipped the executor's parent
+        # guards (cycle, same project).
+        from endless.event_bridge import emit_event
+        for child in children:
+            emit_event(
+                kind="task.moved",
+                entity_type="task",
+                entity_id=str(child["id"]),
+                payload={
+                    "old_parent_id": children_of,
+                    "new_parent_id": target_parent_id,
+                },
+            )
         dest = task_id_display(target_parent_id) if target_parent_id else "root"
         click.echo(
             bullet
-            + f" Moved {count} children of {task_id_display(children_of)} to {dest}"
+            + f" Moved {len(children)} children of "
+            + f"{task_id_display(children_of)} to {dest}"
         )
         return
 
@@ -9425,13 +9416,11 @@ def move_task(
     # (target_parent_id is None) is always fine.
     _reject_maybe_with_parent(row[0]["phase"], target_parent_id)
 
-    _, proj_name = _resolve_project(project_name)
     old_parent_id = row[0]["parent_id"]
 
     # Go executor handles circular reference check
     emit_event(
         kind="task.moved",
-        project=proj_name,
         entity_type="task",
         entity_id=str(item_id),
         payload={
@@ -9734,7 +9723,6 @@ def supersede_task(
         raise
 
     changes = []
-    _, proj_name = _resolve_project(None)
     # A status_changed event whose old and new are the same value would write a
     # no-op transition into the ledger and misreport a held status as a change,
     # so the held case routes any outcome through fields_updated instead — the
@@ -9749,7 +9737,6 @@ def supersede_task(
             payload[name] = outcome
         emit_event(
             kind="task.status_changed",
-            project=proj_name,
             entity_type="task",
             entity_id=str(old_id),
             payload=payload,
@@ -9758,7 +9745,6 @@ def supersede_task(
     elif outcome:
         emit_event(
             kind="task.fields_updated",
-            project=proj_name,
             entity_type="task",
             entity_id=str(old_id),
             payload={"fields": {name: outcome}},

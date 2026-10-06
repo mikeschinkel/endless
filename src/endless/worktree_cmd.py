@@ -4202,7 +4202,6 @@ def _record_only_landing(
 
     emit_event(
         kind="task.landed",
-        project=proj_name,
         entity_type="task",
         entity_id=str(item_id),
         payload={"merge_commit_sha": sha},
@@ -4225,7 +4224,6 @@ def _record_only_landing(
 
 def _record_landing(
     item_id: int,
-    proj_name: str,
     branch: str,
     base_branch: str,
     canonical: str,
@@ -4255,7 +4253,6 @@ def _record_landing(
     try:
         emit_event(
             kind="task.landed",
-            project=proj_name,
             entity_type="task",
             entity_id=str(item_id),
             payload={
@@ -5248,14 +5245,13 @@ def land_worktree(
                 str(e.stderr or e),
             )
 
-        _, proj_name = _resolve_project(None)
         item_id = int(canonical[2:])
         # E-1474: the ff-merge above already advanced main, so the land has
         # happened. _record_landing surfaces any task.landed emit failure as a
         # re-runnable "main advanced, recording failed" error rather than one
         # that implies nothing landed.
         _record_landing(
-            item_id, proj_name, branch, base_branch, canonical, merge_sha,
+            item_id, branch, base_branch, canonical, merge_sha,
             endless_go_bin=endless_go_bin,
         )
 

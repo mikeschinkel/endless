@@ -16,7 +16,6 @@ from endless.worktree_cmd import _record_landing
 def _args():
     return dict(
         item_id=1474,
-        proj_name="endless",
         branch="task/1474",
         base_branch="main",
         canonical="E-1474",

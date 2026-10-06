@@ -973,12 +973,10 @@ def _emit_task_status_change(
     plain recovery shell that has no Claude session of its own.
     """
     from endless.event_bridge import emit_event
-    from endless.task_cmd import _resolve_project, _emit_field_changes
+    from endless.task_cmd import _emit_field_changes
 
-    _, proj_name = _resolve_project(None)
     emit_event(
         kind="task.status_changed",
-        project=proj_name,
         entity_type="task",
         entity_id=str(task_id),
         payload={

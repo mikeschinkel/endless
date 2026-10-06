@@ -4283,14 +4283,11 @@ def task_start_deprecated(item_id):
               help="Move the task and all its descendants")
 @click.option("--children-of", type=TASK_ID, default=None,
               help="Move children of this task instead")
-@click.option("--project", default=None,
-              help="Project name (default: detect from cwd)")
-def task_move(item_id, parent, root, with_children, children_of, project):
+def task_move(item_id, parent, root, with_children, children_of):
     """Move a task to a new parent or to root."""
     from endless.task_cmd import move_task
     move_task(item_id=item_id, parent=parent, root=root,
-              with_children=with_children, children_of=children_of,
-              project_name=project)
+              with_children=with_children, children_of=children_of)
 
 
 @task_cmd.command("handoff")
