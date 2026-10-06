@@ -216,6 +216,9 @@ func execTaskCreated(db dbQuerier, evt *Event, emit DerivedEmitter) (*ExecuteRes
 	if err != nil {
 		return nil, err
 	}
+	if err := ValidateSameProjectParent(db, projectID, p.ParentID); err != nil {
+		return nil, err
+	}
 
 	sortOrder := p.SortOrder
 	if p.AfterID != nil {
@@ -331,6 +334,9 @@ func execTaskImported(db dbQuerier, evt *Event, emit DerivedEmitter) (*ExecuteRe
 
 	projectID, err := resolveProjectID(db, evt.Project)
 	if err != nil {
+		return nil, err
+	}
+	if err := ValidateSameProjectParent(db, projectID, p.ParentID); err != nil {
 		return nil, err
 	}
 
@@ -604,6 +610,13 @@ func execTaskFieldsUpdated(db dbQuerier, evt *Event, emit DerivedEmitter) (*Exec
 			if err := ValidateNoParentCycle(db, mustParseInt64(taskID), effParent); err != nil {
 				return nil, err
 			}
+			projectID, err := taskProjectID(db, taskID)
+			if err != nil {
+				return nil, err
+			}
+			if err := ValidateSameProjectParent(db, projectID, effParent); err != nil {
+				return nil, err
+			}
 		}
 	}
 
@@ -768,6 +781,13 @@ func execTaskMoved(db dbQuerier, evt *Event, emit DerivedEmitter) (*ExecuteResul
 		// task.fields_updated — the other writer of tasks.parent_id — runs
 		// the identical guard.
 		if err := ValidateNoParentCycle(db, mustParseInt64(taskID), p.NewParentID); err != nil {
+			return nil, err
+		}
+		projectID, err := taskProjectID(db, taskID)
+		if err != nil {
+			return nil, err
+		}
+		if err := ValidateSameProjectParent(db, projectID, p.NewParentID); err != nil {
 			return nil, err
 		}
 	}
