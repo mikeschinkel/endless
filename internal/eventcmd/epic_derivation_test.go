@@ -42,9 +42,9 @@ func initGitRepo(t *testing.T, dir string) {
 	}
 }
 
-// seedEpicWithChild inserts a project, an epic (epicID, unplanned), and one
+// seedEpicWithChild inserts a project registered at projectRoot, an epic (epicID, unplanned), and one
 // child task (childID, parent=epicID, childStatus) into the DB at dbPath.
-func seedEpicWithChild(t *testing.T, dbPath, projectName string, epicID, childID int64, childStatus string) {
+func seedEpicWithChild(t *testing.T, dbPath, projectName, projectRoot string, epicID, childID int64, childStatus string) {
 	t.Helper()
 	db, err := sql.Open("sqlite", dbPath)
 	if err != nil {
@@ -53,7 +53,7 @@ func seedEpicWithChild(t *testing.T, dbPath, projectName string, epicID, childID
 	defer db.Close()
 	if _, err := db.Exec(
 		"INSERT INTO projects (id, name, path) VALUES (1, ?, ?)",
-		projectName, "/tmp/"+projectName,
+		projectName, projectRoot,
 	); err != nil {
 		t.Fatalf("seed project: %v", err)
 	}
@@ -78,14 +78,14 @@ func seedEpicWithChild(t *testing.T, dbPath, projectName string, epicID, childID
 // epic.status_derived ledger entry with the system/epic-derivation actor.
 func TestEpicDerivation_EmitWritesLedgerAndUpdatesEpic(t *testing.T) {
 	cfgDir := t.TempDir()
-	projectRoot := t.TempDir()
+	projectRoot := resolvedTempDir(t)
 	dbPath := initSchemaDB(t, cfgDir)
 	initGitRepo(t, projectRoot)
 
 	const projectName = "proj-epic-emit"
 	const epicID int64 = 700
 	const childID int64 = 701
-	seedEpicWithChild(t, dbPath, projectName, epicID, childID, "ready")
+	seedEpicWithChild(t, dbPath, projectName, projectRoot, epicID, childID, "ready")
 
 	payload, err := json.Marshal(events.TaskStatusChangedPayload{
 		OldStatus: "ready", NewStatus: "confirmed",

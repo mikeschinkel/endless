@@ -226,6 +226,22 @@ func requiredFlag(name string) error {
 	).Command("event emit")
 }
 
+// entityOwner looks up the project that owns an existing entity (E-2216).
+//
+// A missing entity is NO-REPORT: the id came from the command line, so the
+// likely reading is a mistyped or removed id, and the next move is the same
+// command with a real one. Nothing has been written yet.
+func entityOwner(entityType, entityID string) (monitor.EntityOwner, error) {
+	owner, err := monitor.EntityProject(entityType, entityID)
+	if errors.Is(err, monitor.ErrEntityNotFound) {
+		return owner, refusal.NoReport(
+			fmt.Sprintf("no %s %s exists, so it has no project to record this event in", entityType, entityID),
+			"Check the id and retry",
+		).Command("event emit")
+	}
+	return owner, err
+}
+
 // ledgerCommitRefusal is the refusal for a ledger segment whose lines are on
 // disk, and applied or voided, but could not be committed to git.
 //
@@ -301,9 +317,6 @@ func run(kindStr, project, entityTypeStr, entityID, actorKindStr, actorID,
 	if kindStr == "" {
 		return requiredFlag("--kind")
 	}
-	if project == "" {
-		return requiredFlag("--project")
-	}
 	if entityTypeStr == "" {
 		return requiredFlag("--entity-type")
 	}
@@ -315,9 +328,6 @@ func run(kindStr, project, entityTypeStr, entityID, actorKindStr, actorID,
 	}
 	if nodeIDStr == "" {
 		return requiredFlag("--node-id")
-	}
-	if projectRoot == "" {
-		return requiredFlag("--project-root")
 	}
 
 	// Validate kind
@@ -386,6 +396,24 @@ func run(kindStr, project, entityTypeStr, entityID, actorKindStr, actorID,
 	needsTaskPreAlloc := evtKind == events.KindTaskCreated || evtKind == events.KindTaskImported
 	needsDecisionPreAlloc := evtKind == events.KindDecisionCreated
 	needsPreAlloc := needsTaskPreAlloc || needsDecisionPreAlloc
+
+	// E-2216: an event about an existing entity belongs to the entity's
+	// project — stamped with it, written to its ledger, committed in its repo —
+	// whatever the caller passed. A create has no entity yet, so it keeps the
+	// caller's --project.
+	if !needsPreAlloc && monitor.OwnsProject(entityTypeStr) {
+		owner, err := entityOwner(entityTypeStr, entityID)
+		if err != nil {
+			return err
+		}
+		project, projectRoot = owner.Name, owner.Root
+	}
+	if project == "" {
+		return requiredFlag("--project")
+	}
+	if projectRoot == "" {
+		return requiredFlag("--project-root")
+	}
 
 	if isPreparedKind(evtKind) {
 		return emitPrepared(evtKind, clock, ts, project, entityTypeStr, entityID,

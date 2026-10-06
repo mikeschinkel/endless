@@ -90,6 +90,15 @@ func initSchemaDB(t *testing.T, cfgDir string) string {
 // event below so ValidateTasks finds it in the current DB.
 func seedTaskRow(t *testing.T, dbPath string, projectName string, taskID int64, title string) {
 	t.Helper()
+	seedProjectTask(t, dbPath, projectName, "/tmp/"+projectName, taskID, title)
+}
+
+// seedProjectTask is seedTaskRow with the project registered at projectRoot.
+// An emit about an existing task writes to the ledger of the project that owns
+// it (E-2216), so a test that reads that ledger back must register the root it
+// reads.
+func seedProjectTask(t *testing.T, dbPath, projectName, projectRoot string, taskID int64, title string) {
+	t.Helper()
 	db, err := sql.Open("sqlite", dbPath)
 	if err != nil {
 		t.Fatalf("open db for seed: %v", err)
@@ -97,7 +106,7 @@ func seedTaskRow(t *testing.T, dbPath string, projectName string, taskID int64, 
 	defer db.Close()
 	if _, err := db.Exec(
 		"INSERT INTO projects (id, name, path) VALUES (1, ?, ?)",
-		projectName, "/tmp/"+projectName,
+		projectName, projectRoot,
 	); err != nil {
 		t.Fatalf("seed project: %v", err)
 	}
@@ -853,10 +862,10 @@ func gitInit(t *testing.T, dir string) {
 // write lock, writes THOSE into the ledger line, and reports them.
 func TestEventEmit_QuestionsAskedAllocatesSeriesAndIDs(t *testing.T) {
 	cfgDir := t.TempDir()
-	projectRoot := t.TempDir()
+	projectRoot := resolvedTempDir(t)
 	gitInit(t, projectRoot)
 	dbPath := initSchemaDB(t, cfgDir)
-	seedTaskRow(t, dbPath, "proj-q", 7, "asked of")
+	seedProjectTask(t, dbPath, "proj-q", projectRoot, 7, "asked of")
 
 	payload := `{"questions":[{"question":"One?"},{"question":"Two?"}]}`
 	out, err := emitQuestions(t, cfgDir, projectRoot, payload)
@@ -914,9 +923,9 @@ func TestEventEmit_QuestionsAskedRefusesCallerNumbers(t *testing.T) {
 	} {
 		t.Run(name, func(t *testing.T) {
 			cfgDir := t.TempDir()
-			projectRoot := t.TempDir()
+			projectRoot := resolvedTempDir(t)
 			dbPath := initSchemaDB(t, cfgDir)
-			seedTaskRow(t, dbPath, "proj-q", 7, "asked of")
+			seedProjectTask(t, dbPath, "proj-q", projectRoot, 7, "asked of")
 			out, err := emitQuestions(t, cfgDir, projectRoot, payload)
 			if err == nil {
 				t.Fatalf("accepted a caller-supplied %s\n%s", name, out)
@@ -936,10 +945,10 @@ func TestEventEmit_QuestionsAskedRefusesCallerNumbers(t *testing.T) {
 // in the permanent record and every replay fails on it.
 func TestEventEmit_QuestionResolvedRefusalWritesNoLedger(t *testing.T) {
 	cfgDir := t.TempDir()
-	projectRoot := t.TempDir()
+	projectRoot := resolvedTempDir(t)
 	gitInit(t, projectRoot)
 	dbPath := initSchemaDB(t, cfgDir)
-	seedTaskRow(t, dbPath, "proj-q", 7, "asked of")
+	seedProjectTask(t, dbPath, "proj-q", projectRoot, 7, "asked of")
 	if out, err := emitQuestions(t, cfgDir, projectRoot, `{"questions":[{"question":"q?"}]}`); err != nil {
 		t.Fatalf("ask: %v\n%s", err, out)
 	}
