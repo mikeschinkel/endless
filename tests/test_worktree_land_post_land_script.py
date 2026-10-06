@@ -278,7 +278,7 @@ def _drive_land(monkeypatch, main, worktree):
         worktree_cmd, "_resolve_project", lambda arg: (None, "p")
     )
 
-    def fake_record(item_id, proj_name, branch, base_branch, canonical,
+    def fake_record(item_id, branch, base_branch, canonical,
                     merge_sha, endless_go_bin=None):
         recorded["merge_sha"] = merge_sha
 

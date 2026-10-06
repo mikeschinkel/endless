@@ -181,7 +181,7 @@ def _patch_land(monkeypatch, main, worktree, *, self_dev=True):
     )
 
 
-def _noop_record(item_id, proj_name, branch, base_branch, canonical,
+def _noop_record(item_id, branch, base_branch, canonical,
                  merge_sha, endless_go_bin=None):
     return None
 
@@ -314,7 +314,7 @@ def test_land_builds_and_invokes_it_around_the_ff_merge(landable, monkeypatch):
         main_at["bin"] = migrate_bin
         return {}
 
-    def fake_record(item_id, proj_name, branch, base_branch, canonical,
+    def fake_record(item_id, branch, base_branch, canonical,
                     merge_sha, endless_go_bin=None):
         calls.append("record")
         main_at["record_bin"] = endless_go_bin
@@ -358,7 +358,7 @@ def test_the_migration_executable_migrates_and_endless_go_records(
         seen["up_bin"] = migrate_bin
         return {}
 
-    def fake_record(item_id, proj_name, branch, base_branch, canonical,
+    def fake_record(item_id, branch, base_branch, canonical,
                     merge_sha, endless_go_bin=None):
         seen["record_bin"] = endless_go_bin
 

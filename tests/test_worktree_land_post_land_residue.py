@@ -241,7 +241,7 @@ def _patch_land(monkeypatch, main, worktree, recorded):
     monkeypatch.setattr(worktree_cmd, "_resolve_project", lambda arg: (None, "p"))
     monkeypatch.setattr(worktree_cmd, "_reap_stale_worktrees", lambda root: None)
 
-    def fake_record(item_id, proj_name, branch, base_branch, canonical,
+    def fake_record(item_id, branch, base_branch, canonical,
                     merge_sha, endless_go_bin=None):
         recorded["merge_sha"] = merge_sha
 

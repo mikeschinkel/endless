@@ -169,7 +169,7 @@ def _patch_land(monkeypatch, main, worktree, *, self_dev=True):
     )
 
 
-def _noop_record(item_id, proj_name, branch, base_branch, canonical,
+def _noop_record(item_id, branch, base_branch, canonical,
                  merge_sha, endless_go_bin=None):
     return None
 
@@ -280,7 +280,7 @@ def test_up_runs_after_merge_and_before_record(landable, monkeypatch):
 
     monkeypatch.setattr("endless.event_bridge.backup_db", fake_backup)
     monkeypatch.setattr(worktree_cmd, "_migrate_up", fake_up)
-    def fake_record(item_id, proj_name, branch, base_branch, canonical,
+    def fake_record(item_id, branch, base_branch, canonical,
                     merge_sha, endless_go_bin=None):
         calls.append(("record", merge_sha))
 
@@ -388,7 +388,7 @@ def test_up_failure_reports_main_advanced_and_keeps_the_merge(
     monkeypatch.setattr(worktree_cmd, "_migrate_up", boom)
     recorded = []
 
-    def fake_record(item_id, proj_name, branch, base_branch, canonical,
+    def fake_record(item_id, branch, base_branch, canonical,
                     merge_sha, endless_go_bin=None):
         recorded.append(merge_sha)
 
