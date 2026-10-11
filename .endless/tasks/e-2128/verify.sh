@@ -438,8 +438,14 @@ assert_contains "a settled marker is create-or-nothing" \
 mark_src="$(cat "${WT}/internal/sessionstatuscmd/session_status.go")"
 assert_contains "~ is tested FIRST in the column" \
     "case !r.UnsettledKnown:" "${mark_src}"
-assert_contains "and the legend documents it like the other states" \
-    'legendEntry{undeterminedGlyph, "not yet determined"}' "${mark_src}"
+# Stated as the property, not as the syntax. This check has broken twice on a
+# cosmetic refactor of that one line — `undeterminedGlyph+" not yet determined"`
+# became a positional struct literal, which became a field-named one — while what
+# it is here to prove never stopped holding: the legend carries `~` with a label,
+# in one entry, the way it carries the other marks. So it matches the pair.
+assert_eq "and the legend documents it like the other states" "1" \
+    "$(printf '%s' "${mark_src}" |
+        grep -cE 'legendEntry\{[^}]*undeterminedGlyph[^}]*"not yet determined"' || true)"
 
 assert_contains "the job is wired by blank import, like the other three" \
     '_ "github.com/mikeschinkel/endless/internal/unlandedjob"' \
