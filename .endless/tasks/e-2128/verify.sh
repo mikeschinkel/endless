@@ -406,8 +406,13 @@ section "H. Where the decisions live"
 
 assert_contains "runGit takes a context as its first parameter" \
     "var runGit = func(ctx context.Context, dir string, args ...string) (string, error) {" "${reap}"
+# The ctx reaching CommandContext is the whole property — that is what makes the
+# child killable. How the argv after it is assembled is not: it has already been
+# a local slice and a gitArgv() call, and a check pinned to either spelling fails
+# on a refactor that never touched cancellability. The companion assertion below
+# is what closes the hole, by proving no context-free door exists beside it.
 assert_contains "and builds a cancellable child" \
-    'exec.CommandContext(ctx, "git", full...)' "${reap}"
+    'exec.CommandContext(ctx, "git", ' "${reap}"
 assert_eq "there is no context-free door beside it" \
     "0" "$(printf '%s' "${reap}" | grep -c 'exec.Command("git"' || true)"
 # A cancelled context is classified WITH SIGINT rather than by widening the
