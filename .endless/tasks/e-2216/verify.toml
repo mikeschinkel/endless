@@ -1,0 +1,45 @@
+# Verification suite for E-2216: an event about an existing task, decision or
+# task question takes its project — stamp, ledger, repo — from the entity, not
+# the caller's cwd.
+#
+# DO NOT EDIT unless you ARE E-2216 — see .endless/tasks/CLAUDE.md.
+#
+# Founding incident: `task update E-1629` run from the endless checkout stamped
+# a go-tealeaves task's change "endless" and committed it into endless' ledger.
+
+schema = 1
+task   = "E-2216"
+
+# emit derives the project from the entity, through the real binary.
+[[check]]
+runner = "gotest"
+paths  = ["./internal/eventcmd/"]
+
+# The same-project parent guard on every writer of tasks.parent_id.
+[[check]]
+runner = "gotest"
+tests  = ["TestExecute_.*(CrossProjectParent|SameProjectParent).*"]
+paths  = ["./internal/events/"]
+
+# The one entity → project lookup.
+[[check]]
+runner = "gotest"
+paths  = ["./internal/monitor/"]
+
+# Commands stop sending the cwd project; `task move --children-of` records
+# events; the home directory is refused; land's record step after its
+# signature change.
+[[check]]
+runner = "pytest/uv"
+paths  = ["tests/test_entity_project.py", "tests/test_maybe_parent_gate.py",
+          "tests/test_worktree_land_record_landing.py",
+          "tests/test_worktree_land_post_land_script.py",
+          "tests/test_worktree_land_schema_apply.py"]
+
+# The CLI surface and the one-time ledger cleanup. e2e.sh uses the shared
+# harness, which writes TAP to $ENDLESS_VERIFY_TAP: point that at stdout
+# (fd 3) and send the harness's human-readable lines to stderr.
+[[check]]
+runner  = "sh"
+command = "ENDLESS_VERIFY_TAP=/dev/fd/3 bash \"$ENDLESS_VERIFY_DIR\"/e2e.sh 3>&1 1>&2"
+format  = "tap"

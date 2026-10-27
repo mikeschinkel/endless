@@ -4,19 +4,15 @@
 # landed. Edit it only if you ARE E-2216. If your change breaks an
 # assertion here, leave it alone — see .endless/tasks/CLAUDE.md.
 #
+# E-2216's end-to-end checks, run by verify.toml (its Go and pytest checks run
+# there first). The harness writes TAP to $ENDLESS_VERIFY_TAP, which the
+# manifest points at the check's stdout.
+#
 # E-2216: an event about an existing task, decision or task question takes its
 # project — the stamp, the ledger it is written to, the repo it is committed
 # in — from the entity, never from the caller's cwd.
 #
-# Founding incident: `task update E-1629` run from the endless checkout stamped
-# a go-tealeaves task's change "endless" and committed it into endless' ledger.
-#
 # What is verified here:
-#   A. Fail-fast: this task's Go tests (emit derives the project through the
-#      real binary; the same-project parent guard on every parent writer) and
-#      its Python tests (commands stop sending the cwd project; `task move
-#      --children-of` records events; the home directory is refused; land's
-#      record step after its signature change).
 #   B. The CLI surface: `task move` no longer offers `--project`.
 #   C. The one-time ledger cleanup, against a synthetic two-project fixture:
 #      the report finds the misplaced line, --apply moves it to its owner's
@@ -31,30 +27,6 @@ cd "${WT}" || setup_error "cannot cd to worktree root ${WT}"
 
 TMP="$(mktemp -d)" || setup_error "cannot create a scratch directory"
 trap 'rm -rf "${TMP}"' EXIT
-
-# ---------------------------------------------------------------------------
-section "A. This task's own tests (fail-fast)"
-# ---------------------------------------------------------------------------
-
-if out=$(go test ./internal/eventcmd ./internal/events ./internal/monitor 2>&1); then
-    report_pass "go test: eventcmd, events, monitor"
-else
-    report_fail "go test: eventcmd, events, monitor" "exit 0" "$(printf '%s' "${out}" | tail -30)"
-    summary
-fi
-
-if out=$(uv run pytest -q -p no:cacheprovider \
-            tests/test_entity_project.py \
-            tests/test_maybe_parent_gate.py \
-            tests/test_worktree_land_record_landing.py \
-            tests/test_worktree_land_post_land_script.py \
-            tests/test_worktree_land_schema_apply.py 2>&1); then
-    report_pass "pytest: entity project, move gates, land record step"
-else
-    report_fail "pytest: entity project, move gates, land record step" "exit 0" \
-        "$(printf '%s' "${out}" | tail -30)"
-    summary
-fi
 
 # ---------------------------------------------------------------------------
 section "B. task move no longer takes --project"
