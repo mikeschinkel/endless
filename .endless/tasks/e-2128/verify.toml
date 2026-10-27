@@ -8,6 +8,14 @@
 # last check drives the real binary against a real repository and a real linked
 # worktree (e2e.sh, beside this file).
 #
+# The shell check runs FIRST, and that order is load-bearing rather than a
+# preference. _guard.sh accepts exactly one config directory under the run's
+# isolated HOME: one holding NOTHING BUT the config.json the runner writes. A
+# gotest or pytest check run before it leaves a `log` directory beside that
+# file, at which point the exemption no longer matches and the guard reads a
+# correctly isolated run as a direct one. Nothing about the guard's purpose
+# depends on the order; its exemption does.
+#
 # Converted from a verify.sh script suite. The script had two unit-test
 # sections: one that ran each package whole and a second that re-ran ~35 tests
 # by name so the report would state each claim instead of collapsing into a few
@@ -17,6 +25,14 @@
 
 schema = 1
 task   = "E-2128"
+
+# End to end through the real binary. e2e.sh uses the shared harness, which
+# writes TAP to $ENDLESS_VERIFY_TAP: point that at stdout (fd 3) and send the
+# harness's human-readable lines to stderr.
+[[check]]
+runner  = "sh"
+command = "ENDLESS_VERIFY_TAP=/dev/fd/3 bash \"$ENDLESS_VERIFY_DIR\"/e2e.sh 3>&1 1>&2"
+format  = "tap"
 
 # internal/monitor holds the cache, the validity protocol, the bounded pool, the
 # split probe and the reaper's rewired condition 4. internal/unlandedjob is the
@@ -33,11 +49,3 @@ paths  = ["./internal/monitor/", "./internal/unlandedjob/",
 [[check]]
 runner = "pytest/uv"
 paths  = ["tests/test_default_branch_parity.py"]
-
-# End to end through the real binary. e2e.sh uses the shared harness, which
-# writes TAP to $ENDLESS_VERIFY_TAP: point that at stdout (fd 3) and send the
-# harness's human-readable lines to stderr.
-[[check]]
-runner  = "sh"
-command = "ENDLESS_VERIFY_TAP=/dev/fd/3 bash \"$ENDLESS_VERIFY_DIR\"/e2e.sh 3>&1 1>&2"
-format  = "tap"
