@@ -1,8 +1,9 @@
 #!/usr/bin/env bash
 # ── DO NOT EDIT ─────────────────────────────────────────────────────
-# This suite belongs to E-2128 and records what was true when E-2128
-# landed. Edit it only if you ARE E-2128. If your change breaks an
-# assertion here, leave it alone — see .endless/tasks/CLAUDE.md.
+# This script is the end-to-end check of E-2128's suite (see verify.toml beside
+# it) and records what was true when E-2128 landed. Edit it only if you ARE
+# E-2128. If your change breaks an assertion here, leave it alone — see
+# .endless/tasks/CLAUDE.md.
 #
 # E-2128 / ED-1589: the exact unlanded verdict stops being computed by its
 # consumers and becomes derived state owned by one background job.
@@ -20,13 +21,12 @@
 # monitor's fan-out were the same defect: the verdict was recomputed from scratch
 # by every consumer, with no shared derived state.
 #
+# What is verified here — the END-TO-END half of the suite. The unit tests that
+# used to run as sections A and B are checks in verify.toml beside this file:
+# the `gotest` runner reports each test on its own line, which is what section B
+# re-ran them by name to achieve.
+#
 # What is verified here:
-#   A. Fail-fast: this task's own tests pass — internal/monitor (the cache, the
-#      pool, the probe, the reaper), internal/unlandedjob (the schedule),
-#      internal/sessionstatuscmd (the fourth glyph and the legend),
-#      internal/faults (the new code is documented), and the Go/Python
-#      default-branch parity suite, whose contract this change had to keep.
-#   B. The claims only visible from inside, named one by one.
 #   C. The cache is real, and every worktree of a repo shares exactly one —
 #      through the real binary, against a real repository and a real linked
 #      worktree.
@@ -52,129 +52,6 @@ WT="$(git rev-parse --show-toplevel)"
 cd "${WT}" || setup_error "cannot cd to worktree root ${WT}"
 
 # ---------------------------------------------------------------------------
-section "A. This task's own tests (fail-fast)"
-# ---------------------------------------------------------------------------
-# internal/monitor holds the cache, the validity protocol, the bounded pool, the
-# split probe and the reaper's rewired condition 4. internal/unlandedjob is the
-# schedule and the registration without which the cache is never written.
-# internal/sessionstatuscmd is the fourth glyph and the legend it has to stay
-# unique within. internal/faults is the new ERR-0012 and its documentation. The
-# parity suite is here rather than as a courtesy: DefaultBranch changed shape and
-# its four-step order is mirrored case for case on the Python side.
-
-go_pkg() { # go_pkg <package> <label>
-    if out=$(go test "$1" 2>&1); then
-        report_pass "go test: $2"
-    else
-        report_fail "go test: $2" "exit 0" "$(printf '%s' "${out}" | tail -30)"
-        summary
-    fi
-}
-
-go_pkg ./internal/monitor/ "internal/monitor"
-go_pkg ./internal/unlandedjob/ "internal/unlandedjob"
-go_pkg ./internal/sessionstatuscmd/ "internal/sessionstatuscmd"
-go_pkg ./internal/faults/ "internal/faults"
-
-if out=$(uv run pytest -q tests/test_default_branch_parity.py 2>&1); then
-    report_pass "pytest: the Go/Python resolver parity suite"
-else
-    report_fail "pytest: the Go/Python resolver parity suite" \
-        "exit 0" "$(printf '%s' "${out}" | tail -30)"
-    summary
-fi
-
-# ---------------------------------------------------------------------------
-section "B. The claims only visible from inside, named"
-# ---------------------------------------------------------------------------
-# Section A already ran these. They are re-run by name so this report states each
-# claim rather than collapsing all of them into two green packages. Every cache
-# test builds a REAL repository: each rule here is a claim about what git does to
-# commits, and a stubbed one would only assert that the author and the
-# implementation share a belief about that.
-
-go_claim() { # go_claim <package> <test-name> <claim>
-    if out=$(go test "$1" -run "^$2\$" -count=1 2>&1); then
-        report_pass "$3"
-    else
-        report_fail "$3" "exit 0" "$(printf '%s' "${out}" | tail -20)"
-    fi
-}
-
-mon() { go_claim ./internal/monitor/ "$1" "$2"; }
-
-mon TestDisplayPathNeverRunsTheComparison \
-    "the display path reads the cache and runs no part of the comparison"
-mon TestVerdictPathReadsTheCacheAndNeverComputes \
-    "a cold cache answers 'not yet determined', never a derived verdict"
-mon TestSettledVerdictSurvivesBaseAppend \
-    "a settled verdict survives the base advancing, and is not recomputed"
-mon TestUnsettledVerdictInvalidatesOnBaseAppend \
-    "a non-zero verdict does not — base movement can shrink it"
-mon TestBaseHistoryRewriteFlushesEverySettledEntry \
-    "an amended base is detected and flushes every settled marker"
-mon TestBranchAmendInvalidatesOnlyItsOwnEntry \
-    "a branch amend invalidates that one entry and nothing else"
-mon TestChangingTheConfiguredBaseNameInvalidatesEverything \
-    "renaming the project's default_branch invalidates the whole cache"
-mon TestMissingWatermarkIsACompleteMiss \
-    "with no watermark every lookup misses — fail-closed by construction"
-mon TestAmbiguousWatermarkIsACompleteMiss \
-    "an ambiguous watermark is refused, not resolved by a rule"
-mon TestCachedCountIsExactBeyondTheDisplayCap \
-    "the cached count stays exact past the display cap"
-mon TestTruncatedUnsettledEntryReadsAsAMiss \
-    "a truncated entry reads as a miss, never as the all-clear"
-mon TestPruneDropsMarkersForVanishedWorktrees \
-    "markers for branch tips nothing points at are pruned"
-mon TestBaseNameEscapingRoundTrips \
-    "a base branch with a slash is one path component, reversibly"
-mon TestUnusableCacheDirIsAPermanentMissAndOneFault \
-    "a read-only cache is a permanent miss and exactly ONE incident"
-mon TestPoolBoundsConcurrencyOverAColdBatch \
-    "a cold batch completes in full without exceeding the pool cap"
-mon TestCancelledProbeIsInterruptedAndRecordsNoFault \
-    "a cancelled lease is interrupted, not OOM-killed, and records no fault"
-mon TestCancellingAPassStopsItWithoutFaults \
-    "and cancelling a whole pass leaves no incident behind"
-mon TestMaybeReapWorktree_UnrecordedRebaseLandingIsReaped \
-    "the reaper reclaims a rebase-landed worktree with no landing row"
-mon TestMaybeReapWorktree_ComputesConditionFourOnACacheMiss \
-    "and computes on a miss — a delete never acts on 'not yet determined'"
-mon TestMasterProjectMarksUnlandedWorkAndClearsAfterLanding \
-    "job-writes-then-display-reads, end to end on a master-branch repo"
-mon TestPostLandWarmIsVisibleWithoutWaitingForTheJob \
-    "landing your own task shows settled at once, with no job pass in between"
-mon TestFreshWorktreeIsSettledWithoutAComparison \
-    "and so does claiming one — a branch cut at the base needs no comparison"
-mon TestWorktreesAtOneTipShareOneAnswer \
-    "two worktrees at one branch tip share one answer, paying no git at all"
-mon TestComputeOnMissReadsTheCacheFirst \
-    "compute-on-miss MISSES first: a warm cache costs the reaper no git at all"
-mon TestRefreshSkipsADirectoryThatIsNotARepository \
-    "a registered project that is not a git repo is skipped, not a job failure"
-mon TestRefreshRecordsAnUnresolvableBaseWithoutFailingTheSweep \
-    "one project's unresolvable base records ERR-0011 and does not fail the sweep"
-mon TestRefreshSkipsAProjectWithNoTaskWorktrees \
-    "a project with no task worktrees is skipped before any git call runs"
-mon TestFaultsAreAttributedToTheRepositoryTheyAreAbout \
-    "a fault names the repository it is about, not the project the process is in"
-
-go_claim ./internal/sessionstatuscmd/ TestUnsettledMark \
-    "all four column states, with ~ outranking ◆ on an uncomputed row"
-go_claim ./internal/sessionstatuscmd/ TestUnsettledMarkGlyphWidths \
-    "every state is display width 1, so the 13-col prefix still aligns"
-go_claim ./internal/sessionstatuscmd/ TestRenderFourStateColumn \
-    "one frame holding all four, distinguishable and column-aligned"
-go_claim ./internal/sessionstatuscmd/ TestLegendGlyphsAreUnique \
-    "no two legend states share a glyph — the check that ruled out ·"
-go_claim ./internal/sessionstatuscmd/ TestNotStartedDoesNotVetoDim \
-    "~ joins ⊙ in not un-dimming a row"
-go_claim ./internal/unlandedjob/ TestRegistered \
-    "the job is registered, so something actually writes the cache"
-go_claim ./internal/faults/ TestCatalog_EveryCodeIsDocumented \
-    "ERR-0012 has a documented remedy in docs/errors.md"
-
 # ---------------------------------------------------------------------------
 # A real repository, a real linked worktree, the real binary.
 # ---------------------------------------------------------------------------

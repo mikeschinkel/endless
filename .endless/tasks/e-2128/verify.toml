@@ -1,0 +1,43 @@
+# Verification suite for E-2128: the exact unlanded verdict becomes derived
+# state owned by one background job, read from a content-addressed cache
+# (ED-1589).
+#
+# DO NOT EDIT unless you ARE E-2128 — see .endless/tasks/CLAUDE.md.
+#
+# The rules live in Go and are pinned by their unit tests, which run first. The
+# last check drives the real binary against a real repository and a real linked
+# worktree (e2e.sh, beside this file).
+#
+# Converted from a verify.sh script suite. The script had two unit-test
+# sections: one that ran each package whole and a second that re-ran ~35 tests
+# by name so the report would state each claim instead of collapsing into a few
+# green packages. The `gotest` runner reports every test on its own line
+# already, so running the packages whole now does both jobs and the re-run is
+# gone.
+
+schema = 1
+task   = "E-2128"
+
+# internal/monitor holds the cache, the validity protocol, the bounded pool, the
+# split probe and the reaper's rewired condition 4. internal/unlandedjob is the
+# schedule and the registration without which the cache is never written.
+# internal/sessionstatuscmd is the fourth glyph and the legend it has to stay
+# unique within. internal/faults is ERR-0012 and its documentation.
+[[check]]
+runner = "gotest"
+paths  = ["./internal/monitor/", "./internal/unlandedjob/",
+          "./internal/sessionstatuscmd/", "./internal/faults/"]
+
+# Not a courtesy: DefaultBranch changed shape, and its four-step order is
+# mirrored case for case on the Python side.
+[[check]]
+runner = "pytest/uv"
+paths  = ["tests/test_default_branch_parity.py"]
+
+# End to end through the real binary. e2e.sh uses the shared harness, which
+# writes TAP to $ENDLESS_VERIFY_TAP: point that at stdout (fd 3) and send the
+# harness's human-readable lines to stderr.
+[[check]]
+runner  = "sh"
+command = "ENDLESS_VERIFY_TAP=/dev/fd/3 bash \"$ENDLESS_VERIFY_DIR\"/e2e.sh 3>&1 1>&2"
+format  = "tap"
