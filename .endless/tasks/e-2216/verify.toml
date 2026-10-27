@@ -10,6 +10,16 @@
 schema = 1
 task   = "E-2216"
 
+# The CLI surface and the one-time ledger cleanup. FIRST, because the Go and
+# pytest checks write logs into the run's XDG_CONFIG_HOME/endless, which the
+# harness guard then reads as a direct run and refuses. e2e.sh uses the shared
+# harness, which writes TAP to $ENDLESS_VERIFY_TAP: point that at stdout
+# (fd 3) and send the harness's human-readable lines to stderr.
+[[check]]
+runner  = "sh"
+command = "ENDLESS_VERIFY_TAP=/dev/fd/3 bash \"$ENDLESS_VERIFY_DIR\"/e2e.sh 3>&1 1>&2"
+format  = "tap"
+
 # emit derives the project from the entity, through the real binary.
 [[check]]
 runner = "gotest"
@@ -35,11 +45,3 @@ paths  = ["tests/test_entity_project.py", "tests/test_maybe_parent_gate.py",
           "tests/test_worktree_land_record_landing.py",
           "tests/test_worktree_land_post_land_script.py",
           "tests/test_worktree_land_schema_apply.py"]
-
-# The CLI surface and the one-time ledger cleanup. e2e.sh uses the shared
-# harness, which writes TAP to $ENDLESS_VERIFY_TAP: point that at stdout
-# (fd 3) and send the harness's human-readable lines to stderr.
-[[check]]
-runner  = "sh"
-command = "ENDLESS_VERIFY_TAP=/dev/fd/3 bash \"$ENDLESS_VERIFY_DIR\"/e2e.sh 3>&1 1>&2"
-format  = "tap"
