@@ -16,6 +16,12 @@ var (
 	ErrTaskIDMismatch       = errors.New("manifest task id does not match suite directory")
 	ErrDiscoveringSuites    = errors.New("discovering verification suites")
 
+	// env table validation.
+	ErrEnvKeyEmpty     = errors.New("env key is empty")
+	ErrEnvKeyIsolated  = errors.New("env key names a variable the runner isolates")
+	ErrEnvKeyReserved  = errors.New("env key names an ENDLESS_* variable, which the runner owns")
+	ErrEnvKeyMalformed = errors.New("env key contains '=' or whitespace")
+
 	// Check-level validation.
 	ErrNoChecks                  = errors.New("manifest declares no [[check]] entries")
 	ErrCheckMissingRunner        = errors.New("check is missing required field: runner or sh")

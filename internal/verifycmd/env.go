@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"errors"
 	"fmt"
+	"maps"
 	"os"
 	"os/exec"
 	"path/filepath"
@@ -123,6 +124,28 @@ func overrideEnv(base, kvs []string) (env []string) {
 		}
 	}
 	return append(env, kvs...)
+}
+
+// applySuiteEnv returns env with the suite's env table set over it. Each value
+// has its $VAR and ${VAR} references expanded against env as it stands before
+// any of the table is applied, so $HOME is the run's isolated HOME and
+// $ENDLESS_VERIFY_DIR the suite directory, one entry cannot refer to another,
+// and an unset variable expands to the empty string as in a shell. Keys are
+// applied in sorted order so the environment is the same on every run.
+func applySuiteEnv(env []string, table map[string]string) (out []string) {
+	var keys, kvs []string
+
+	if len(table) == 0 {
+		return env
+	}
+	keys = slices.Sorted(maps.Keys(table))
+	kvs = make([]string, 0, len(keys))
+	for _, k := range keys {
+		v := os.Expand(table[k], func(name string) string { return envValue(env, name) })
+		kvs = append(kvs, k+"="+v)
+	}
+	out = overrideEnv(env, kvs)
+	return out
 }
 
 // buildCaches are the build caches a toolchain locates under HOME by default,

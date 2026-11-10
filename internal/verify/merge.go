@@ -1,5 +1,7 @@
 package verify
 
+import "maps"
+
 // Merge layers a project-level config beneath a per-task manifest and returns
 // the effective manifest a runner executes. It never mutates either input; the
 // task manifest passed to discovery is decoded leniently (required fields may be
@@ -23,6 +25,9 @@ package verify
 //     all — including an explicit empty list (needs = []) to override the
 //     project default down to "no needs". A task that omits needs entirely
 //     (nil) inherits the project default.
+//   - Env: key-wise merge, TASK WINS. The project's table supplies every key
+//     the task does not set; a key both set takes the task's value. The result
+//     is a fresh map, so neither input's table is aliased.
 //   - Schema, Task, Checks, Tiers: per-task only; copied straight from the task
 //     manifest. The project config cannot carry them. Format is per-check, not a
 //     manifest field, so it does not participate in the merge.
@@ -51,7 +56,21 @@ func Merge(pc *ProjectConfig, task *Manifest) (eff *Manifest) {
 		eff.Needs = pc.Needs
 	}
 
+	eff.Env = mergeEnv(pc.Env, eff.Env)
+
 	return eff
+}
+
+// mergeEnv returns a new map holding base's entries overlaid by over's, or nil
+// when both are empty.
+func mergeEnv(base, over map[string]string) (out map[string]string) {
+	if len(base) == 0 && len(over) == 0 {
+		return out
+	}
+	out = make(map[string]string, len(base)+len(over))
+	maps.Copy(out, base)
+	maps.Copy(out, over)
+	return out
 }
 
 // concatStrings returns a new slice with a's elements followed by b's. It never

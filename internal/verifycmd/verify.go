@@ -326,17 +326,22 @@ func run(id string, keep bool) (code int, err error) {
 	if err != nil {
 		goto end
 	}
-
-	// The built-in rows come before the suite's own: a Go worktree's go.mod
-	// tidiness without go.work (E-2569). They need nothing from setup.
-	builtin, err = runGoModChecks(root, env)
-	if err != nil {
-		goto end
-	}
+	// The suite's own env table goes on last, so setup, every check, teardown
+	// (through the pointer above) and the built-in rows all see it.
+	env = applySuiteEnv(env, eff.Env)
 
 	// Preconditions, in order: provision (Tier-0 no-op) -> setup -> seed
 	// (guarded out above). A failing setup step aborts loudly.
 	err = runSetup(eff.Setup, root, env)
+	if err != nil {
+		goto end
+	}
+
+	// The built-in rows: a Go worktree's go.mod tidiness without go.work
+	// (E-2569). They run after setup, so a suite can prepare what they read —
+	// a file GOPROXY serving versions that exist only once the task lands
+	// (E-2586) — but they still come first in the summary and the CTRF.
+	builtin, err = runGoModChecks(root, env)
 	if err != nil {
 		goto end
 	}

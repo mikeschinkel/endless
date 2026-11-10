@@ -20,6 +20,7 @@
 package verify
 
 import (
+	"slices"
 	"strings"
 
 	"github.com/BurntSushi/toml"
@@ -71,19 +72,26 @@ func (f Format) Valid() (valid bool) {
 // codegen), and Seed loads state. The runner executes them in the order
 // provision -> setup -> seed -> checks -> teardown.
 //
+// Env is a table of environment variables the run sets for setup, every check,
+// teardown and the built-in go.mod rows (see ValidateEnvKeys for the names it
+// refuses). The runner expands $VAR references in each value against the run's
+// environment; this package only carries the strings.
+//
 // TOML ordering note: because the [[check]] array is an array-of-tables, the
 // top-level scalar/array fields below must appear BEFORE the first [[check]]
 // block in a verify.toml file, or TOML binds them to that check table instead of
-// the document root (and the unknown-key check then rejects them).
+// the document root (and the unknown-key check then rejects them). An [env]
+// table header may appear anywhere, since it opens a top-level table of its own.
 type Manifest struct {
-	Schema   int      `toml:"schema"`
-	Task     string   `toml:"task"`
-	Checks   []Check  `toml:"check"`
-	Setup    []string `toml:"setup"`
-	Teardown []string `toml:"teardown"`
-	Tiers    []string `toml:"tiers"`
-	Seed     []string `toml:"seed"`
-	Needs    []string `toml:"needs"`
+	Schema   int               `toml:"schema"`
+	Task     string            `toml:"task"`
+	Checks   []Check           `toml:"check"`
+	Setup    []string          `toml:"setup"`
+	Teardown []string          `toml:"teardown"`
+	Tiers    []string          `toml:"tiers"`
+	Seed     []string          `toml:"seed"`
+	Needs    []string          `toml:"needs"`
+	Env      map[string]string `toml:"env"`
 }
 
 // ParseManifest decodes a complete verify.toml document, rejects unknown keys,
@@ -126,6 +134,12 @@ func decodeManifest(data []byte) (m *Manifest, err error) {
 	if len(undecoded) > 0 {
 		err = NewErr(ErrInvalidManifest, ErrUnknownManifestKeys,
 			"keys", joinKeys(undecoded))
+		goto end
+	}
+
+	err = ValidateEnvKeys(m.Env)
+	if err != nil {
+		err = NewErr(ErrInvalidManifest, err)
 		goto end
 	}
 
@@ -172,6 +186,39 @@ end:
 func (m *Manifest) ValidateDirs(root dt.DirPath) (err error) {
 	for i, c := range m.Checks {
 		err = validateCheckDir(c, i, root)
+		if err != nil {
+			goto end
+		}
+	}
+end:
+	return err
+}
+
+// ValidateEnvKeys refuses an env key the runner owns: HOME and
+// XDG_CONFIG_HOME, which it replaces to isolate the run, and every ENDLESS_*
+// variable, which it uses to tell a suite about its run and to route Endless
+// itself. Setting one would undo the isolation or misdirect the suite, so the
+// key is an error rather than an override. Keys are checked in sorted order so
+// the error names the same key on every load.
+func ValidateEnvKeys(env map[string]string) (err error) {
+	var keys []string
+
+	keys = make([]string, 0, len(env))
+	for k := range env {
+		keys = append(keys, k)
+	}
+	slices.Sort(keys)
+	for _, k := range keys {
+		switch {
+		case k == "":
+			err = NewErr(ErrEnvKeyEmpty)
+		case k == "HOME", k == "XDG_CONFIG_HOME":
+			err = NewErr(ErrEnvKeyIsolated, "key", k)
+		case strings.HasPrefix(k, "ENDLESS_"):
+			err = NewErr(ErrEnvKeyReserved, "key", k)
+		case strings.ContainsAny(k, "= \t\n"):
+			err = NewErr(ErrEnvKeyMalformed, "key", k)
+		}
 		if err != nil {
 			goto end
 		}

@@ -1,0 +1,91 @@
+# ── DO NOT EDIT ─────────────────────────────────────────────────────
+# This suite belongs to E-2586 and records what was true when E-2586
+# landed. Edit it only if you ARE E-2586. If your change breaks a check
+# here, leave it alone — see .endless/tasks/CLAUDE.md.
+#
+# E-2586: verify.toml (task and project level) takes an [env] table whose
+# values expand against the run's environment; setup, checks, teardown and
+# the built-in go.mod tidy rows all run with it, and those rows now run
+# after setup while still reporting first.
+
+schema = 1
+task   = "E-2586"
+
+# Native tests first, fail-fast.
+[[check]]
+name   = "verify and verifycmd unit tests"
+runner = "gotest"
+paths  = ["./internal/verify/", "./internal/verifycmd/"]
+
+# Each contract test by name, so deleting one cannot turn the suite green
+# by absence.
+[[check]]
+name     = "P1: the task manifest's [env] decodes"
+sh       = "go test ./internal/verify/ -run '^TestParseManifest_Env$' -v 2>&1"
+contains = "--- PASS: TestParseManifest_Env"
+
+[[check]]
+name     = "P2: the project-level file's [env] decodes"
+sh       = "go test ./internal/verify/ -run '^TestParseProjectConfig_Env$' -v 2>&1"
+contains = "--- PASS: TestParseProjectConfig_Env"
+
+[[check]]
+name     = "P2: the project's env merges beneath the task's, task winning"
+sh       = "go test ./internal/verify/ -run '^TestMerge_EnvTaskWins$' -v 2>&1"
+contains = "--- PASS: TestMerge_EnvTaskWins"
+
+[[check]]
+name     = "P3: values expand $VAR/${VAR} against the run's env, before the table applies"
+sh       = "go test ./internal/verifycmd/ -run '^TestApplySuiteEnv_ExpandsAgainstRunEnv$' -v 2>&1"
+contains = "--- PASS: TestApplySuiteEnv_ExpandsAgainstRunEnv"
+
+[[check]]
+name     = "P3/P4: setup, a check and teardown see env, $HOME being the isolated HOME"
+sh       = "go test ./internal/verifycmd/ -run '^TestRun_SuiteEnvReachesSetupChecksAndTeardown$' -v 2>&1"
+contains = "--- PASS: TestRun_SuiteEnvReachesSetupChecksAndTeardown"
+
+[[check]]
+name     = "P5/P6: the go.mod row runs after setup with env's GOPROXY, and reports first"
+sh       = "go test ./internal/verifycmd/ -run '^TestRun_GoModRowUsesSuiteEnvAfterSetup$' -v 2>&1"
+contains = "--- PASS: TestRun_GoModRowUsesSuiteEnvAfterSetup"
+
+[[check]]
+name     = "P5: without the env entry the same row fails"
+sh       = "go test ./internal/verifycmd/ -run '^TestRun_GoModRowFailsWithoutSuiteEnv$' -v 2>&1"
+contains = "--- PASS: TestRun_GoModRowFailsWithoutSuiteEnv"
+
+[[check]]
+name     = "P6: E-2569's rows-first order still holds"
+sh       = "go test ./internal/verifycmd/ -run '^TestRun_GoModRowsComeFirst$' -v 2>&1"
+contains = "--- PASS: TestRun_GoModRowsComeFirst"
+
+[[check]]
+name     = "P7: HOME, XDG_CONFIG_HOME and ENDLESS_* are refused in both files"
+sh       = "go test ./internal/verify/ -run '^TestParse_EnvRefusesRunnerKeys$' -v 2>&1"
+contains = "--- PASS: TestParse_EnvRefusesRunnerKeys"
+
+[[check]]
+name     = "P7: the refusal names the key and the file"
+sh       = "go test ./internal/verify/ -run '^TestLoadSuite_EnvRefusalNamesKeyAndFile$' -v 2>&1"
+contains = "--- PASS: TestLoadSuite_EnvRefusalNamesKeyAndFile"
+
+[[check]]
+name     = "P7: the runner refuses such a suite before running it"
+sh       = "go test ./internal/verifycmd/ -run '^TestRun_SuiteEnvRefusesReservedKey$' -v 2>&1"
+contains = "--- PASS: TestRun_SuiteEnvRefusesReservedKey"
+
+[[check]]
+name = "P8: the tasks directory's CLAUDE.md documents [env] and the row running after setup with it"
+sh   = "grep -q '^\\*\\*Variables for the whole run: `env`.\\*\\*' .endless/tasks/CLAUDE.md && grep -q 'The row runs after `setup`, with the suite' .endless/tasks/CLAUDE.md"
+
+[[check]]
+name = "P8: the orchestration guide documents env and the row after setup"
+sh   = "grep -q '^| `env` | top level' docs/guide/orchestration.md && grep -q 'The row runs after `setup`, with the suite' docs/guide/orchestration.md"
+
+[[check]]
+name = "P9: the legacy verify.sh path is unchanged"
+sh   = "git diff --quiet $(git merge-base HEAD main) HEAD -- internal/verifycmd/script.go .endless/tasks/_harness.sh"
+
+[[check]]
+name = "P11: E-2440's suite is unchanged"
+sh   = "git diff --quiet $(git merge-base HEAD main) HEAD -- .endless/tasks/e-2440/"

@@ -24,16 +24,18 @@ const ProjectDir = ".endless"
 // per-check concern (inferred for first-class runners, declared/tap-defaulted
 // for raw commands), so a single project-wide default is meaningless. It holds
 // shared Setup and Teardown steps and shared Seed fixtures (each merged around
-// the per-task steps) plus a default Needs a task inherits when it omits it.
+// the per-task steps), a default Needs a task inherits when it omits it, and an
+// Env table merged beneath the task's.
 //
 // The project config is optional: a project with no .endless/verify.toml simply
 // contributes no shared layer, and each per-task manifest stands on its own.
 type ProjectConfig struct {
-	Schema   int      `toml:"schema"`
-	Setup    []string `toml:"setup"`
-	Teardown []string `toml:"teardown"`
-	Seed     []string `toml:"seed"`
-	Needs    []string `toml:"needs"`
+	Schema   int               `toml:"schema"`
+	Setup    []string          `toml:"setup"`
+	Teardown []string          `toml:"teardown"`
+	Seed     []string          `toml:"seed"`
+	Needs    []string          `toml:"needs"`
+	Env      map[string]string `toml:"env"`
 }
 
 // ParseProjectConfig decodes a project-level verify.toml, rejects unknown keys
@@ -55,6 +57,12 @@ func ParseProjectConfig(data []byte) (pc *ProjectConfig, err error) {
 	if len(undecoded) > 0 {
 		err = NewErr(ErrInvalidProjectConfig, ErrUnknownManifestKeys,
 			"keys", joinKeys(undecoded))
+		goto end
+	}
+
+	err = ValidateEnvKeys(pc.Env)
+	if err != nil {
+		err = NewErr(ErrInvalidProjectConfig, err)
 		goto end
 	}
 

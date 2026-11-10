@@ -1104,7 +1104,7 @@ Every task carries **one verification suite** — a single, self-contained proof
 1. **The project's native tests first**, as a fail-fast check, so the one command is a complete proof for that task **at land time**. A `gotest` or `pytest` check names the tests (`tests`, optionally scoped by `paths`), and Endless runs the tool and reads its results. Any other runner takes a literal `command` that prints TAP.
 2. **`sh` checks for everything no native test covers**: one shell command each, run at the worktree root (or the check's `dir`). Exit `0` passes; anything else fails.
 
-In a worktree holding a Go module, every run begins with one built-in row per module, `go.mod is tidy without go.work`, ahead of the suite's own checks: `go mod tidy -diff` under `GOWORK=off`, so a `go.mod` the worktree's `go.work` lets build but the main checkout refuses fails here, not on main after the land — `.endless/tasks/CLAUDE.md` has what it checks and the remedy.
+In a worktree holding a Go module, every run begins with one built-in row per module, `go.mod is tidy without go.work`, ahead of the suite's own checks: `go mod tidy -diff` under `GOWORK=off`, so a `go.mod` the worktree's `go.work` lets build but the main checkout refuses fails here, not on main after the land — `.endless/tasks/CLAUDE.md` has what it checks and the remedy. The row runs after `setup`, with the suite's `env`, so a setup step can build what it reads, such as a file `GOPROXY` serving versions that exist only once the task lands.
 
 ```toml
 schema = 1
@@ -1132,6 +1132,7 @@ sh   = "test ! -e old.conf"
 | `contains` / `not_contains` | an `sh` check | Its stdout must (not) contain this text. |
 | `equals` | an `sh` check | Its stdout must equal this, trailing newlines ignored as `$(...)` ignores them. `equals = ""` means no output. |
 | `dir` | any check | The directory the check runs in, relative to the worktree root, for tests in a nested module or subproject (its own `go.mod`, `pyproject.toml`, `package.json`). `paths` resolve against it, and a `pytest` check's suites carry it as a prefix so two subprojects' `tests/test_x.py` stay distinct. Absolute, outside the root (through `..` or a symlink), or missing refuses the suite. Setup and teardown stay at the root. |
+| `env` | top level (a `[env]` table) | Environment variables for `setup`, every check, `teardown` and the built-in go.mod rows. Values expand `$VAR`/`${VAR}` against the run's environment, so `$HOME` is the isolated HOME and `$ENDLESS_VERIFY_DIR` the suite directory. The project-level `.endless/verify.toml` may set it too; the task's value wins per key. `HOME`, `XDG_CONFIG_HOME` and `ENDLESS_*` keys refuse the suite. |
 | `as = "agent"`, `tmux = true` | any check | Run it with the agent's environment, or in a fixture tmux pane (see below). |
 
 The matchers read stdout only; add `2>&1` to the command to match stderr. A failing `sh` check reports why — the exit code, or the matcher's expected value — with the command's stdout and stderr, both under its summary line and in the report.
