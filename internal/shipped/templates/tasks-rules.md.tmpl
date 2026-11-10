@@ -195,6 +195,22 @@ not exist refuses the suite. Setup and teardown still run at the root.
     dir    = "dtx"
     paths  = ["./..."]
 
+**Variables for the whole run: `env`.** A top-level `[env]` table sets
+environment variables that `setup`, every check, `teardown` and the built-in
+go.mod rows all run with. Each value expands `$VAR` and `${VAR}` against the
+run's environment, so `$HOME` is the run's isolated HOME and
+`$ENDLESS_VERIFY_DIR` the suite's directory; an unset variable expands to
+nothing, and one entry cannot refer to another. The project-level
+`.endless/verify.toml` may carry `[env]` too; a task's value wins for the same
+key. `HOME`, `XDG_CONFIG_HOME` and every `ENDLESS_*` name belong to the runner,
+and naming one refuses the suite.
+
+    setup = ["./.endless/tasks/e-101/build-proxy.sh"]
+
+    [env]
+    GOPROXY   = "file://$HOME/proxy,https://proxy.golang.org"
+    GONOSUMDB = "github.com/example/*"
+
 **`sh` checks for the rest.** A fact no native test covers is one shell
 command, run with `sh -c` at the worktree root (or the check's `dir`): exit 0
 passes, anything else fails. It stands alone — `runner`, `command`, `tests`,
@@ -213,8 +229,9 @@ or the expected value — with the command's stdout and stderr.
 `name` labels any check: its line in the summary, and `labels.check` on every
 test it reports. An unnamed `sh` check is named by its command.
 
-**A Go worktree's run begins with a built-in row.** Before the suite's own
-checks, the runner checks every Go module in the worktree — a `go.mod`
+**A Go worktree's run begins with a built-in row.** Ahead of the suite's own
+checks in the summary and the report, the runner checks every Go module in the
+worktree — a `go.mod`
 outside `.endless/`, `vendor/`, `testdata/` and `.git/` — with
 `go mod tidy -diff` under `GOWORK=off`, one row per module, named
 `go.mod is tidy without go.work` (a nested module's row appends its
@@ -234,6 +251,11 @@ at those paths, so run it from that depth. The row is skipped, with no row at
 all, when the main checkout itself has a `go.work` (main then builds in
 workspace mode too), and a worktree with no Go module gets nothing. A `go`
 older than 1.23, which has no `-diff`, fails the row naming the version.
+
+The row runs after `setup`, with the suite's `env`, so a suite can prepare
+what it reads. A module that requires versions published only once the task
+lands — sibling tags a release creates — passes when setup builds a file
+proxy serving them and `env` points `GOPROXY` at it, as above.
 
 A directory that also holds `_harness.sh` has legacy script suites
 (`verify.sh`); that file's header documents them. Write no new one.
