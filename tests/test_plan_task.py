@@ -281,3 +281,11 @@ def test_the_sent_handoff_says_to_claim_first(seeded_project_at_cwd, monkeypatch
     assert f"endless task claim E-{item_id} --db main" in head
     assert "is now a todo task" in head
     assert "take this task end to end" in body
+
+
+def test_submit_proposes_the_type(seeded_project_at_cwd):
+    item_id = _plan_task()
+    task_cmd.update_plan(item_id, plan="# Plan", complexity="low", risk="low",
+                         keep_status=True)
+    task_cmd.submit_item(item_id, becomes="bugfix")
+    assert _row(item_id) == {"status": "submitted", "type": "plan", "becomes": "bugfix"}

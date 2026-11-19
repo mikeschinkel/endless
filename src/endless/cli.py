@@ -4050,7 +4050,9 @@ def task_decline(item_ids, reason):
               help="Proposed complexity rating (low/medium/high)")
 @click.option("--risk", default=None, type=ratings.CHOICES,
               help="Proposed risk rating (low/medium/high)")
-def task_submit(item_ids, complexity, risk):
+@click.option("--becomes", default=None, type=click.Choice(PLAN_TARGET_TYPES),
+              help="Plan tasks only: the proposed do type it becomes once approved")
+def task_submit(item_ids, complexity, risk, becomes):
     """Submit one or more tasks (unplanned/revisit → submitted; needs a plan).
 
     Agent-set signal that a task has a plan ready for the user's review. A
@@ -4063,7 +4065,7 @@ def task_submit(item_ids, complexity, risk):
     """
     from endless.task_cmd import submit_item
     for item_id in item_ids:
-        submit_item(item_id, complexity=complexity, risk=risk)
+        submit_item(item_id, complexity=complexity, risk=risk, becomes=becomes)
 
 
 @task_cmd.command("approve")

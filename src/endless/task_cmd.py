@@ -4066,7 +4066,7 @@ def _refuse_unrated_promotion(item_id: int | None, effective: dict):
 
 
 def submit_item(item_id: int, complexity: str | None = None,
-                risk: str | None = None):
+                risk: str | None = None, becomes: str | None = None):
     """Mark a task as `submitted` — spec-complete, awaiting the user's review.
 
     Agent-set, and only on a task that has a plan (E-1993): what gets
@@ -4080,8 +4080,14 @@ def submit_item(item_id: int, complexity: str | None = None,
     it is refused while either is unset — from the flags here or already on
     the task. E-2203 holds an agent's plan-attach promotion to the same rule;
     a person's is not held, and the rater job proposes ratings for it.
+
+    E-2664: `becomes` proposes the do type a plan task becomes, as `task
+    update --becomes` does; submitting is where a proposal is made.
     """
     from endless.event_bridge import emit_event
+
+    if becomes is not None and becomes != _becomes_slug(item_id):
+        update_plan(item_id, becomes=becomes)
 
     row = _read_for_rating(item_id)
     current = row["status"]
