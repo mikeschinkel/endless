@@ -1,0 +1,47 @@
+# ── DO NOT EDIT ─────────────────────────────────────────────────────
+# This suite belongs to E-2664 and records what was true when E-2664
+# landed. Edit it only if you ARE E-2664. If your change breaks a check
+# here, leave it alone — see .endless/tasks/CLAUDE.md.
+schema = 1
+task   = "E-2664"
+
+[[check]]
+name   = "Go: plan type and becomes through executor and projector, legacy plan slug, brief content, migration, plan handoff, shared session sender"
+runner = "gotest"
+paths  = ["./internal/tasktype/...", "./internal/taskstatus/...", "./internal/taskcontent/...",
+          "./internal/events/...", "./internal/schema/...", "./internal/templatecmd/...",
+          "./internal/sessionmsg/...", "./internal/triagejob/..."]
+
+[[check]]
+name   = "Python: filing, spawning, retyping and approving a plan task; brief-framed research and brainstorm"
+runner = "pytest/uv"
+paths  = ["tests/test_plan_task.py", "tests/test_prime.py", "tests/test_handoff.py"]
+
+[[check]]
+name     = "task add offers --type plan, --brief, --becomes and --no-spawn"
+sh       = "uv run endless task add --help | tr -s ' \\n' ' '"
+contains = "--becomes [todo|bugfix]"
+
+[[check]]
+name     = "task add --help offers --no-spawn"
+sh       = "uv run endless task add --help"
+contains = "--no-spawn"
+
+[[check]]
+name     = "task approve offers --becomes and --yes"
+sh       = "uv run endless task approve --help | tr -s ' \\n' ' '"
+contains = "--yes"
+
+[[check]]
+name     = "endless guide tasks/planning carries the planning rules"
+sh       = "uv run endless guide tasks/planning"
+contains = "Decided without asking"
+
+[[check]]
+name     = "the guide explains how to file a plan task"
+sh       = "uv run endless guide tasks/planning"
+contains = "endless task add \"<title>\" --type plan"
+
+[[check]]
+name     = "endless-go has the session-send command"
+sh       = "./bin/endless-go session-send 2>&1; test $? -eq 2"

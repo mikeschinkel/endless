@@ -2,9 +2,12 @@ package events
 
 import (
 	"fmt"
+	"strings"
 
 	"github.com/mikeschinkel/endless/internal/rating"
+	"github.com/mikeschinkel/endless/internal/refusal"
 	"github.com/mikeschinkel/endless/internal/taskstatus"
+	"github.com/mikeschinkel/endless/internal/tasktype"
 )
 
 // legacyPlanKey is the pre-E-1000 spelling of the plan field in event payloads.
@@ -36,21 +39,27 @@ type TaskCreatedPayload struct {
 	// a do-task (E-1562). Before E-1562 it rode inside Notes under a
 	// `## Justification` heading, and historical events still carry it there.
 	Justification string `json:"justification,omitempty"`
-	Context       string `json:"context,omitempty"`
-	Analysis      string `json:"analysis,omitempty"`
-	Notes         string `json:"notes,omitempty"`
-	Phase         string `json:"phase"`
-	Status        string `json:"status"`
-	Type          string `json:"type"`
+	// Brief (E-2664) is what a plan, research or brainstorm task asks for; a
+	// session starts such a task from it in place of a plan.
+	Brief    string `json:"brief,omitempty"`
+	Context  string `json:"context,omitempty"`
+	Analysis string `json:"analysis,omitempty"`
+	Notes    string `json:"notes,omitempty"`
+	Phase    string `json:"phase"`
+	Status   string `json:"status"`
+	Type     string `json:"type"`
 	// Complexity and Risk are rating slugs (internal/rating) or absent for an
 	// unrated task. Historical payloads carry a `tier` key instead (E-1813
 	// removed tasks.tier); it decodes into nothing, deliberately — tier values
 	// were dropped, not mapped onto a rating.
 	Complexity *string `json:"complexity,omitempty"`
 	Risk       *string `json:"risk,omitempty"`
-	ParentID   *int64  `json:"parent_id,omitempty"`
-	SortOrder  int     `json:"sort_order"`
-	AfterID    *int64  `json:"after_id,omitempty"` // Go resolves to sort_order
+	// Becomes (E-2664) is the do type a plan task is proposed to become, as a
+	// tasktype slug, or absent.
+	Becomes   *string `json:"becomes,omitempty"`
+	ParentID  *int64  `json:"parent_id,omitempty"`
+	SortOrder int     `json:"sort_order"`
+	AfterID   *int64  `json:"after_id,omitempty"` // Go resolves to sort_order
 }
 
 // PlanText is the plan this event carries, whichever key spelled it. Post-E-1000
@@ -79,6 +88,32 @@ func (p TaskCreatedPayload) ratingIDs() (complexityID, riskID any, err error) {
 		}
 	}
 	return complexityID, riskID, nil
+}
+
+// becomesTypeID resolves the payload's proposed do type to the id stored in
+// tasks.becomes_type_id; nil when absent.
+func (p TaskCreatedPayload) becomesTypeID() (any, error) {
+	if p.Becomes == nil || *p.Becomes == "" {
+		return nil, nil
+	}
+	return becomesColumnValue(*p.Becomes)
+}
+
+// becomesColumnValue is the one check every write of becomes_type_id passes:
+// the slug must name a type a plan task may become (tasktype.PlanTarget).
+func becomesColumnValue(slug string) (any, error) {
+	tt, err := tasktype.Parse(slug)
+	if err != nil {
+		return nil, err
+	}
+	if !tt.PlanTarget() {
+		return nil, refusal.NoReport(
+			fmt.Sprintf("a plan task cannot become a %s task: only %s",
+				tt, strings.Join(tasktype.PlanTargets(), " or ")),
+			"Name one of those types with --becomes",
+		)
+	}
+	return int(tt), nil
 }
 
 // TaskImportedPayload is replay-only from E-2142 on: `task import` and

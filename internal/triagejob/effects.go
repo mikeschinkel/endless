@@ -5,7 +5,6 @@ import (
 	"database/sql"
 	"fmt"
 	"os"
-	"os/exec"
 	"path/filepath"
 	"regexp"
 	"strconv"
@@ -14,13 +13,14 @@ import (
 
 	"github.com/mikeschinkel/endless/internal/autospawnjob"
 	"github.com/mikeschinkel/endless/internal/monitor"
+	"github.com/mikeschinkel/endless/internal/sessionmsg"
 	"github.com/mikeschinkel/endless/internal/sessionstate"
 	"github.com/mikeschinkel/endless/internal/taskstatus"
 )
 
 // senderTimeout bounds one `claude -p` sender: it lists agents, sends one
 // message and exits.
-const senderTimeout = 3 * time.Minute
+const senderTimeout = sessionmsg.Timeout
 
 // senderDir names the sender's working folder. Claude Code names a session
 // after its folder, so this is what a messaged session sees the message come
@@ -63,21 +63,12 @@ func (fx realEffects) session(id int64) (s sessionInfo, err error) {
 	s.unobservable = liveness == monitor.LivenessUnknown
 	s.live = state != string(sessionstate.Ended) && !liveness.IsGone() && !s.unobservable
 
-	// A pane id means something only on the server that issued it, under its
-	// id or an alias of it. The server is Endless's task-session server, where
+	// The pane is addressable only on Endless's task-session server, where
 	// every session pane is (E-2519) — not the one the runner happens to be
 	// in, which never holds a session and read every pane as foreign.
-	here := monitor.TasksServerUUID()
-	if !strings.HasPrefix(s.pane, "%") || here == "" {
-		s.pane = ""
-		return s, nil
-	}
-	same, err := monitor.SameTmuxServer(fx.db, server, here)
+	s.pane, err = sessionmsg.PaneOnTasksServer(fx.db, s.pane, server)
 	if err != nil {
 		return s, fmt.Errorf("reading ES-%d: %w", id, err)
-	}
-	if !same {
-		s.pane = ""
 	}
 	return s, nil
 }
@@ -98,38 +89,10 @@ func (realEffects) transcriptExists(uuid string) bool {
 	return len(matches) > 0
 }
 
-// deliver runs the throwaway sender (E-2269's PoC): a headless Claude allowed
-// only the three tools a cross-session message needs, run from a folder named
-// for what it is, with hooks off so it never registers as an Endless session.
-//
-// The prompt comes BEFORE --allowedTools: that flag takes several values and
-// swallows a prompt that follows it.
-func (realEffects) deliver(ctx context.Context, pane, message string) (d delivery, err error) {
-	var bin, dir string
-	var out []byte
-	var cancel context.CancelFunc
-
-	bin, err = exec.LookPath("claude")
-	if err != nil {
-		return failed, fmt.Errorf("%w: claude is not on PATH", err)
-	}
-	dir = filepath.Join(monitor.ConfigDir(), senderDir)
-	if err = os.MkdirAll(dir, 0o755); err != nil {
-		return failed, fmt.Errorf("creating the sender's folder: %w", err)
-	}
-
-	ctx, cancel = context.WithTimeout(ctx, senderTimeout)
-	defer cancel()
-	cmd := exec.CommandContext(ctx, bin, "-p", senderPrompt(pane, message),
-		"--settings", `{"disableAllHooks":true}`,
-		"--allowedTools", "SendMessage,ListAgents,ToolSearch")
-	cmd.Dir = dir
-	cmd.Env = childEnv()
-	out, err = cmd.Output()
-	if err != nil {
-		return failed, fmt.Errorf("claude -p sender: %w: %s", err, tailOf(string(out)))
-	}
-	return parseDelivery(string(out)), nil
+// deliver runs the throwaway sender (E-2269's PoC), now shared with `task
+// approve` in internal/sessionmsg.
+func (realEffects) deliver(ctx context.Context, pane, message string) (delivery, error) {
+	return sessionmsg.Send(ctx, pane, message, senderDir)
 }
 
 // inFlight are the statuses of a fix task still being worked: started or
@@ -301,38 +264,8 @@ func (fx realEffects) fixTask(taskID int64) (settled, claimed bool, err error) {
 	return taskstatus.Has(taskstatus.Terminal, taskstatus.Status(status)), claimed, nil
 }
 
-// agentMarkers are the variables by which Endless and Claude Code recognise a
-// process as an agent's, or as one particular session's. A child of this job
-// is neither — the job is the system acting — so they are stripped: an
-// inherited CLAUDECODE would make `task add` demand the ratings only an agent
-// must give, and an inherited session id would credit the child's events to
-// whichever session happened to run `endless jobs run`.
-var agentMarkers = []string{"CLAUDECODE", "CLAUDE_CODE_SESSION_ID", "CLAUDE_CODE_ENTRYPOINT",
-	"AI_AGENT", "ENDLESS_AUDIENCE", "ENDLESS_SESSION_ID"}
+// childEnv and tailOf are sessionmsg's: the triage job's children, like the
+// sender, are the system acting, never an agent or a particular session.
+func childEnv() []string { return sessionmsg.ChildEnv() }
 
-func childEnv() (env []string) {
-	for _, kv := range os.Environ() {
-		name, _, _ := strings.Cut(kv, "=")
-		strip := false
-		for _, m := range agentMarkers {
-			if name == m {
-				strip = true
-				break
-			}
-		}
-		if !strip {
-			env = append(env, kv)
-		}
-	}
-	return env
-}
-
-const tailLimit = 2000
-
-func tailOf(s string) string {
-	s = strings.TrimSpace(s)
-	if len(s) > tailLimit {
-		s = "…" + s[len(s)-tailLimit:]
-	}
-	return s
-}
+func tailOf(s string) string { return sessionmsg.TailOf(s) }

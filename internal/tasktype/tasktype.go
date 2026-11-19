@@ -22,6 +22,11 @@ const (
 	TaskTypeResearch   TaskType = 3
 	TaskTypeEpic       TaskType = 4
 	TaskTypeBrainstorm TaskType = 5
+	// TaskTypePlan (E-2664) is work whose first deliverable is its own plan. It
+	// is filed with only a brief, spawned into a session that plans it with the
+	// user, and converted at approval to the do type it was planned as — see
+	// Becomes. It never finishes as a plan task, so it is in neither lane.
+	TaskTypePlan TaskType = 6
 )
 
 // String returns the lowercase machine slug (matches task_types.slug).
@@ -37,6 +42,8 @@ func (t TaskType) String() string {
 		return "epic"
 	case TaskTypeBrainstorm:
 		return "brainstorm"
+	case TaskTypePlan:
+		return "plan"
 	default:
 		return fmt.Sprintf("TaskType(%d)", int(t))
 	}
@@ -55,6 +62,8 @@ func (t TaskType) Label() string {
 		return "Epic"
 	case TaskTypeBrainstorm:
 		return "Brainstorm"
+	case TaskTypePlan:
+		return "Plan"
 	default:
 		return ""
 	}
@@ -79,16 +88,42 @@ func (t TaskType) AutoSpawnable() bool {
 
 // Lands reports whether `endless worktree land` accepts a task of this type at
 // all (E-2262). research and brainstorm deliver their outcome text, never files,
-// so there is nothing on a branch for a land to merge.
+// so there is nothing on a branch for a land to merge. A plan task (E-2664) is
+// converted to its do type before it does any work a land could carry.
 //
 // Mirrored into task_types.lands; VerifyIntegrity fails closed on drift.
 func (t TaskType) Lands() bool {
 	switch t {
-	case TaskTypeResearch, TaskTypeBrainstorm:
+	case TaskTypeResearch, TaskTypeBrainstorm, TaskTypePlan:
 		return false
 	default:
 		return true
 	}
+}
+
+// PlanTarget reports whether a plan task (E-2664) may become a task of this
+// type when its plan is approved: the "do" types, whose deliverable is behavior
+// built from a plan. research and brainstorm are given a brief, not planned, so
+// they are never a plan task's target; an epic is framed rather than planned;
+// and a plan task cannot become another plan task.
+func (t TaskType) PlanTarget() bool {
+	switch t {
+	case TaskTypeTask, TaskTypeBug:
+		return true
+	default:
+		return false
+	}
+}
+
+// PlanTargets returns the slugs PlanTarget accepts, in id order, for messages.
+func PlanTargets() []string {
+	var out []string
+	for _, tt := range All() {
+		if tt.PlanTarget() {
+			out = append(out, tt.String())
+		}
+	}
+	return out
 }
 
 // RequiresVerifySuite reports whether a land needs a passing user verify — the
@@ -143,8 +178,10 @@ func Parse(s string) (TaskType, error) {
 		return TaskTypeEpic, nil
 	case "brainstorm":
 		return TaskTypeBrainstorm, nil
+	case "plan":
+		return TaskTypePlan, nil
 	default:
-		return 0, fmt.Errorf("tasktype: invalid task type %q (valid: todo, bugfix, research, epic, brainstorm)", s)
+		return 0, fmt.Errorf("tasktype: invalid task type %q (valid: todo, bugfix, research, epic, brainstorm, plan)", s)
 	}
 }
 
@@ -158,7 +195,7 @@ func Validate(s string) error {
 // All returns the canonical set in id order. Used by VerifyIntegrity and by
 // callers that need to enumerate the enum (e.g., to render a picker).
 func All() []TaskType {
-	return []TaskType{TaskTypeTask, TaskTypeBug, TaskTypeResearch, TaskTypeEpic, TaskTypeBrainstorm}
+	return []TaskType{TaskTypeTask, TaskTypeBug, TaskTypeResearch, TaskTypeEpic, TaskTypeBrainstorm, TaskTypePlan}
 }
 
 // VerifyIntegrity asserts that the task_types SQL table matches the Go enum.

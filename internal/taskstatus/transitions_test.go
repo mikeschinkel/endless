@@ -334,6 +334,17 @@ func TestReviewGateRefusesImplementationTypes(t *testing.T) {
 // inherit whichever lane someone edited last.
 func TestEveryTypeFinishesViaExactlyOneLane(t *testing.T) {
 	for _, tt := range tasktype.All() {
+		// E-2664: a plan task never finishes as one. `task approve` converts it
+		// to its do type, which then finishes through that type's lane — so it
+		// must be in neither, or it could be reported done unplanned.
+		if tt == tasktype.TaskTypePlan {
+			if taskstatus.TransitionAllowed(taskstatus.Underway, taskstatus.Unverified, tt) ||
+				taskstatus.TransitionAllowed(taskstatus.Underway, taskstatus.Unreviewed, tt) ||
+				taskstatus.TransitionAllowed(taskstatus.Underway, taskstatus.Completed, tt) {
+				t.Errorf("a plan task can finish as a plan task; it must convert first")
+			}
+			continue
+		}
 		verification := taskstatus.TransitionAllowed(taskstatus.Underway, taskstatus.Unverified, tt)
 		viaGate := taskstatus.TransitionAllowed(taskstatus.Underway, taskstatus.Unreviewed, tt) &&
 			taskstatus.TransitionAllowed(taskstatus.Unreviewed, taskstatus.Completed, tt)

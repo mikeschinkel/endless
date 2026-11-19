@@ -137,6 +137,7 @@ func (p TaskCreatedPayload) createdContent() []contentWrite {
 	var out []contentWrite
 	for _, w := range []contentWrite{
 		{taskcontent.Justification, p.Justification},
+		{taskcontent.Brief, p.Brief},
 		{taskcontent.Context, p.Context},
 		{taskcontent.Analysis, p.Analysis},
 		{taskcontent.Plan, p.PlanText()},

@@ -6,6 +6,7 @@ import (
 	"strings"
 
 	"github.com/mikeschinkel/endless/internal/faults"
+	"github.com/mikeschinkel/endless/internal/sessionmsg"
 )
 
 // triageMessage is what a suspected session is told. It says "we think", not
@@ -25,45 +26,11 @@ func triageMessage(in faults.Incident) string {
 	return b.String()
 }
 
-// senderPrompt is the throwaway `claude -p` sender's whole job: find the agent
-// in the given tmux pane and SendMessage it the text, then say what happened in
-// one word the job can parse. Finding by pane rather than by name covers every
-// naming scheme a session has ever had, and Endless already knows the pane.
-func senderPrompt(pane, message string) string {
-	var b strings.Builder
-	fmt.Fprintf(&b, "You are a one-shot message relay for Endless. Do exactly this and nothing else:\n")
-	fmt.Fprintf(&b, "1. Call ListAgents (load it and SendMessage with ToolSearch first if they are deferred).\n")
-	fmt.Fprintf(&b, "2. Find the one agent whose tmux location ends with the pane id %s "+
-		"(it is listed like `tmux <session>:@<window>.%s`).\n", pane, pane)
-	fmt.Fprintf(&b, "3. Send that agent the message between the markers below, verbatim, with SendMessage.\n\n")
-	fmt.Fprintf(&b, "Then end your reply with exactly one of these words on a line of its own:\n")
-	fmt.Fprintf(&b, "%s - SendMessage accepted the message for delivery now\n", delivered)
-	fmt.Fprintf(&b, "%s - SendMessage said the message is held, queued, or will be delivered later\n", held)
-	fmt.Fprintf(&b, "%s - no listed agent is in pane %s\n", notFound, pane)
-	fmt.Fprintf(&b, "%s - anything else\n\n", failed)
-	fmt.Fprintf(&b, "<<<MESSAGE\n%s\nMESSAGE>>>\n", message)
-	return b.String()
-}
-
-// parseDelivery reads the sender's verdict from its last non-empty line.
-// Anything unrecognised is a failure: a sender that cannot say it delivered
-// did not deliver, as far as routing is concerned.
-func parseDelivery(out string) delivery {
-	lines := strings.Split(strings.TrimSpace(out), "\n")
-	for i := len(lines) - 1; i >= 0; i-- {
-		line := strings.ToUpper(strings.Trim(strings.TrimSpace(lines[i]), "*`.:!- "))
-		if line == "" {
-			continue
-		}
-		for _, d := range []delivery{delivered, held, notFound, failed} {
-			if line == string(d) || strings.HasPrefix(line, string(d)+" ") {
-				return d
-			}
-		}
-		return failed
-	}
-	return failed
-}
+// senderPrompt and parseDelivery are sessionmsg's (E-2664 lifted them out).
+var (
+	senderPrompt  = sessionmsg.Prompt
+	parseDelivery = sessionmsg.ParseDelivery
+)
 
 // raiserText names a raiser the way `errors list` does.
 func raiserText(taskID, sessionID int64) string {

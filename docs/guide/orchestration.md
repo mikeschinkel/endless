@@ -666,7 +666,7 @@ The window is built as three panes: Claude on the **left** at half width and ful
 
 **Pane working directories are not the same.** Claude's pane gets the task's **worktree** — that pane is the branch's work. The monitor and shell panes get the **project directory**, because the Python CLI routes its DB from cwd: run from inside a `self_dev` worktree, every ad-hoc `endless` command in the shell pane needs an explicit `--db main` to reach the main database. The monitor pane follows the same rule for consistency, though its own view no longer depends on it — `session-status` pins the main DB regardless of cwd, since session and pane state are machine-scoped rather than project-scoped. The trade-off is that `git`/`just` in the shell pane act on the main checkout, not on the task branch.
 
-Spawn **pre-claims** the task (status → `underway`, per-task worktree created) and runs its pre-flight refusals before launching, so the spawned session always lands in a fully-claimed state and never needs to run `endless task claim` itself.
+Spawn **pre-claims** the task (status → `underway`, per-task worktree created) and runs its pre-flight refusals before launching, so the spawned session always lands in a fully-claimed state and never needs to run `endless task claim` itself. The exception is a `plan` task: spawn creates its worktree and binds the session without claiming, so the task stays `unplanned` until its plan is attached, and the session claims it after approval converts it.
 
 ### Per-type handoff variants
 
@@ -676,6 +676,7 @@ The handoff is rendered from a per-type template, chosen from the task's `type`:
 - **`bugfix`** — leads with "reproduce the bug first, before changing anything."
 - **`research`** — findings *are* the deliverable: end-state is `completed` with the conclusions written to the task's outcome, not a code-verify cycle.
 - **`epic`** — a coordinator role (see [Coordinator pattern for epics](#coordinator-pattern-for-epics)).
+- **`plan`** — plan the task with the user, not implement it: put the open questions in the chat, attach the plan and items with a proposed `--becomes` type, and wait. `task approve` converts the task and sends the session the new type's handoff (see `endless guide tasks/planning`).
 
 Any other or unset type falls back to the `todo` variant.
 
@@ -1074,7 +1075,7 @@ The epic handoff injects a breakdown of the children's current states and names 
 
 The handoff templates ship embedded in the `endless-go` binary. The first time a template renders in a consumer project, its embedded copy is **materialized** per-file to `<project_root>/.endless/templates/handoff/<type>.md.tmpl` and auto-committed, so the on-disk file is tracked and editable.
 
-The set is: one wrapper per task type (`todo`, `bugfix`, `research`, `epic`, `brainstorm`), the `claim` wrapper for claiming into a running session, `respawn` for a reopened task, and two shared partials the wrappers pull from — `_close.tmpl` (the closing `Final message` discipline) and `_mechanics.tmpl` (the type mechanics both the spawn and claim renderings must agree on). Edit a shared partial to change a line everywhere at once; edit a wrapper to change one context's framing.
+The set is: one wrapper per task type (`todo`, `bugfix`, `research`, `epic`, `brainstorm`, `plan`), the `claim` wrapper for claiming into a running session, `respawn` for a reopened task, and two shared partials the wrappers pull from — `_close.tmpl` (the closing `Final message` discipline) and `_mechanics.tmpl` (the type mechanics both the spawn and claim renderings must agree on). Edit a shared partial to change a line everywhere at once; edit a wrapper to change one context's framing.
 
 - **Customize project-wide:** edit the materialized `.tmpl` file and commit it.
 - **Restore the default:** delete the materialized file — the embedded version renders again on the next spawn (and re-materializes).

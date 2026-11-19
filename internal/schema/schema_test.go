@@ -46,7 +46,7 @@ func TestSchema_ReconcilesRenamedEnumRows(t *testing.T) {
 	assertRow(t, db, "process_kinds", 1, "tmux", "Tmux pane")
 
 	// The reconcile must UPDATE in place, never insert duplicates.
-	assertCount(t, db, "task_types", 5)
+	assertCount(t, db, "task_types", 6)
 	assertCount(t, db, "process_kinds", 2)
 }
 

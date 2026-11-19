@@ -3426,11 +3426,16 @@ def _guard_content_rules(content, name, allow_paths, whole_value_checked=False):
 # trail claiming it was intended. Clearing is instead an explicit, field-named
 # act (`--clear <field>`, below) that a failed pipeline cannot reach by accident.
 
-CLEARABLE_CONTENT_FIELDS = ("description", "justification", "context", "plan", "analysis", "outcome", "reason", "notes")
+CLEARABLE_CONTENT_FIELDS = ("description", "justification", "brief", "context", "plan", "analysis", "outcome", "reason", "notes")
 
 # An epic is never research or brainstorm, so `epic update` neither writes nor
 # clears a justification (E-1562); `task update --clear justification` does.
-EPIC_CLEARABLE_CONTENT_FIELDS = tuple(f for f in CLEARABLE_CONTENT_FIELDS if f != "justification")
+# Nor a brief (E-2664): an epic is framed by its context, not briefed.
+EPIC_CLEARABLE_CONTENT_FIELDS = tuple(f for f in CLEARABLE_CONTENT_FIELDS
+                                      if f not in ("justification", "brief"))
+
+# E-2664: the do types a plan task may become (internal/tasktype PlanTarget).
+PLAN_TARGET_TYPES = ("todo", "bugfix")
 
 
 def _describe_empty_file(content):
@@ -3545,6 +3550,13 @@ def _apply_clear_flags(clear_fields, resolved):
               help="Load the plan items from a TOML file: one [[item]] table per "
                    "item (id, kind, statement, verify, detail). Rules: endless "
                    "guide tasks")
+@click.option("--brief", "brief_text", default=None,
+              help="Brief (inline) — what the task asks for: the objective, the "
+                   "context a session needs to start, and success criteria where "
+                   "already stated. Required for --type plan; lets a research or "
+                   "brainstorm task start without a plan.")
+@click.option("--brief-file", default=None,
+              help="Load the brief from a file")
 @click.option("--context", "context_text", default=None,
               help="Context (inline) — why the task exists: how things work "
                    "today, what prompted it, the evidence. Never how.")
@@ -3564,8 +3576,14 @@ def _apply_clear_flags(clear_fields, resolved):
 @click.option("--after", type=TASK_ID, default=None,
               help="Insert after this task ID")
 @click.option("--type", "task_type", default=None,
-              type=click.Choice(["todo", "bugfix", "research", "epic", "brainstorm"]),
+              type=click.Choice(["todo", "bugfix", "research", "epic", "brainstorm", "plan"]),
               help="Task type (default: todo)")
+@click.option("--becomes", default=None, type=click.Choice(PLAN_TARGET_TYPES),
+              help="Plan tasks only: the do type it becomes once its plan is "
+                   "approved (proposed here, ratified by task approve)")
+@click.option("--no-spawn", "no_spawn", is_flag=True,
+              help="Plan tasks only: file it without spawning the session that "
+                   "plans it (start one later with task spawn)")
 @click.option("--status", default=None,
               type=click.Choice(TASK_STATUSES),
               help="Initial status (default: unplanned, or submitted with a plan)")
@@ -3613,7 +3631,7 @@ def _apply_clear_flags(clear_fields, resolved):
 @click.option("--allow-path", "allow_paths", multiple=True,
               help="Regex matching an absolute path to permit in inline content "
                    "(repeatable; escape hatch for the path gate).")
-def task_add(title, description, description_file, plan_text, plan_file, items_file, context_text, context_file, analysis_text, analysis_file, phase, project, parent, after, task_type, status, complexity, risk, force,
+def task_add(title, description, description_file, plan_text, plan_file, items_file, brief_text, brief_file, context_text, context_file, analysis_text, analysis_file, phase, project, parent, after, task_type, becomes, no_spawn, status, complexity, risk, force,
              justification,
              blocks_ids, blocked_by_ids, precedes_ids, preceded_by_ids,
              conflicts_with_ids, relates_to_ids, implements_ids,
@@ -3630,10 +3648,17 @@ def task_add(title, description, description_file, plan_text, plan_file, items_f
     from endless.task_cmd import add_item, link_tasks, print_add_hints
     description = _resolve_content_flag(description, description_file, "description", allow_paths)
     plan_text = _resolve_content_flag(plan_text, plan_file, "plan", allow_paths)
+    brief_text = _resolve_content_flag(brief_text, brief_file, "brief", allow_paths)
     context_text = _resolve_content_flag(context_text, context_file, "context", allow_paths)
     analysis_text = _resolve_content_flag(analysis_text, analysis_file, "analysis", allow_paths)
     justification = _resolve_content_flag(justification, None, "justification", allow_paths)
+    if no_spawn and task_type != "plan":
+        raise agent_help.no_report(
+            "--no-spawn applies only to --type plan: no other type is spawned "
+            "when it is filed. Nothing was created.",
+            "Drop --no-spawn and retry")
     new_id = add_item(title, description=description, plan=plan_text,
+                      brief=brief_text, becomes=becomes,
                       context=context_text, analysis=analysis_text,
                       phase=phase, project_name=project, after=after, parent_id=parent,
                       task_type=task_type, status=status, complexity=complexity,
@@ -3669,6 +3694,12 @@ def task_add(title, description, description_file, plan_text, plan_file, items_f
     # E-1889: file-time hints, after the row and its relations exist. Advisory
     # only — never blocks the add, never raises.
     print_add_hints(new_id, cleans_up_ids)
+    # E-2664: a plan task is filed to be planned, by a session of its own,
+    # started now without taking focus. The filing stands whatever the spawn
+    # does.
+    if task_type == "plan" and not no_spawn:
+        from endless.task_cmd import spawn_filed_plan_task
+        spawn_filed_plan_task(new_id)
 
 
 @task_cmd.command("update")
@@ -3702,8 +3733,18 @@ def task_add(title, description, description_file, plan_text, plan_file, items_f
               help="Risk rating: the blast radius if the work is wrong "
                    "(low/medium/high; none clears)")
 @click.option("--type", "task_type", default=None,
-              type=click.Choice(["todo", "bugfix", "research", "epic", "brainstorm"]),
+              type=click.Choice(["todo", "bugfix", "research", "epic", "brainstorm", "plan"]),
               help="Task type")
+@click.option("--becomes", default=None, type=click.Choice(PLAN_TARGET_TYPES),
+              help="Plan tasks only: the do type it becomes once its plan is "
+                   "approved (proposed here, ratified by task approve)")
+@click.option("--brief", "brief_text", default=None,
+              help="Brief (inline) — what the task asks for: the objective, the "
+                   "context a session needs to start, and success criteria where "
+                   "already stated. Required for --type plan; lets a research or "
+                   "brainstorm task start without a plan.")
+@click.option("--brief-file", default=None,
+              help="Load the brief from a file")
 @click.option("--context", "context_text", default=None,
               help="Context (inline) — why the task exists: how things work "
                    "today, what prompted it, the evidence. Never how.")
@@ -3759,7 +3800,7 @@ def task_add(title, description, description_file, plan_text, plan_file, items_f
 # E-2189: renamed with the relation it records.
 @retired_option("--replaces", "--supersedes")
 def task_update(item_ids, status, title, description, description_file, plan_text, plan_file, items_file, parent, phase, complexity, risk,
-                task_type, context_text, context_file, analysis_text, analysis_file, force, outcome, outcome_file, reason, reason_file,
+                task_type, becomes, brief_text, brief_file, context_text, context_file, analysis_text, analysis_file, force, outcome, outcome_file, reason, reason_file,
                 notes_text, notes_file, justification, allow_paths,
                 keep_status, clear_fields, duplicates_ids, supersedes_ids):
     """Update fields on one or more tasks.
@@ -3773,6 +3814,7 @@ def task_update(item_ids, status, title, description, description_file, plan_tex
         "description": _resolve_content_flag(description, description_file, "description", allow_paths, clearable=True),
         "justification": _resolve_content_flag(justification, None, "justification", allow_paths, clearable=True),
         "plan": _resolve_content_flag(plan_text, plan_file, "plan", allow_paths, clearable=True),
+        "brief": _resolve_content_flag(brief_text, brief_file, "brief", allow_paths, clearable=True),
         "context": _resolve_content_flag(context_text, context_file, "context", allow_paths, clearable=True),
         "analysis": _resolve_content_flag(analysis_text, analysis_file, "analysis", allow_paths, clearable=True),
         "outcome": _resolve_content_flag(outcome, outcome_file, "outcome", allow_paths, clearable=True),
@@ -3782,6 +3824,7 @@ def task_update(item_ids, status, title, description, description_file, plan_tex
     description = resolved["description"]
     justification = resolved["justification"]
     plan_text = resolved["plan"]
+    brief_text = resolved["brief"]
     context_text = resolved["context"]
     analysis_text = resolved["analysis"]
     outcome = resolved["outcome"]
@@ -3793,7 +3836,8 @@ def task_update(item_ids, status, title, description, description_file, plan_tex
     # flags given are relations.
     edits_a_field = any(v is not None for v in (
         status, title, description, plan_text, parent, phase, complexity, risk, task_type,
-        context_text, analysis_text, outcome, reason, notes_text, justification,
+        becomes, brief_text, context_text, analysis_text, outcome, reason, notes_text,
+        justification,
     ))
     relations_only = not edits_a_field and (duplicates_ids or supersedes_ids or items_file)
     if items_file:
@@ -3811,7 +3855,7 @@ def task_update(item_ids, status, title, description, description_file, plan_tex
                         description=description, plan=plan_text,
                         parent_id=parent,
                         phase=phase, complexity=complexity, risk=risk,
-                        task_type=task_type,
+                        task_type=task_type, becomes=becomes, brief=brief_text,
                         context=context_text, analysis=analysis_text,
                         outcome=outcome, force=force,
                         justification=justification, keep_status=keep_status,
@@ -4030,7 +4074,12 @@ def task_submit(item_ids, complexity, risk):
               help="Ratify with this risk rating instead of the proposed one")
 @click.option("--include-plan-items", "include_plan_items", is_flag=True,
               help="Also approve every plan item not yet approved, as it stands")
-def task_approve(item_ids, complexity, risk, include_plan_items):
+@click.option("--becomes", default=None, type=click.Choice(PLAN_TARGET_TYPES),
+              help="Plan tasks only: ratify this do type instead of the proposed one")
+@click.option("--yes", "assume_yes", is_flag=True,
+              help="Plan tasks only: send the new type's handoff to the planning "
+                   "session without asking")
+def task_approve(item_ids, complexity, risk, include_plan_items, becomes, assume_yes):
     """Approve one or more submitted tasks (submitted → ready).
 
     Records that a human reviewed the plan. It does not unlock spawning:
@@ -4040,11 +4089,15 @@ def task_approve(item_ids, complexity, risk, include_plan_items):
 
     A task with plan items is approved only once each item is: one at a time
     with `task plan approve`, or all at once with --include-plan-items.
+
+    A plan task converts to the do type it was planned as (--becomes overrides
+    the proposal), then the planning session is offered that type's handoff.
     """
     from endless.task_cmd import approve_item
     for item_id in item_ids:
         approve_item(item_id, complexity=complexity, risk=risk,
-                     include_plan_items=include_plan_items)
+                     include_plan_items=include_plan_items,
+                     becomes=becomes, assume_yes=assume_yes)
 
 
 @task_cmd.command("complete")

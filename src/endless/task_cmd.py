@@ -154,6 +154,7 @@ _FIELD_LABELS = {
     "outcome":     "Outcome",
     "reason":      "Reason",
     "notes":       "Notes",
+    "becomes":     "Becomes",
 }
 
 
@@ -2465,6 +2466,42 @@ def _require_justifiable_type(task_type: str | None) -> None:
         )
 
 
+# E-2664: the do types a plan task may become — tasktype.PlanTarget in Go,
+# which the executor enforces; named here so the refusals can say so first.
+_PLAN_TARGET_TYPES = ("todo", "bugfix")
+
+
+def _require_plan_task_fields(task_type: str | None, brief: str | None,
+                              becomes: str | None, nothing: str) -> None:
+    """Refuse, NO-REPORT, a plan task filed without a brief, and `--becomes`
+    on any other type (E-2664).
+
+    A plan task is filed so that a session of its own can plan it, and the
+    brief is all that session starts from. `--becomes` proposes the do type a
+    plan task turns into, so it means nothing on a task of another type.
+    """
+    if becomes and task_type != "plan":
+        raise agent_help.no_report(
+            f"--becomes applies only to a plan task: it proposes the type the "
+            f"task becomes once its plan is approved. {nothing}",
+            "Drop --becomes, or pass --type plan, and retry",
+        )
+    if becomes and becomes not in _PLAN_TARGET_TYPES:
+        raise agent_help.no_report(
+            f"A plan task can become only {' or '.join(_PLAN_TARGET_TYPES)}, "
+            f"not {becomes}. {nothing}",
+            f"Pass --becomes {' or --becomes '.join(_PLAN_TARGET_TYPES)} and retry",
+        )
+    if task_type == "plan" and not (brief or "").strip():
+        raise agent_help.no_report(
+            f"A plan task is filed with a brief: what is asked for, the context "
+            f"a session needs to start, and success criteria if they were "
+            f"already stated. {nothing}",
+            "Pass --brief \"<the brief>\" (or --brief-file <path>) and retry; "
+            "see endless guide tasks/planning",
+        )
+
+
 def _research_gate_check(parent_id: int | None, justification: str | None) -> None:
     """Refuse, NO-REPORT, when the research gate fails.
 
@@ -2626,11 +2663,16 @@ def add_item(
     risk: str | None = None,
     force: bool = False,
     justification: str | None = None,
+    brief: str | None = None,
+    becomes: str | None = None,
 ):
     """Add a single task.
 
     `complexity` / `risk` are rating slugs (E-1813); None or `none` files the
     task unrated. A rating never moves status.
+
+    `brief` and `becomes` are E-2664's: a plan task is filed with a brief, and
+    may name the do type it is proposed to become.
     """
     from endless.event_bridge import emit_event
 
@@ -2661,6 +2703,9 @@ def add_item(
     # 'unverified'/'assumed'/'confirmed'.
     _require_status_allowed_for_type(status, task_type)
 
+    # E-2664: a plan task is filed with only a brief, and needs one.
+    _require_plan_task_fields(task_type, brief, becomes, NOTHING_CREATED)
+
     # E-1658: gate the title's lead-verb category against the type's accepts
     # (epic exempt). Runs after validate_title so the verb is registered/known.
     _require_verb_category_for_type(title, task_type)
@@ -2684,6 +2729,10 @@ def add_item(
     }
     if plan_content is not None:
         payload["plan"] = plan_content
+    if brief is not None:
+        payload["brief"] = brief
+    if becomes:
+        payload["becomes"] = becomes
     if context is not None:
         payload["context"] = context
     if analysis is not None:
@@ -2713,6 +2762,8 @@ def add_item(
     )
     if plan_content is not None:
         _mirror_task_doc(item_id, "plan", plan_content)
+    if brief is not None and brief.strip():
+        _mirror_task_doc(item_id, "brief", brief)
     if context is not None and context.strip():
         _mirror_task_doc(item_id, "context", context)
     if analysis is not None and analysis.strip():
@@ -3251,6 +3302,8 @@ _TYPE_ACCEPTS: dict[str, frozenset[str]] = {
     "bugfix":     frozenset({"action"}),
     "research":   frozenset({"investigation"}),
     "brainstorm": frozenset({"investigation"}),
+    # E-2664: a plan task becomes a todo or bugfix, so its title is theirs.
+    "plan":       frozenset({"action"}),
 }
 
 
@@ -3387,6 +3440,9 @@ _TYPE_FORBIDDEN_STATUSES = {
     # refused the whole findings lane, `completed` included.
     "todo":       _FINDINGS_LANE,
     "bugfix":     _FINDINGS_LANE,
+    # E-2664: a plan task finishes in neither lane. Approving converts it to
+    # its do type first, which then finishes through that type's lane.
+    "plan":       (*statuses.get("verification-track"), *_FINDINGS_LANE),
 }
 
 
@@ -3405,6 +3461,14 @@ def _require_status_allowed_for_type(status: str | None, task_type: str | None):
     forbidden = _TYPE_FORBIDDEN_STATUSES.get(task_type or "")
     if not forbidden or status not in forbidden:
         return
+    if task_type == "plan":
+        raise agent_help.no_report(
+            f"A plan task cannot be set to status {status!r}: it is planned, "
+            f"approved and converted to its do type before any work is reported. "
+            f"{NOTHING_CHANGED}",
+            "Attach its plan, and have the user approve it with endless task "
+            "approve, which converts it",
+        )
     # Both refusals name the remedy, and the remedy differs by direction: a
     # findings type is being pushed into the verification lane and belongs at
     # 'completed'; an implementation type is being pushed into the findings lane
@@ -4095,7 +4159,8 @@ def submit_item(item_id: int, complexity: str | None = None,
 
 
 def approve_item(item_id: int, complexity: str | None = None,
-                 risk: str | None = None, include_plan_items: bool = False):
+                 risk: str | None = None, include_plan_items: bool = False,
+                 becomes: str | None = None, assume_yes: bool = False):
     """Approve a `submitted` task → `ready` (a record of the user's review).
 
     Approval gates nothing: `_require_spawnable` (plan, open questions) is the
@@ -4115,6 +4180,10 @@ def approve_item(item_id: int, complexity: str | None = None,
     stands — one at a time with `task plan approve`, or all of them in this
     call with `include_plan_items`. So ▶ do on the board always means its items
     are the ones the user agreed to.
+
+    E-2664: approving a plan task also converts it to the do type it was
+    planned as — `becomes` ratifies a different one — and then offers to send
+    the planning session that type's handoff (`assume_yes` sends it unasked).
     """
     from endless.event_bridge import emit_event
 
@@ -4122,6 +4191,16 @@ def approve_item(item_id: int, complexity: str | None = None,
 
     row = _read_for_rating(item_id)
     current = row["status"]
+    is_plan_task = _task_type_slug(item_id) == "plan"
+    target_type = None
+    if becomes and not is_plan_task:
+        raise agent_help.no_report(
+            f"--becomes applies only to a plan task; {task_id_display(item_id)} "
+            f"is not one. {NOTHING_CHANGED}",
+            "Drop --becomes and retry",
+        )
+    if is_plan_task:
+        target_type = _require_plan_target(item_id, current, becomes)
     # E-2280: on a task already under way, approving is a re-approval of its
     # items: the baseline moves to the items as they are now — a redesign
     # accepted in one place — and the status stays.
@@ -4157,10 +4236,30 @@ def approve_item(item_id: int, complexity: str | None = None,
     effective, changed = _resolve_ratings(row, complexity, risk)
     _refuse_unrated_approve(item_id, effective)
     plan_items.require_deliverable(item_id, "approved")
+    if target_type is not None and not plan_items.readiness(item_id)["deliverables"]:
+        # The plan task is still typed `plan` here, which need not be
+        # itemized; the type it becomes must be, so it is judged as that.
+        raise agent_help.no_report(
+            f"{task_id_display(item_id)} becomes a {target_type} task, which needs "
+            f"at least one deliverable plan item before it is approved. "
+            f"{NOTHING_CHANGED}",
+            f"Have the planning session add its items with endless task update "
+            f"{task_id_display(item_id)} --items-file <file>, then retry",
+        )
     if not include_plan_items:
         plan_items.require_items_approved(item_id, "approved")
 
     _, proj_name = _resolve_project(None)
+    if target_type is not None:
+        # The conversion first, so the move to `ready` is judged on the lane of
+        # the type the task now is.
+        emit_event(
+            kind="task.fields_updated",
+            project=proj_name,
+            entity_type="task",
+            entity_id=str(item_id),
+            payload={"fields": {"type": target_type, "becomes": None}},
+        )
     _emit_ratings(item_id, proj_name, changed)
     emit_event(
         kind="task.status_changed",
@@ -4185,6 +4284,132 @@ def approve_item(item_id: int, complexity: str | None = None,
     click.echo(
         click.style("•", fg="cyan") + " Ratified: "
         + ", ".join(f"{a} {effective[a]}" for a in ratings.AXES)
+    )
+    if target_type is not None:
+        click.echo(
+            click.style("•", fg="cyan")
+            + f" Converted {task_id_display(item_id)} from a plan task to a "
+            f"{target_type}"
+        )
+        _offer_do_handoff(item_id, row["title"], target_type, assume_yes)
+
+
+def _require_plan_target(item_id: int, current: str, becomes: str | None) -> str:
+    """The do type a plan task being approved converts to (E-2664).
+
+    The user's `--becomes` wins over the proposal; with neither, approval is
+    refused, because there is nothing to ratify. Only a submitted plan task —
+    one whose plan is attached — is approved.
+    """
+    tid = task_id_display(item_id)
+    if current != "submitted":
+        raise agent_help.no_report(
+            f"Cannot approve {tid}: it is a plan task at '{current}', and only a "
+            f"submitted one — its plan attached — is approved. {NOTHING_CHANGED}",
+            f"Have its planning session attach the plan and items: endless task "
+            f"update {tid} --plan-file <path> --items-file <path> --becomes "
+            f"<todo|bugfix>",
+        )
+    target = becomes or _becomes_slug(item_id)
+    if not target:
+        raise agent_help.no_report(
+            f"Cannot approve {tid}: nobody has proposed the type this plan task "
+            f"becomes. {NOTHING_CHANGED}",
+            f"Name it: endless task approve {tid} --becomes "
+            f"<{'|'.join(_PLAN_TARGET_TYPES)}>",
+        )
+    return target
+
+
+def _planning_session(item_id: int) -> int | None:
+    """The live session holding plan task `item_id`, most recent first."""
+    rows = db.query(
+        "SELECT id FROM sessions WHERE task_id = ? AND state != 'ended' "
+        "ORDER BY id DESC LIMIT 1",
+        (item_id,),
+    )
+    return rows[0]["id"] if rows else None
+
+
+def _do_handoff_message(item_id: int, title: str, target_type: str) -> str:
+    """What a converted plan task's session is sent: claim, then the handoff
+    a session spawned on the do type would have been given (E-2664)."""
+    tid = task_id_display(item_id)
+    wt = _worktree_for_task(item_id)
+    header = (
+        f"**Your plan for {tid} is approved, and {tid} is now a {target_type} "
+        f"task.** Planning is over; the work starts now. First claim it — the "
+        f"task is `ready`, and claiming moves it to `underway`:\n\n"
+        f"    endless task claim {tid} --db main\n\n"
+        f"Then follow the {target_type} handoff below from here on.\n\n---\n\n"
+    )
+    return header + render_handoff(
+        item_id, title,
+        worktree_path=str(wt) if wt else None,
+        branch=_branch_for_worktree(str(wt)) if wt else None,
+        task_type=target_type,
+    )
+
+
+def _offer_do_handoff(item_id: int, title: str, target_type: str,
+                      assume_yes: bool) -> None:
+    """Send a converted plan task's session its new type's handoff (E-2664).
+
+    Asks first unless `assume_yes`. Delivery is a throwaway `claude -p` that
+    calls SendMessage (`endless-go session-send`, internal/sessionmsg). The
+    approval already stands, so nothing here refuses: a session that cannot be
+    reached, a declined send or a failed one each print the one step that
+    gets the session going — telling it to claim, which prints the same
+    handoff to it.
+    """
+    import subprocess
+    import tempfile
+    from endless.event_bridge import _resolve_endless_go
+
+    tid = task_id_display(item_id)
+    fallback = (f"  Tell its session to run `endless task claim {tid} --db main`; "
+                f"the claim prints the {target_type} handoff to it.")
+    session_id = _planning_session(item_id)
+    if session_id is None:
+        click.echo(f"No running session holds {tid}, so no handoff was sent.")
+        click.echo(f"  Resume its planning session: endless session goto {tid} --resume")
+        click.echo(fallback)
+        return
+    sid = session_id_display(session_id)
+    if not assume_yes and not click.confirm(
+        f"Send the {target_type} handoff to {sid}, which planned {tid}?",
+        default=True,
+    ):
+        click.echo("Not sent.")
+        click.echo(fallback)
+        return
+    with tempfile.NamedTemporaryFile(
+        mode="w", suffix=".md", prefix="endless-handoff-", delete=False,
+    ) as f:
+        f.write(_do_handoff_message(item_id, title, target_type))
+        path = f.name
+    click.echo(f"Sending the {target_type} handoff to {sid}…")
+    try:
+        result = subprocess.run(
+            [_resolve_endless_go(), *config.go_db_context_args(), "session-send",
+             "--session", str(session_id), "--message-file", path,
+             "--from", "endless-approve"],
+            capture_output=True, text=True,
+        )
+    finally:
+        os.unlink(path)
+    verdict = (result.stdout.strip().splitlines() or ["FAILED"])[-1]
+    if result.returncode == 0:
+        queued = " (queued; it arrives when the session is free)" if verdict == "HELD" else ""
+        click.echo(click.style("•", fg="cyan")
+                   + f" Sent the {target_type} handoff to {sid}{queued}.")
+        return
+    reason = {"NOT_FOUND": f"no running agent was found in {sid}'s pane"}.get(
+        verdict, (result.stderr.strip() or "the sender failed").splitlines()[-1])
+    agent_help.warn.no_report(
+        f"The {target_type} handoff was not sent to {sid}: {reason}.",
+        f"Tell the session to run endless task claim {tid} --db main",
+        text=f"The {target_type} handoff was not sent to {sid}: {reason}.\n{fallback}",
     )
 
 
@@ -5246,14 +5471,28 @@ def _open_questions_for_show(item_id: int) -> list[dict]:
 #
 # E-2301: an epic too. It is framed by its objective and strategy, not by a
 # plan; until E-2254 adds those fields and gates on them, its context stands in.
-_FRAMING_SUFFICES_TYPES = frozenset({"brainstorm", "research", "epic"})
+#
+# E-2664: the framing is a BRIEF for every type but epic — what is asked for,
+# written by whoever files the task — and a plan task joins them, since its
+# deliverable is the plan itself. Context is background again and no longer
+# starts a research or brainstorm task.
+_FRAMING_SUFFICES_TYPES = frozenset({"brainstorm", "research", "epic", "plan"})
+
+# The content slot that frames each such type.
+_FRAMING_FIELD = {"brainstorm": "brief", "research": "brief", "plan": "brief",
+                  "epic": "context"}
+
+
+def _framing_field(task_type: str | None) -> str:
+    """The content slot whose text frames a task of this type (E-2664)."""
+    return _FRAMING_FIELD.get(task_type or "", "context")
 
 
 def _has_sufficient_framing(task_type: str | None, content: dict) -> bool:
     """Whether a task with no plan is still startable on its framing (E-1994)."""
     return (
         task_type in _FRAMING_SUFFICES_TYPES
-        and bool((content.get("context") or "").strip())
+        and bool((content.get(_framing_field(task_type)) or "").strip())
     )
 
 
@@ -5264,6 +5503,33 @@ def _task_type_slug(item_id: int) -> str:
         (item_id,),
     )
     return rows[0]["slug"] if rows else ""
+
+
+def _require_not_plan_task(item_id: int, verb: str) -> None:
+    """Refuse to claim or prime a plan task (E-2664). NO-REPORT.
+
+    A plan task is planned before it is started: claiming one would start work
+    with no plan, and on a type that cannot finish. Approving its plan converts
+    it to its do type, which its planning session then claims. Priming is the
+    other way to start a session ahead of the work, and spawning a plan task
+    already does that.
+    """
+    if _task_type_slug(item_id) != "plan":
+        return
+    tid = task_id_display(item_id)
+    if verb == "claim":
+        raise agent_help.no_report(
+            f"Cannot claim {tid}: it is a plan task, which is planned before it "
+            f"is started. {NOTHING_CHANGED}",
+            f"Attach its plan and items with --becomes and ratings, and have the "
+            f"user approve it (endless task approve {tid}), which converts it; "
+            f"then claim it",
+        )
+    raise agent_help.no_report(
+        f"Cannot {verb} {tid}: it is a plan task. {NOTHING_CHANGED}",
+        f"Spawn it instead — its session plans it with the user: "
+        f"endless task spawn {tid}",
+    )
 
 
 def _unfinished_predecessors(item_id: int) -> list[dict]:
@@ -5398,13 +5664,23 @@ def _require_spawnable(item_id: int, verb: str, require_plan: bool = True,
     # E-2301: for a type whose framing suffices, the plan is not the only way
     # in, so the refusal names the framing route too.
     framing_route = task_type in _FRAMING_SUFFICES_TYPES
-    if require_plan and not plan and not framed:
+    field = _framing_field(task_type)
+    if require_plan and not plan and not framed and task_type == "plan":
+        # E-2664: a plan task's plan is what its session writes; only the
+        # brief can be missing, and nothing else will do.
+        problems.append(
+            f"{tid} is a plan task with no brief. Its session starts from the\n"
+            f"  brief: what is asked for, the context it needs, and success\n"
+            f"  criteria if they were already stated. Write it:\n"
+            f"      endless task update {tid} --brief-file <path>"
+        )
+    elif require_plan and not plan and not framed:
         if framing_route:
             head = (
-                f"{tid} has no plan or context. This {task_type} can start from its\n"
-                f"  framing; the description only says what the task is. Write the\n"
-                f"  framing:\n"
-                f"      endless task update {tid} --context-file <path>\n"
+                f"{tid} has no plan or {field}. This {task_type} can start from its\n"
+                f"  {field}; the description only says what the task is. Write the\n"
+                f"  {field}:\n"
+                f"      endless task update {tid} --{field}-file <path>\n"
                 f"  Or write the plan and attach it:\n"
             )
         else:
@@ -5481,7 +5757,7 @@ def _require_spawnable(item_id: int, verb: str, require_plan: bool = True,
         raise agent_help.report(
             f"Cannot {verb} {tid}: it is parked on {len(questions)} open "
             f"question(s)" + ("" if plan or framed or not require_plan
-               else " and has no plan or context" if framing_route
+               else f" and has no plan or {field}" if framing_route
                else " and has no plan")
             + f". {NOTHING_CHANGED}",
             "the answers to the open questions, which are the user's to give",
@@ -5489,11 +5765,19 @@ def _require_spawnable(item_id: int, verb: str, require_plan: bool = True,
         )
     # A missing plan is the opposite: writing it is the work, and the message
     # names the call that attaches it.
+    if task_type == "plan":
+        raise agent_help.no_report(
+            f"Cannot {verb} {tid}: it is a plan task with no brief. "
+            f"{NOTHING_CHANGED}",
+            f"Write the brief and attach it with endless task update {tid} "
+            f"--brief-file <path>, then {verb} it again",
+            text=message,
+        )
     if framing_route:
         raise agent_help.no_report(
-            f"Cannot {verb} {tid}: it has no plan or context. {NOTHING_CHANGED}",
-            f"Write the framing and attach it with endless task update {tid} "
-            f"--context-file <path>, or attach a plan with --plan-file <path>, "
+            f"Cannot {verb} {tid}: it has no plan or {field}. {NOTHING_CHANGED}",
+            f"Write the {field} and attach it with endless task update {tid} "
+            f"--{field}-file <path>, or attach a plan with --plan-file <path>, "
             f"then {verb} it again — or start a session that drafts a plan and "
             f"waits: endless task prime {tid}"
             + (f" — or, if you and your user are working out the plan together "
@@ -5687,6 +5971,7 @@ def claim_item(item_id: int, unattended: bool = False, force: bool = False,
 
     # E-1993: after the re-claim branch above, deliberately — the task's
     # owner picking its own task back up is not starting it.
+    _require_not_plan_task(item_id, "claim")
     _require_spawnable(item_id, "claim", out_of_order=out_of_order)
 
     wt_path, _created = _perform_claim_work(
@@ -6325,6 +6610,44 @@ def _challenge_drafted_plan(item_id: int, row: dict, plan: str) -> None:
     )
 
 
+def _plan_update_becomes(item_id: int, row: dict, task_type: str | None,
+                         brief: str | None, becomes: str | None) -> str | None:
+    """The `becomes` value a `task update` writes, after E-2664's rules.
+
+    Returns None to leave it alone, "" to clear it, or a type slug.
+
+      - `--becomes` is accepted only on a task that is, or is becoming, a plan
+        task, and only as a do type.
+      - `--type plan` turns an unplanned todo or bugfix into a plan task, so a
+        session can be spawned to plan it. It needs a brief — already stored or
+        given in the same call — and the type it had becomes the proposal,
+        unless the call proposes another. Research, brainstorm and epic tasks
+        are never plan tasks.
+      - Retyping a plan task to anything else clears the proposal: it named
+        what the plan task would become, and it no longer is one.
+    """
+    tid = task_id_display(item_id)
+    current = row["type"]
+    effective = task_type if task_type is not None else current
+    if becomes is not None:
+        _require_plan_task_fields(effective, "x", becomes, NOTHING_CHANGED)
+    if task_type == "plan" and current != "plan":
+        if current not in _PLAN_TARGET_TYPES or row["status"] != "unplanned":
+            raise agent_help.no_report(
+                f"Only an unplanned todo or bugfix can become a plan task; "
+                f"{tid} is a {current or 'untyped'} task at {row['status']}. "
+                f"{NOTHING_CHANGED}",
+                "Leave its type as it is, or file a new plan task",
+            )
+        effective_brief = brief if brief is not None else row.get("brief")
+        if not (effective_brief or "").strip():
+            _require_plan_task_fields("plan", None, None, NOTHING_CHANGED)
+        return becomes if becomes is not None else current
+    if task_type is not None and task_type != "plan" and current == "plan":
+        return becomes if becomes is not None else ""
+    return becomes
+
+
 def update_plan(
     item_id: int,
     status: str | None = None,
@@ -6344,6 +6667,8 @@ def update_plan(
     context: str | None = None,
     reason: str | None = None,
     notes: str | None = None,
+    brief: str | None = None,
+    becomes: str | None = None,
 ):
     """Update fields on a task.
 
@@ -6363,6 +6688,7 @@ def update_plan(
     row = db.query(
         "SELECT id, title, description, status, "
         "       COALESCE((SELECT slug FROM task_types WHERE id = live_tasks.type_id), '') AS type, "
+        "       (SELECT slug FROM task_types WHERE id = live_tasks.becomes_type_id) AS becomes, "
         f"       phase, parent_id, {ratings.select_sql('live_tasks')} "
         "FROM live_tasks WHERE id = ?",
         (item_id,),
@@ -6372,6 +6698,9 @@ def update_plan(
             f"No task found with id {item_id}", _NO_SUCH_ID_REMEDY
         )
     row = [_with_content(row[0])]
+
+    # E-2664: a plan task's brief and proposed do type, and the retype to plan.
+    becomes = _plan_update_becomes(item_id, row[0], task_type, brief, becomes)
 
     # E-1813: an explicit --status submitted / ready is `task submit` /
     # `task approve` under another verb, so it meets the same rating gate —
@@ -6636,8 +6965,11 @@ def update_plan(
         _add("reason", reason)
         _mirror_task_doc(item_id, "reason", reason)
 
+    if becomes is not None and (becomes or None) != row[0]["becomes"]:
+        _add("becomes", becomes or None)
+
     if task_type is not None:
-        valid_types = ("todo", "bugfix", "research", "epic", "brainstorm")
+        valid_types = ("todo", "bugfix", "research", "epic", "brainstorm", "plan")
         if task_type not in valid_types:
             raise agent_help.no_report(
                 f"Invalid task type {task_type!r}. "
@@ -6684,6 +7016,10 @@ def update_plan(
     if notes is not None:
         _add("notes", notes)
         _mirror_task_doc(item_id, "notes", notes)
+
+    if brief is not None:
+        _add("brief", brief)
+        _mirror_task_doc(item_id, "brief", brief)
 
     if context is not None:
         _add("context", context)
@@ -7683,7 +8019,14 @@ def _render_detail_human(
     click.echo(f"{label('ID:')} {val(task_id_display(item['id']))}")
     click.echo(f"{label('Title:')} {val(item['title'])}")
     click.echo(f"{label('Project:')} {val(item['project_name'])}")
-    click.echo(f"{label('Type:')} {val(item['type'])}")
+    type_text = val(item['type'])
+    if item["type"] == "plan":
+        # E-2664: what the plan task becomes once its plan is approved.
+        becomes = _becomes_slug(item["id"])
+        type_text += click.style(
+            f" (becomes {becomes} when approved)" if becomes
+            else " (becomes: not yet proposed)", dim=True)
+    click.echo(f"{label('Type:')} {type_text}")
     click.echo(f"{label('Phase:')} {val(item['phase'])}")
     # E-1956: a terminal status reads as the end of the story, so when the task
     # was superseded that fact rides along with it rather than living only in
@@ -7856,7 +8199,7 @@ def _branch_for_worktree(wt_path) -> str | None:
         return None
 
 
-_HANDOFF_TYPES = frozenset({"todo", "bugfix", "research", "epic", "brainstorm"})
+_HANDOFF_TYPES = frozenset({"todo", "bugfix", "research", "epic", "brainstorm", "plan"})
 
 # The collapsed bucket every terminal status folds into in the children-state
 # breakdown (E-1567): todo/bugfix land on confirmed/assumed, research/epic on
@@ -7989,6 +8332,8 @@ def render_handoff(spawned_id: int, title: str,
         "report_gate": _report_gate_on(),
         "drafting": drafting,
         "framing_suffices": effective_type in _FRAMING_SUFFICES_TYPES,
+        # E-2664: the do type a plan task is proposed to become, or "".
+        "becomes": _becomes_slug(spawned_id) or "",
     }
     binary = _resolve_endless_go()
 
@@ -8015,6 +8360,16 @@ def render_handoff(spawned_id: int, title: str,
     if primed:
         return _render("handoff/prime") + body
     return body
+
+
+def _becomes_slug(item_id: int) -> str | None:
+    """The do type plan task `item_id` is proposed to become (E-2664), or None."""
+    rows = db.query(
+        "SELECT tt.slug FROM live_tasks t JOIN task_types tt "
+        "ON tt.id = t.becomes_type_id WHERE t.id = ?",
+        (item_id,),
+    )
+    return rows[0]["slug"] if rows else None
 
 
 def _report_gate_on() -> bool:
@@ -8304,15 +8659,28 @@ def spawn_plan(item_id: int, project_name: str | None = None,
     # (which picks the ledger they land in). The launch below already takes
     # the project id from the task and the cwd from the worktree.
     _, proj_name, project_root = _task_project(item_id, "spawn")
-    wt_path, created = _perform_claim_work(
-        item_id=item_id,
-        title=title,
-        current_status=current_status,
-        target_session=None,
-        proj_name=proj_name,
-        project_root=project_root,
-        name_project=True,
-    )
+    if item["type_slug"] == "plan":
+        # E-2664: a plan task is planned before it is started. Its session is
+        # bound by its working directory, as a primed one is, and nothing is
+        # claimed: the task stays unplanned until its plan is attached, and the
+        # same session claims it once approval has converted its type.
+        from endless.worktree_cmd import create_task_worktree
+        wt_path, created = create_task_worktree(item_id, project_root)
+        click.echo(
+            click.style("•", fg="cyan")
+            + f" {task_id_display(item_id)} is a plan task: its session plans it "
+            "with you, and claims it once you approve the plan."
+        )
+    else:
+        wt_path, created = _perform_claim_work(
+            item_id=item_id,
+            title=title,
+            current_status=current_status,
+            target_session=None,
+            proj_name=proj_name,
+            project_root=project_root,
+            name_project=True,
+        )
 
     if cd_target is None:
         cd_target = str(wt_path)
@@ -8443,6 +8811,30 @@ def _record_spawned(item_id: int, session_id: int, proj_name: str) -> None:
         )
 
 
+def spawn_filed_plan_task(item_id: int) -> None:
+    """Spawn the session that plans a just-filed plan task (E-2664).
+
+    Filing a plan task spawns its planning session by default, in a window that
+    does not take focus. The task is filed whatever happens here, so a spawn
+    that cannot happen — tmux or Endless not running, say — is a warning that
+    names the spawn to run later, never a failure of the filing.
+    """
+    tid = task_id_display(item_id)
+    try:
+        spawn_plan(item_id, no_refocus=True)
+    except click.ClickException as e:
+        agent_help.warn.no_report(
+            f"{tid} is filed, but its planning session was not spawned.",
+            f"Spawn it when you can: endless task spawn {tid}",
+            text=(
+                f"{tid} is filed, but its planning session was not spawned:\n"
+                f"  {e.format_message()}\n"
+                f"Spawn it when you can:\n"
+                f"    endless task spawn {tid}"
+            ),
+        )
+
+
 # Statuses a task may be primed from (E-1994): nobody has started it. A task
 # already `underway` has a session, and a settled one is finished.
 _PRIMEABLE_STATUSES: frozenset[str] = frozenset(
@@ -8474,6 +8866,11 @@ def prime_task(item_id: int, permission_mode: str = "auto",
     import shutil
     import subprocess
     import tempfile
+
+    # E-2664: a plan task is spawned, not primed — its session plans it with
+    # the user rather than reading in and waiting. First, before any check of
+    # the machine: no state of tmux makes priming one right.
+    _require_not_plan_task(item_id, "prime")
 
     if not shutil.which("tmux"):
         raise agent_help.report(

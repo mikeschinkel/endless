@@ -254,7 +254,7 @@ func replayTaskCreated(db *sql.DB, evt *Event, result *ProjectResult) error {
 	// Translate the legacy slug to a type_id. Unknown slugs (e.g. legacy
 	// `chore`/`plan`) become NULL — the row still projects, but with no
 	// type assigned. E-1548 reclassifies them.
-	typeID := projectorTypeID(p.Type)
+	typeID := projectorTypeID(p.Type, evt.TS)
 
 	complexityID, riskID, err := p.ratingIDs()
 	if err != nil {
@@ -264,11 +264,17 @@ func replayTaskCreated(db *sql.DB, evt *Event, result *ProjectResult) error {
 	// A task filed at the retired `untriaged` lands where E-1993 put it.
 	status := currentStatus(p.Status, strings.TrimSpace(p.PlanText()) != "")
 
+	// E-2664: the executor validated it; a replay takes what it wrote.
+	becomesID, err := p.becomesTypeID()
+	if err != nil {
+		becomesID = nil
+	}
+
 	_, err = db.Exec(
-		`INSERT INTO tasks (id, project_id, phase, title, description, status, type_id, sort_order, parent_id, complexity_id, risk_id, created_at, updated_at)
-		 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+		`INSERT INTO tasks (id, project_id, phase, title, description, status, type_id, sort_order, parent_id, complexity_id, risk_id, becomes_type_id, created_at, updated_at)
+		 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
 		taskID, projectID, p.Phase, p.Title, p.Description, status, typeID,
-		sortOrder, p.ParentID, complexityID, riskID, ts, ts,
+		sortOrder, p.ParentID, complexityID, riskID, becomesID, ts, ts,
 	)
 	if err != nil {
 		return fmt.Errorf("insert task %d: %w", taskID, err)
@@ -444,6 +450,7 @@ func replayTaskFieldsUpdated(db *sql.DB, evt *Event, result *ProjectResult) erro
 		"title": "title", "description": "description",
 		"phase": "phase",
 		"type":  "type_id", "status": "status", "parent_id": "parent_id",
+		"becomes": "becomes_type_id",
 	}
 	for _, a := range rating.Axes() {
 		allowedFields[a.Field] = a.Column
@@ -453,6 +460,15 @@ func replayTaskFieldsUpdated(db *sql.DB, evt *Event, result *ProjectResult) erro
 		col, ok := allowedFields[field]
 		if !ok {
 			continue
+		}
+		if field == "becomes" {
+			slug, _ := value.(string)
+			value = nil
+			if slug != "" {
+				if v, err := becomesColumnValue(slug); err == nil {
+					value = v
+				}
+			}
 		}
 		if field == "phase" {
 			phaseStr, ok := value.(string)
@@ -469,7 +485,7 @@ func replayTaskFieldsUpdated(db *sql.DB, evt *Event, result *ProjectResult) erro
 			// E-1548 reclassifies the affected rows. Non-string values are
 			// ignored (history before the slug convention was enforced).
 			if typeStr, ok := value.(string); ok {
-				value = projectorTypeID(typeStr)
+				value = projectorTypeID(typeStr, evt.TS)
 			} else {
 				value = nil
 			}
@@ -690,10 +706,23 @@ func kairosToISO(ts string) string {
 // E-1548 reclassifies those rows. The live event boundary (executor) is
 // strict; only the rebuild path is lenient, because the events ledger
 // records history and cannot be rewritten.
-func projectorTypeID(slug string) any {
+//
+// E-2664 made `plan` a real type. The early `plan` slugs in the ledger meant
+// something else and were never a type — the executor refused `plan` from the
+// moment the type enum existed until E-2664 added it — so a `plan` slug on an
+// event older than legacyPlanSlugBefore still projects to NULL. Without this a
+// rebuild would turn those tasks into plan tasks the live database never held.
+func projectorTypeID(slug, ts string) any {
 	tt, err := tasktype.Parse(slug)
 	if err != nil {
 		return nil
 	}
+	if tt == tasktype.TaskTypePlan && kairosToISO(ts) < legacyPlanSlugBefore {
+		return nil
+	}
 	return int(tt)
 }
+
+// legacyPlanSlugBefore is the day E-2664 added the plan type, as kairosToISO
+// formats it. Every `plan` slug on an earlier event is a legacy one.
+const legacyPlanSlugBefore = "2026-11-19T00:00:00"

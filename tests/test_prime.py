@@ -25,13 +25,13 @@ def _status(item_id: int) -> str:
 
 def test_a_framed_brainstorm_is_not_refused_as_planless(seeded_project_at_cwd):
     item_id = task_cmd.add_item(title="Explore a thing", description="d",
-                                task_type="brainstorm", context="The framing.")
+                                task_type="brainstorm", brief="The framing.")
     task_cmd._require_spawnable(item_id, "claim")
 
 
 def test_framed_research_passes_too(seeded_project_at_cwd):
     item_id = task_cmd.add_item(title="Explore a thing", description="d",
-                                task_type="research", context="The framing.",
+                                task_type="research", brief="The framing.",
                                 justification="needs a separate read")
     task_cmd._require_spawnable(item_id, "claim")
 
@@ -71,14 +71,26 @@ def test_an_unframed_epic_is_refused_naming_context(seeded_project_at_cwd):
     assert f"endless task update E-{item_id} --plan-file" in msg
 
 
-def test_an_unframed_brainstorm_is_refused_naming_context(seeded_project_at_cwd):
+# E-2664: research and brainstorm are framed by their brief; context is
+# background and no longer starts them.
+
+def test_an_unframed_brainstorm_is_refused_naming_brief(seeded_project_at_cwd):
     item_id = task_cmd.add_item(title="Explore a thing", description="d",
                                 task_type="brainstorm")
     with pytest.raises(click.ClickException) as exc:
         task_cmd._require_spawnable(item_id, "claim")
     msg = str(exc.value)
-    assert "has no plan or context" in msg
-    assert f"endless task update E-{item_id} --context-file" in msg
+    assert "has no plan or brief" in msg
+    assert f"endless task update E-{item_id} --brief-file" in msg
+
+
+@pytest.mark.parametrize("task_type", ["brainstorm", "research"])
+def test_context_alone_no_longer_starts_a_findings_task(seeded_project_at_cwd, task_type):
+    item_id = task_cmd.add_item(title="Explore a thing", description="d",
+                                task_type=task_type, context="Background.",
+                                justification="needs a separate read")
+    with pytest.raises(click.ClickException, match="has no plan or brief"):
+        task_cmd._require_spawnable(item_id, "spawn")
 
 
 def test_a_framed_bugfix_still_needs_a_plan(seeded_project_at_cwd):
@@ -326,7 +338,7 @@ def test_prime_drafts_for_a_planless_task(seeded_project_at_cwd, prime_env):
 def test_prime_does_not_draft_for_a_framed_brainstorm(seeded_project_at_cwd, prime_env):
     _, rendered, _, arm = prime_env
     item_id = task_cmd.add_item(title="Explore a thing", description="d",
-                                task_type="brainstorm", context="Framing.")
+                                task_type="brainstorm", brief="Framing.")
     arm()
     task_cmd.prime_task(item_id)
     assert rendered["drafting"] is False

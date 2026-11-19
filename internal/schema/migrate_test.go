@@ -93,7 +93,7 @@ func TestMigrate_SeedsReconcileOnEveryRun(t *testing.T) {
 
 	assertRow(t, db, "task_types", 1, "todo", "Todo")
 	assertRow(t, db, "process_kinds", 1, "tmux", "Tmux pane")
-	assertCount(t, db, "task_types", 5)
+	assertCount(t, db, "task_types", 6)
 	assertCount(t, db, "process_kinds", 2)
 }
 

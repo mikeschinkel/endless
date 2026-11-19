@@ -353,7 +353,8 @@ INSERT INTO task_types (id, slug, label, auto_spawnable, lands, requires_verify_
     (2, 'bugfix',     'Bugfix',     1, 1, 1, 1),
     (3, 'research',   'Research',   0, 0, 0, 0),
     (4, 'epic',       'Epic',       0, 1, 0, 0),
-    (5, 'brainstorm', 'Brainstorm', 0, 0, 0, 0)
+    (5, 'brainstorm', 'Brainstorm', 0, 0, 0, 0),
+    (6, 'plan',       'Plan',       0, 0, 0, 0)
 ON CONFLICT(id) DO UPDATE SET slug = excluded.slug, label = excluded.label,
     auto_spawnable = excluded.auto_spawnable, lands = excluded.lands,
     requires_verify_suite = excluded.requires_verify_suite,
@@ -409,7 +410,13 @@ ON CONFLICT(id) DO UPDATE SET slug = excluded.slug, label = excluded.label;
 -- verified_sha (E-2262) is the full commit a user's passing `task verify` ran
 -- at, written with the move to `unlanded` and cleared by every other status
 -- change. `worktree land` requires the branch to hold no change past it outside
--- Endless's own ledger files. Declared last for 00019's ADD COLUMN.
+-- Endless's own ledger files. Declared after prime_requested for 00019's ADD
+-- COLUMN.
+--
+-- becomes_type_id (E-2664) is the do type a plan task is planned as: proposed
+-- by the filer or the planning session, ratified by `task approve`, which
+-- converts type_id to it. NULL on every other task. Declared last for 00033's
+-- ADD COLUMN.
 CREATE TABLE IF NOT EXISTS tasks (
     id INTEGER PRIMARY KEY,
     project_id INTEGER NOT NULL,
@@ -428,6 +435,7 @@ CREATE TABLE IF NOT EXISTS tasks (
     risk_id INTEGER REFERENCES risk_levels(id),
     prime_requested INTEGER NOT NULL DEFAULT 0,
     verified_sha TEXT,
+    becomes_type_id INTEGER REFERENCES task_types(id),
     FOREIGN KEY (project_id) REFERENCES projects(id) ON DELETE CASCADE,
     FOREIGN KEY (parent_id) REFERENCES tasks(id) ON DELETE SET NULL
 );

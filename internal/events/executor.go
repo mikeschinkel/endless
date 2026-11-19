@@ -278,12 +278,23 @@ func execTaskCreated(db dbQuerier, evt *Event, emit DerivedEmitter) (*ExecuteRes
 	if err != nil {
 		return nil, err
 	}
+	// E-2664: only a plan task carries a proposed do type.
+	becomesID, err := p.becomesTypeID()
+	if err != nil {
+		return nil, err
+	}
+	if becomesID != nil && typeID != tasktype.TaskTypePlan {
+		return nil, refusal.NoReport(
+			fmt.Sprintf("--becomes applies only to a plan task, not a %s", typeID),
+			"Drop --becomes, or file the task with --type plan",
+		)
+	}
 
 	_, err = db.Exec(
-		`INSERT INTO tasks (id, project_id, phase, title, description, status, type_id, sort_order, parent_id, complexity_id, risk_id, prime_requested, created_at, updated_at)
-		 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+		`INSERT INTO tasks (id, project_id, phase, title, description, status, type_id, sort_order, parent_id, complexity_id, risk_id, prime_requested, becomes_type_id, created_at, updated_at)
+		 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
 		taskID, projectID, p.Phase, p.Title, p.Description, status, int(typeID),
-		sortOrder, p.ParentID, complexityID, riskID, primeRequested, ts, ts,
+		sortOrder, p.ParentID, complexityID, riskID, primeRequested, becomesID, ts, ts,
 	)
 	if err != nil {
 		return nil, fmt.Errorf("events: insert task: %w", err)
@@ -466,6 +477,7 @@ func execTaskFieldsUpdated(db dbQuerier, evt *Event, emit DerivedEmitter) (*Exec
 		"title": "title", "description": "description",
 		"phase": "phase",
 		"type":  "type_id", "status": "status", "parent_id": "parent_id",
+		"becomes": "becomes_type_id",
 	}
 	for _, a := range rating.Axes() {
 		allowedFields[a.Field] = a.Column
@@ -513,6 +525,19 @@ func execTaskFieldsUpdated(db dbQuerier, evt *Event, emit DerivedEmitter) (*Exec
 				return nil, err
 			}
 			value = int(tt)
+		}
+		// E-2664: a proposed do type; "" or null clears it.
+		if field == "becomes" {
+			slug, _ := value.(string)
+			if slug == "" {
+				value = nil
+			} else {
+				v, err := becomesColumnValue(slug)
+				if err != nil {
+					return nil, err
+				}
+				value = v
+			}
 		}
 		if axis, ok := rating.AxisForField(field); ok {
 			v, err := axis.ColumnValue(value)

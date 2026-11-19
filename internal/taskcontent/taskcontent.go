@@ -40,6 +40,13 @@ type Name int
 // precedes Plan because it is the pre-plan design content (E-999); Outcome is
 // the deliverable and Reason why the task ended, so they follow the work they
 // describe.
+//
+// Brief (E-2664) follows Justification: it is what the task asks for — the
+// objective, the context a session needs, and success criteria where the user
+// stated them — written by whoever files a plan, research or brainstorm task,
+// which a session starts from in place of a plan. Context stays background.
+// Appended to the iota list rather than inserted, so no existing constant's
+// value moves; display order is `all`'s, not the constants'.
 const (
 	Justification Name = iota + 1
 	Context
@@ -48,10 +55,11 @@ const (
 	Outcome
 	Reason
 	Notes
+	Brief
 )
 
 // all is the canonical set in display order.
-var all = []Name{Justification, Context, Analysis, Plan, Outcome, Reason, Notes}
+var all = []Name{Justification, Brief, Context, Analysis, Plan, Outcome, Reason, Notes}
 
 // slugs is the stored token per kind: task_content.name, the CLI flag, and the
 // mirror file stem.
@@ -63,6 +71,7 @@ var slugs = map[Name]string{
 	Outcome:       "outcome",
 	Reason:        "reason",
 	Notes:         "notes",
+	Brief:         "brief",
 }
 
 // labels is the human display string per kind — the heading a task's section
@@ -75,6 +84,7 @@ var labels = map[Name]string{
 	Outcome:       "Outcome",
 	Reason:        "Reason",
 	Notes:         "Notes",
+	Brief:         "Brief",
 }
 
 // String returns the human label ("Plan"), the heading a section renders

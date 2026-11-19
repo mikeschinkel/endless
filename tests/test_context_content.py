@@ -22,7 +22,8 @@ def _content(item_id: int) -> dict:
 def test_context_is_a_content_name_rendered_first():
     # E-1562: only Justification precedes it, and only research and brainstorm
     # tasks carry one, so on an implementation task Context is still first.
-    assert content_names.slugs()[:2] == ("justification", "context")
+    # E-2664: Brief too — carried by plan, research and brainstorm tasks only.
+    assert content_names.slugs()[:3] == ("justification", "brief", "context")
     assert content_names.label("context") == "Context"
 
 

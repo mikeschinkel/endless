@@ -4,6 +4,7 @@ import (
 	"context"
 	"database/sql"
 	"fmt"
+	"github.com/mikeschinkel/endless/internal/sessionmsg"
 	"time"
 
 	"github.com/mikeschinkel/endless/internal/faults"
@@ -22,14 +23,14 @@ type sessionInfo struct {
 	taskID       int64
 }
 
-// delivery is what the sender reported.
-type delivery string
+// delivery is what the sender reported (internal/sessionmsg).
+type delivery = sessionmsg.Delivery
 
 const (
-	delivered delivery = "DELIVERED"
-	held      delivery = "HELD"
-	notFound  delivery = "NOT_FOUND"
-	failed    delivery = "FAILED"
+	delivered = sessionmsg.Delivered
+	held      = sessionmsg.Held
+	notFound  = sessionmsg.NotFound
+	failed    = sessionmsg.Failed
 )
 
 // effects is everything routing does to the world or reads from outside the

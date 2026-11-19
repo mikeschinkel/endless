@@ -13,14 +13,15 @@ Every task has one short name, one short description, and a set of long-form con
 | `title`       | ≤ 60 chars     | The task name: WHAT, recognizable rather than descriptive. Verb-first (see Verbs below). | Positional arg on `task add`; `--title` on update. |
 | `description` | ≤ 256 chars, one line | WHAT the task will do, starting with the title's verb. Shown by default in `task list` / `task show`. It describes the task; it is never a spec. | `--description` (inline) / `--description-file <path>` on `task add` / `task update`. |
 | `justification` | Short        | **Research and brainstorm only:** why the work cannot be inline in a do-task. Required by `--type research` unless the parent is an underway epic (see **Research-type gate**); refused on every other type. Shown with `task show --justification`, directly after the description and before context. | `--justification` (inline) on `task add` / `task update`; writing it again rewords it; `--clear justification` on `task update`. |
+| `brief`       | Short to long  | **Plan, research and brainstorm tasks:** what the task asks for — the objective, the context a session needs to start, and success criteria where your user already stated them. Not a scope list and not options. **Required** to file a `plan` task, and what a plan, research or brainstorm task is started from in place of a plan. Shown with `task show --brief`, directly after the description. | `--brief` (inline) / `--brief-file <path>` on `task add` / `task update`; `--clear brief`. |
 | `context`     | Long-form      | Why the task exists: how things work today, what prompted the task, and the evidence for it (logs, counts, repro). Never how the work will be done. Shown with `task show --context`, directly after the description. | `--context` (inline) / `--context-file <path>` on `task add` / `task update`. |
 | `analysis`    | Long-form      | Design and investigation toward a plan: the how, rationale and rejected alternatives, scope, acceptance ideas, open design questions. Shown with `task show --analysis`. | `--analysis` (inline) / `--analysis-file <path>` on `task add` / `task update`. |
-| `plan`        | Long-form      | The work to do, in two parts: its **plan items** — discrete, independently checkable one-line statements of what will be true (see [Plan items](#plan-items) below) — and the approach prose: the files and functions it touches, how. Rationale and rejected alternatives belong in `analysis`, not here. **Required before a task can be claimed or spawned;** a `todo` or `bugfix` also needs at least one deliverable item before it can be approved or spawned. Name files and functions, never line numbers — see **No time-frozen specifics** below. Shown with `task show --plan`, items first. **On a research task, `plan` instead holds the research *request* — see the Research-task field model below.** | Prose: `--plan` (inline) / `--plan-file <path>` on `task add` / `task update`. Items: `--items-file <path>` on the same commands, or `task plan add`. |
+| `plan`        | Long-form      | The work to do, in two parts: its **plan items** — discrete, independently checkable one-line statements of what will be true (see [Plan items](#plan-items) below) — and the approach prose: the files and functions it touches, how. Rationale and rejected alternatives belong in `analysis`, not here. **Required before a task can be claimed or spawned;** a `todo` or `bugfix` also needs at least one deliverable item before it can be approved or spawned. Name files and functions, never line numbers — see **No time-frozen specifics** below. Shown with `task show --plan`, items first. **A plan task has no plan until its session writes one** — see `endless guide tasks/planning`. | Prose: `--plan` (inline) / `--plan-file <path>` on `task add` / `task update`. Items: `--items-file <path>` on the same commands, or `task plan add`. |
 | `notes`       | Freeform       | Catch-all: history, progress, dated updates, who said what. Use sparingly. Shown with `task show --notes`. | `--notes` (inline) / `--notes-file <path>` on `task update`. |
 | `outcome`     | Short to long  | The result — the deliverable. **Required** when completing a `research`/`brainstorm` task (the outcome IS the deliverable). Optional on `confirm`/`assume`. Shown with `task show --outcome`. | `--outcome` (inline) / `--outcome-file <path>` on `task confirm` / `task assume` / `task update`. |
 | `reason`      | Short          | Why the task ended. **Required** on every abandonment — `declined`, `obsolete` and `superseded` alike — given with that command; one already stored does not count. Kept apart from `outcome` so abandoning findings work never overwrites the findings. Shown with `task show --reason`. | `--reason` (inline) / `--reason-file <path>` on `task update` / `task decline`; `--outcome` given *with* an abandonment status, and on `task supersede`, is stored as the reason. |
 
-`justification`, `context`, `analysis`, `plan`, `outcome`, `reason` and `notes` are **content**: each is one row per task in the database under that name, and the name is also the CLI flag, the `task show` heading and the mirror file (`.endless/tasks/e-NNNN/<name>.md`). `title` and `description` are columns on the task itself.
+`justification`, `brief`, `context`, `analysis`, `plan`, `outcome`, `reason` and `notes` are **content**: each is one row per task in the database under that name, and the name is also the CLI flag, the `task show` heading and the mirror file (`.endless/tasks/e-NNNN/<name>.md`). `title` and `description` are columns on the task itself.
 
 **The limits are enforced on write.** `task add` and `task update` refuse a title over 60 characters, a description over 256 characters, containing a newline, or not starting with the title's verb, and a task, decision or session id (`E-NNN`, `ED-NNN`, `ES-NNN`) in either — and the refusal names where the text belongs instead. A limit applies to the field being written: an update that does not touch an older, longer title or description is not refused, and nothing is ever truncated. Ids are fine in every content slot.
 
@@ -85,7 +86,9 @@ What a task needs is a plan **before anyone starts it**. `task claim` and `task 
 - has **no `plan`**, or
 - has **any open question** (see [Open questions](#open-questions) below).
 
-The plan requirement is **type-aware**. A `brainstorm` or `research` task whose framing is written — a non-empty `context` — passes without a plan: a brainstorm draws its plan out of the requester, and research's shape is its result. A `todo`, `bugfix` or `epic` needs a plan whatever its context says.
+The plan requirement is **type-aware**. A `plan`, `brainstorm` or `research` task with a non-empty **`brief`** passes without a plan: a plan task's plan is what its session writes, a brainstorm draws its plan out of the requester, and research's shape is its result. Context is background and does not start any of them. An `epic` is framed by its `context` until it gets fields of its own. A `todo` or `bugfix` needs a plan whatever its brief or context says.
+
+A `plan` task is never claimed or primed: spawning it starts the session that plans it, without claiming it, and approving its plan converts it to the do type its session then claims. See `endless guide tasks/planning`.
 
 `task spawn --allow-open-questions` starts a task with its questions still open, listing each one; it does not excuse a missing plan. That is the user's call: an agent that meets the refusal stops and asks rather than passing the flag itself.
 
@@ -428,6 +431,17 @@ Split into separate tasks only when the items genuinely need **different reviewe
 
 Four near-identical "document X in the guide" tasks are the anti-pattern; folding them into one task with four sub-points is the pattern. The same logic applies to any set of edits a single reviewer would approve in a single pass.
 
+### Plan tasks (`--type plan`)
+
+When a task should be planned by a session of its own — in the task's own project, with your user — rather than by whoever files it, file it as a `plan` task with only a brief:
+
+```bash
+endless task add "<title>" --type plan --description "<what>" --brief "<the brief>" \
+    [--context ...] [--analysis ...] [--becomes todo|bugfix] [--no-spawn]
+```
+
+Filing it spawns its planning session without taking focus (`--no-spawn` opts out). That session puts its open questions to your user, attaches the plan and items with a proposed `--becomes` type, and `task approve` converts the task to the ratified type and sends the session that type's handoff. Research and brainstorm tasks are never plan tasks. The full workflow and the rules for planning: `endless guide tasks/planning`.
+
 ### Research-type gate
 
 `--type research` discourages casual use: a research task is justified only when its findings can't be inlined as a do-task. The CLI enforces this:
@@ -452,7 +466,8 @@ A research task's deliverable is *information*, not code — so its body fields 
 
 | Field     | On a research task holds…                                                                                      |
 |-----------|--------------------------------------------------------------------------------------------------------------|
-| `plan`    | The research **request** — scope, the open questions to answer, the inputs to draw on, and the deliverable spec. This is the brief, written up front (where a do-task would hold its implementation plan). |
+| `brief`   | The research **request** — what is to be found out and why, and the deliverable where it was stated. Written up front, and enough to start the task. |
+| `plan`    | Optional: scope, the open questions to answer, the inputs to draw on — when the requester has worked them out. |
 | `outcome` | The **deliverable** — the findings and decisions, plus pointers to the implementation work the research spawns (typically follow-up tasks). Set this at completion; research's only terminal status is `completed`. |
 
 Keep large standalone deliverables — a full research report or decision document — as a file alongside the task (today, `docs/research-<date>-<slug>.md` or `docs/decision-<date>-<slug>.md`) and reference it from `outcome` rather than pasting the whole thing inline. The `outcome` then captures the conclusions and links to the report for the detail.
@@ -474,7 +489,7 @@ Field model (mirrors the research model):
 
 | Field     | On a brainstorm task holds…                                                                                   |
 |-----------|--------------------------------------------------------------------------------------------------------------|
-| `plan`    | The **seed / framing** — the spark, written up front: "I want to explore X; here's what's nagging me." A starting point, not a script. |
+| `brief`   | The **seed / framing** — the spark, written up front: "I want to explore X; here's what's nagging me." A starting point, not a script, and enough to start the task. |
 | `outcome` | The **synthesis** of what was landed on, plus `cleans_up` / `implements` links to the decision / research / do-tasks it spawned. Set at completion; a brainstorm's only terminal status is `completed` (with `--outcome`). |
 
 **Ungated.** Unlike `research`, `brainstorm` requires no `--justification` — frictionless ideation is the point. A brainstorm is typically a *precursor* that resolves into new tasks linked from its outcome, and sometimes an `endless decision add` — only for a candidate that passes the three tests in `endless guide decisions`. Because the type itself signals an information deliverable, `completed` does not require an investigation-category title verb (the same exemption epics get).

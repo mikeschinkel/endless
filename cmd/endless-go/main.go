@@ -90,6 +90,7 @@ import (
 	"github.com/mikeschinkel/endless/internal/settings"
 	"github.com/mikeschinkel/endless/internal/settingscmd"
 	"github.com/mikeschinkel/endless/internal/shippedcmd"
+	"github.com/mikeschinkel/endless/internal/sessionmsg"
 	"github.com/mikeschinkel/endless/internal/spawnlaunchcmd"
 	"github.com/mikeschinkel/endless/internal/taskcontentcmd"
 	"github.com/mikeschinkel/endless/internal/taskstatuscmd"
@@ -291,6 +292,8 @@ func main() {
 		templatecmd.Run(rest)
 	case "claim-handoff":
 		claimhandoffcmd.Run(rest)
+	case "session-send":
+		sessionmsg.Run(rest)
 	case "outputstyle":
 		outputstylecmd.Run(rest)
 	case "markdown":

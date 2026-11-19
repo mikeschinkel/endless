@@ -17,6 +17,7 @@ func TestParse_AcceptsKnownSlugs(t *testing.T) {
 		"research":   tasktype.TaskTypeResearch,
 		"epic":       tasktype.TaskTypeEpic,
 		"brainstorm": tasktype.TaskTypeBrainstorm,
+		"plan":       tasktype.TaskTypePlan,
 	}
 	for slug, want := range cases {
 		got, err := tasktype.Parse(slug)
@@ -52,7 +53,7 @@ func TestParse_AcceptsLegacyAliases(t *testing.T) {
 }
 
 func TestParse_RejectsUnknown(t *testing.T) {
-	for _, slug := range []string{"", "plan", "chore", "spike", "decision", "TODO", "Todo"} {
+	for _, slug := range []string{"", "chore", "spike", "decision", "TODO", "Todo"} {
 		_, err := tasktype.Parse(slug)
 		if err == nil {
 			t.Errorf("Parse(%q) accepted invalid value", slug)
@@ -80,8 +81,8 @@ func TestTaskType_StringRoundTrip(t *testing.T) {
 
 func TestAll_HasExpectedCount(t *testing.T) {
 	all := tasktype.All()
-	if len(all) != 5 {
-		t.Errorf("All() returned %d, want 5", len(all))
+	if len(all) != 6 {
+		t.Errorf("All() returned %d, want 6", len(all))
 	}
 }
 
@@ -103,7 +104,7 @@ func seedAll(t *testing.T, db *sql.DB) {
 	_, err := db.Exec(`INSERT INTO task_types (id, slug, label, auto_spawnable, lands, requires_verify_suite, settles_on_land) VALUES
 		(1, 'todo', 'Todo', 1, 1, 1, 1), (2, 'bugfix', 'Bugfix', 1, 1, 1, 1),
 		(3, 'research', 'Research', 0, 0, 0, 0), (4, 'epic', 'Epic', 0, 1, 0, 0),
-		(5, 'brainstorm', 'Brainstorm', 0, 0, 0, 0)`)
+		(5, 'brainstorm', 'Brainstorm', 0, 0, 0, 0), (6, 'plan', 'Plan', 0, 0, 0, 0)`)
 	if err != nil {
 		t.Fatalf("seed: %v", err)
 	}
@@ -171,6 +172,7 @@ func TestAutoSpawnable(t *testing.T) {
 		tasktype.TaskTypeResearch:   false,
 		tasktype.TaskTypeEpic:       false,
 		tasktype.TaskTypeBrainstorm: false,
+		tasktype.TaskTypePlan:       false,
 	}
 	for _, tt := range tasktype.All() {
 		if got := tt.AutoSpawnable(); got != want[tt] {
@@ -205,6 +207,7 @@ func TestLandProperties(t *testing.T) {
 		tasktype.TaskTypeResearch:   {false, false, false},
 		tasktype.TaskTypeEpic:       {true, false, false},
 		tasktype.TaskTypeBrainstorm: {false, false, false},
+		tasktype.TaskTypePlan:       {false, false, false},
 	}
 	for _, tt := range tasktype.All() {
 		got := props{tt.Lands(), tt.RequiresVerifySuite(), tt.SettlesOnLand()}
@@ -229,5 +232,25 @@ func TestVerifyIntegrity_LandPropertyMismatch(t *testing.T) {
 				t.Errorf("expected %s-mismatch error, got %v", column, err)
 			}
 		})
+	}
+}
+
+// TestPlanTarget pins what a plan task may become (E-2664): the do types only.
+func TestPlanTarget(t *testing.T) {
+	want := map[tasktype.TaskType]bool{
+		tasktype.TaskTypeTask:       true,
+		tasktype.TaskTypeBug:        true,
+		tasktype.TaskTypeResearch:   false,
+		tasktype.TaskTypeEpic:       false,
+		tasktype.TaskTypeBrainstorm: false,
+		tasktype.TaskTypePlan:       false,
+	}
+	for _, tt := range tasktype.All() {
+		if got := tt.PlanTarget(); got != want[tt] {
+			t.Errorf("%s.PlanTarget() = %t, want %t", tt, got, want[tt])
+		}
+	}
+	if got := strings.Join(tasktype.PlanTargets(), ","); got != "todo,bugfix" {
+		t.Errorf("PlanTargets() = %s, want todo,bugfix", got)
 	}
 }
