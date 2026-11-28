@@ -8193,3 +8193,7 @@ While planning E-2664 (plan task type), I recommended keeping the context-or-bri
 ### [2026-11-28] A blocker must be something the task cannot be done without
 While unblocking E-2523 (build Endless from published module versions only), Mike called E-2561 as its blocker a prior session over-reaching. E-2561 is a gomion command for managing go.work when developing against sibling code; E-2523 only removes go.mod replaces and needs none of it, so the link held a fix to a live breakage (endless's main building against go-cfgstore's checkout HEAD) behind unplanned, unrelated work. When recording blocked_by, ask whether the task literally cannot be done or verified without the other; a nice-to-have, a related workflow or a follow-up is a relates-to, not a blocker.
 - **Project**: endless
+
+### [2026-11-28] Todo and bugfix tasks are for code that lands; do local cleanup directly
+After E-2523 removed go.mod's replaces, I proposed filing a task to drop stale go-pkgs replaces from existing worktrees' go.work files. Mike: todo and bugfix tasks are for committing code that will land, and nothing about editing a gitignored go.work lands, so just do it. When the fix is local machine state with no commit (generated, ignored files), perform it rather than proposing a task. Do check first what depends on that state: dropping the go.work replaces broke every worktree whose branch had not yet been rebased past E-2523, because its go.mod still had relative replaces that resolve only through go.work; they had to be restored.
+- **Project**: endless
