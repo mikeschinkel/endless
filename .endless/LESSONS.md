@@ -8205,3 +8205,7 @@ Brainstorming E-2680 (endless project release), I framed Endless as 'owning the 
 ### [2026-11-28] Consolidate brainstorm follow-ups per ED-1550 before filing
 At the end of brainstorm E-2680 (project release) I filed an epic plus seven child tasks, one per design facet. Mike pointed me to ED-1550 (agents must close more than they file; file the cause, fold into open tasks, search for an owner first). I consolidated to two tasks (task-model side, command side) and removed the other six. For brainstorm follow-ups: search for owning tasks first and file the fewest tasks that each make a coherent unit of work, not one per facet of the synthesis.
 - **Project**: endless
+
+### [2026-11-29] An API-diff patch proposal is not proof of compatibility
+While explaining endless-go gomod next-version for go-dt's E-2694 plan, I said 'anything else gives a patch' as if no API break meant a compatible release. Mike pointed out that this can report false compatibility: apidiff sees only exported signatures, not behavior changes, changed errors or defaults, or a raised dependency floor. Describe a patch proposal as 'no exported-API break found', and name what the diff cannot see.
+- **Project**: endless
