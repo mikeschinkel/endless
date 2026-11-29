@@ -8229,3 +8229,7 @@ Refines the E-2689 lesson on counting extra commands: Mike's objection was to tw
 ### [2026-11-29] assumed does not mean unverified
 Planning E-2689 I said E-1611 'reached assumed, so nobody ever verified it in use'. Mike: assumed does not mean never verified; nearly all tasks end assumed because there is no practical process to confirm them. Don't read assumed as evidence that something was untested or unused.
 - **Project**: endless
+
+### [2026-11-29] With no API break found, show both candidate versions
+Planning how endless-go gomod next-version (E-2445) should word a no-break result, I proposed printing 'More analysis needed' with no version. Mike wants both versions shown, non-breaking and breaking, so the user does not have to work them out another way. His concern was only that showing the non-breaking version alone implies the command confirmed there are no breaking changes. Folded into E-2689.
+- **Project**: endless
