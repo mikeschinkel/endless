@@ -8225,3 +8225,7 @@ Discussing endless-go gomod next-version (E-2445) while planning go-dt E-2694, I
 ### [2026-11-29] Two-command cost applies to user-run commands
 Refines the E-2689 lesson on counting extra commands: Mike's objection was to two commands the USER must run. Commands an agent runs are a much smaller cost and can be the better design, e.g. an agent command that writes and validates a release task's release.toml.
 - **Project**: endless
+
+### [2026-11-29] assumed does not mean unverified
+Planning E-2689 I said E-1611 'reached assumed, so nobody ever verified it in use'. Mike: assumed does not mean never verified; nearly all tasks end assumed because there is no practical process to confirm them. Don't read assumed as evidence that something was untested or unused.
+- **Project**: endless
