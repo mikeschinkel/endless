@@ -10,7 +10,7 @@ statement = "`endless project prepare-release` and `endless project release` exi
 [[item]]
 id = "P2"
 kind = "deliverable"
-statement = "Project `config.json` accepts the CI gate workflow (default `test.yml`, or `off`), the release workflow (default `release.yml`) and its version and description input names, readable from Go"
+statement = "Project `config.json` accepts the test workflow name (default `test.yml`), the release workflow (default `release.yml`) and its version and description input names, readable from Go; the test gate has no off switch"
 
 [[item]]
 id = "P3"
