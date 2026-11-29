@@ -1,0 +1,1 @@
+Designed in brainstorm E-2680; read its outcome first. Mike chose the gate job over a workflow_run trigger or a reusable workflow. E-2674's go-testutil release.yml is the first target.
