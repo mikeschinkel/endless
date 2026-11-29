@@ -1,0 +1,1 @@
+Designed in brainstorm E-2680; read its outcome first. Brainstorm, research and plan tasks never join; later tasks join when promoted to now. A release freezes when claimed.
