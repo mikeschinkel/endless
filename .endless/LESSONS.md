@@ -8269,3 +8269,7 @@ In E-2664 I added the plan task type but missed taskrow.TypeLetter, so session s
 ### [2026-11-29] An unplanned todo or bugfix with no plan has no route to a plan once /needs-plan is gone
 After E-2664 landed I said todo and bugfix tasks didn't need briefs because they spawn on their plan. Mike pointed out that they only spawn once they HAVE a plan, and with /needs-plan deleted, the plan task type is the only way to get one. So every unplanned todo or bugfix without a plan should be a plan task with a brief. When a new workflow replaces an old one, check what the old one was the only path for.
 - **Project**: endless
+
+### [2026-11-29] Spawn a follow-up task; never claim it from the session bound to another task
+After E-2664 landed I offered to claim and fix its follow-up E-2710 from E-2664's own session. Mike: sessions are bound to one task; a different task gets SPAWNED (endless task spawn), never claimed from the current session.
+- **Project**: endless
