@@ -1,0 +1,1 @@
+Designed in brainstorm E-2680; read its outcome first. Mike: stop and ask, never auto-correct. Overrides can be for non-code reasons, e.g. marketing.
