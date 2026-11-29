@@ -1,0 +1,1 @@
+Designed in brainstorm E-2680; read its outcome first. Settle whether a release is per module in multi-module repos such as go-dt and go-dt/dtx, and how hooks are declared.
