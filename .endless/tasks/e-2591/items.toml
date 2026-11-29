@@ -5,7 +5,7 @@
 [[item]]
 id = "P1"
 kind = "deliverable"
-statement = "An env value in a task's or the project's verify.toml may be a plain string or an inline table { expr = \"...\" }, and any other shape refuses the suite naming the key and the file"
+statement = "internal/tomlexpr provides a value type that decodes from a TOML string or an inline table { expr = \"...\" }, usable for any field of any TOML file Endless reads, and refuses any other shape naming the key"
 
 [[item]]
 id = "P2"
@@ -20,7 +20,7 @@ statement = "$${{ in a plain string produces a literal ${{, and a segment ends a
 [[item]]
 id = "P4"
 kind = "deliverable"
-statement = "An expression reads variables as env.NAME or env[\"NAME\"]; a name the table defines is that entry's value, and any other name is the run's environment value"
+statement = "internal/tomlexpr resolves an env table: an expression reads env.NAME or env[\"NAME\"], a name the table defines is that entry's value, and any other name is the base environment the caller supplies"
 
 [[item]]
 id = "P5"
@@ -30,42 +30,42 @@ statement = "An entry, expression or string, may refer to another entry; each is
 [[item]]
 id = "P6"
 kind = "deliverable"
-statement = "A reference cycle among env entries refuses the run before setup, naming the entries in the cycle"
+statement = "A reference cycle among env entries is an error naming the entries in the cycle"
 
 [[item]]
 id = "P7"
 kind = "deliverable"
-statement = "Expressions can call fileExists(path) and readFile(path), with a relative path resolved from the repo root"
+statement = "Expressions can call fileExists(path) and readFile(path), with a relative path resolved from the working directory the caller supplies"
 
 [[item]]
 id = "P8"
 kind = "deliverable"
-statement = "Expressions can call sh(command), which runs sh -c at the repo root with the run's environment from before the env table and returns stdout without trailing newlines"
+statement = "Expressions can call sh(command), which runs sh -c in the caller's working directory with the caller's base environment and returns stdout without trailing newlines"
 
 [[item]]
 id = "P9"
 kind = "deliverable"
-statement = "An sh() command exiting non-zero refuses the run before setup and shows its stderr"
+statement = "An sh() command exiting non-zero is an evaluation error carrying its stderr"
 
 [[item]]
 id = "P10"
 kind = "deliverable"
-statement = "A string result is used as is, an int, float or bool is formatted with Go's strconv, nil leaves the variable as the run's environment has it, and any other type refuses the run naming the key"
+statement = "A string result is used as is, an int, float or bool is formatted with Go's strconv, nil leaves the variable as the base environment has it, and any other type is an error naming the key"
 
 [[item]]
 id = "P11"
 kind = "deliverable"
-statement = "Every env entry is evaluated before setup, so setup, every check, teardown and the built-in go.mod rows see the same values"
+statement = "verify.toml's env table, in the task and project files, is resolved with internal/tomlexpr before setup, with the run's environment as base and the repo root as working directory, so setup, every check, teardown and the built-in go.mod rows see the same values, and any evaluation error refuses the run before setup"
 
 [[item]]
 id = "P12"
 kind = "deliverable"
-statement = "An expression that fails to compile refuses the suite at load, naming the key and the file"
+statement = "An expression in verify.toml that fails to compile refuses the suite at load, naming the key and the file"
 
 [[item]]
 id = "P13"
 kind = "deliverable"
-statement = "The reserved env keys (HOME, XDG_CONFIG_HOME, ENDLESS_*) are refused for expression entries as for strings"
+statement = "verify.toml's reserved env keys (HOME, XDG_CONFIG_HOME, ENDLESS_*) are refused for expression entries as for strings"
 
 [[item]]
 id = "P14"
@@ -73,14 +73,19 @@ kind = "deliverable"
 statement = "go.mod requires github.com/expr-lang/expr at its newest tag, with no replace directive"
 
 [[item]]
+id = "P19"
+kind = "deliverable"
+statement = "internal/tomlexpr imports no other Endless internal package and nothing in it is specific to verify.toml"
+
+[[item]]
 id = "P15"
 kind = "deliverable"
-statement = ".endless/tasks/CLAUDE.md, its shipped template, and docs/guide/orchestration.md document both forms, env, fileExists, readFile, sh() and how a command sets its own environment and directory, the $${{ escape, nil, and the cycle rule"
+statement = "A TOML expressions section in docs/guide/reference.md documents both forms, env, fileExists, readFile, sh() and how a command sets its own environment and directory, the $${{ escape, nil and the cycle rule, and .endless/tasks/CLAUDE.md, its shipped template and docs/guide/orchestration.md's verify.toml reference link to it for verify's env"
 
 [[item]]
 id = "P16"
 kind = "exclusion"
-statement = "Does not evaluate expressions in setup, teardown or any check field"
+statement = "Does not add expressions to any TOML file or field other than verify.toml's env, including land.toml, release.toml and verify.toml's setup, teardown and check fields"
 
 [[item]]
 id = "P17"
@@ -91,3 +96,8 @@ statement = "Does not give sh() an options argument for environment or directory
 id = "P18"
 kind = "exclusion"
 statement = "Does not change the legacy verify.sh path"
+
+[[item]]
+id = "P20"
+kind = "exclusion"
+statement = "Does not create a separate go-tomlexpr module"
