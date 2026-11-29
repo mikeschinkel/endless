@@ -1,0 +1,32 @@
+# ── DO NOT EDIT ─────────────────────────────────────────────────────
+# This suite belongs to E-2687 and records what was true when E-2687
+# landed. Edit it only if you ARE E-2687. If your change breaks a check
+# here, leave it alone — see .endless/tasks/CLAUDE.md.
+schema = 1
+task   = "E-2687"
+
+[[check]]
+name   = "release type, ships_in and auto-join (pytest)"
+runner = "pytest/uv"
+paths  = ["tests/test_release_task.py", "tests/test_blocks_gate.py",
+          "tests/test_advisory_relations.py", "tests/test_guide_conditionals.py"]
+
+[[check]]
+name   = "type enum, gating list, schema, templates (go test)"
+runner = "gotest"
+paths  = ["./internal/tasktype/...", "./internal/deptype/...",
+          "./internal/taskstatus/...", "./internal/taskstatuscmd/...",
+          "./internal/schema/...", "./internal/events/...",
+          "./internal/templatecmd/...", "./internal/claimhandoffcmd/...",
+          "./internal/monitor/...", "./internal/sessionstatuscmd/...",
+          "./internal/autospawnjob/...", "./internal/config/...",
+          "./internal/settings/..."]
+
+[[check]]
+name     = "the releases opt-in is a registered setting"
+sh       = "./bin/endless-go settings list 2>&1"
+contains = "releases"
+
+[[check]]
+name = "the lifecycle diagram is in step with the transition table"
+sh   = "just lifecycle-check"

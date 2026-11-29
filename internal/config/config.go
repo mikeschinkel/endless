@@ -51,6 +51,13 @@ type EndlessConfig struct {
 	Documents    Documents  `json:"documents,omitzero"`
 	Migrations   Migrations `json:"migrations,omitzero"`
 
+	// Releases is the project's opt-in to Endless's release workflow (E-2687):
+	// the `release` task type joined automatically by new `now` work, and the
+	// guide and handoff text that describes it. Project-only, never inherited:
+	// whether a project releases is that project's decision. See
+	// internal/releases.
+	Releases OptInText `json:"releases,omitempty"`
+
 	// Layered fields.
 	//
 	// Tracking is one of "enforce", "track", "off", or "" (inherit).

@@ -1208,6 +1208,9 @@ def guide_conditions() -> dict[str, bool]:
     thing to keep in step, and the told-iff-gated invariant only holds while
     every emitter agrees.
 
+    `releases` (E-2687) gates the release workflow: the `release` type,
+    `ships_in`, auto-join and freezing. Resolved like `self_dev`.
+
     `self_dev` (E-2192) gates guidance that applies only to Endless developing
     itself, such as `land.toml`'s `[self_dev]` table: every other project's
     reader would be taught a setting that does nothing for them. Resolved from
@@ -1221,6 +1224,9 @@ def guide_conditions() -> dict[str, bool]:
     return {
         "report_gate": _report_gate_on(),
         "self_dev": root is not None and config.project_is_self_dev(root),
+        # E-2687: the release workflow is described only to a project that
+        # opted in; every other reader would be taught a workflow it lacks.
+        "releases": root is not None and config.project_releases_on(root),
     }
 
 
@@ -3576,7 +3582,7 @@ def _apply_clear_flags(clear_fields, resolved):
 @click.option("--after", type=TASK_ID, default=None,
               help="Insert after this task ID")
 @click.option("--type", "task_type", default=None,
-              type=click.Choice(["todo", "bugfix", "research", "epic", "brainstorm", "plan"]),
+              type=click.Choice(["todo", "bugfix", "research", "epic", "brainstorm", "plan", "release"]),
               help="Task type (default: todo, which needs a plan of at least "
                    "128 characters; file unplanned work as --type plan --brief)")
 @click.option("--becomes", default=None, type=click.Choice(PLAN_TARGET_TYPES),
@@ -3634,6 +3640,12 @@ def _apply_clear_flags(clear_fields, resolved):
                    "close the superseded task.")
 # E-2189: renamed with the relation it records.
 @retired_option("--replaces", "--supersedes")
+@click.option("--release", "release_id", type=TASK_ID, default=None,
+              help="Release task this task ships in, in a project with releases "
+                   "on (default: the open release, created if there is none)")
+@click.option("--no-release", is_flag=True,
+              help="This task changes nothing that ships: never join a release, "
+                   "now or when promoted to now")
 @click.option("--allow-path", "allow_paths", multiple=True,
               help="Regex matching an absolute path to permit in inline content "
                    "(repeatable; escape hatch for the path gate).")
@@ -3642,7 +3654,7 @@ def task_add(title, description, description_file, plan_text, plan_file, items_f
              blocks_ids, blocked_by_ids, precedes_ids, preceded_by_ids,
              conflicts_with_ids, relates_to_ids, implements_ids,
              cleans_up_ids, cleaned_up_by_ids, duplicates_ids, supersedes_ids,
-             allow_paths):
+             release_id, no_release, allow_paths):
     """Add a task.
 
     TITLE names WHAT in at most 60 characters: no how, no why, no id.
@@ -3689,7 +3701,8 @@ def task_add(title, description, description_file, plan_text, plan_file, items_f
                       phase=phase, project_name=project, after=after, parent_id=parent,
                       task_type=task_type, status=status, complexity=complexity,
                       risk=risk, force=force,
-                      justification=justification)
+                      justification=justification, release=release_id,
+                      no_release=no_release)
     if new_id is None:
         return
     if items_file:
@@ -3759,7 +3772,7 @@ def task_add(title, description, description_file, plan_text, plan_file, items_f
               help="Risk rating: the blast radius if the work is wrong "
                    "(low/medium/high; none clears)")
 @click.option("--type", "task_type", default=None,
-              type=click.Choice(["todo", "bugfix", "research", "epic", "brainstorm", "plan"]),
+              type=click.Choice(["todo", "bugfix", "research", "epic", "brainstorm", "plan", "release"]),
               help="Task type")
 @click.option("--becomes", default=None, type=click.Choice(PLAN_TARGET_TYPES),
               help="Plan tasks only: the do type it becomes once its plan is "
@@ -3825,10 +3838,16 @@ def task_add(title, description, description_file, plan_text, plan_file, items_f
                    "close the superseded task.")
 # E-2189: renamed with the relation it records.
 @retired_option("--replaces", "--supersedes")
+@click.option("--release", "release_id", type=TASK_ID, default=None,
+              help="Release task this task ships in, in a project with releases on")
+@click.option("--no-release", is_flag=True,
+              help="This task changes nothing that ships: never join a release, "
+                   "including when moved to now")
 def task_update(item_ids, status, title, description, description_file, plan_text, plan_file, items_file, parent, phase, complexity, risk,
                 task_type, becomes, brief_text, brief_file, context_text, context_file, analysis_text, analysis_file, force, outcome, outcome_file, reason, reason_file,
                 notes_text, notes_file, justification, allow_paths,
-                keep_status, clear_fields, duplicates_ids, supersedes_ids):
+                keep_status, clear_fields, duplicates_ids, supersedes_ids,
+                release_id, no_release):
     """Update fields on one or more tasks.
 
     --title: at most 60 characters. --description: at most 256, one line,
@@ -3863,8 +3882,8 @@ def task_update(item_ids, status, title, description, description_file, plan_tex
     edits_a_field = any(v is not None for v in (
         status, title, description, plan_text, parent, phase, complexity, risk, task_type,
         becomes, brief_text, context_text, analysis_text, outcome, reason, notes_text,
-        justification,
-    ))
+        justification, release_id,
+    )) or no_release
     relations_only = not edits_a_field and (duplicates_ids or supersedes_ids or items_file)
     if items_file:
         from endless import plan_items
@@ -3885,7 +3904,8 @@ def task_update(item_ids, status, title, description, description_file, plan_tex
                         context=context_text, analysis=analysis_text,
                         outcome=outcome, force=force,
                         justification=justification, keep_status=keep_status,
-                        reason=reason, notes=notes_text)
+                        reason=reason, notes=notes_text,
+                        release=release_id, no_release=no_release)
         for tid in duplicates_ids:
             link_tasks(item_id, tid, "duplicates")
         for tid in supersedes_ids:
@@ -4478,7 +4498,7 @@ def task_reopen(item_id, by):
 @click.option("--type", "dep_type", required=True,
               help="Relation type — legal set depends on target kind "
                    "(task→task: blocks, blocked_by, precedes, preceded_by, "
-                   "conflicts_with, implements, implemented_by, "
+                   "conflicts_with, ships_in, ships, implements, implemented_by, "
                    "supersedes, superseded_by, duplicates, duplicated_by, "
                    "documents, documented_by, "
                    "cleans_up, cleaned_up_by, relates_to; "

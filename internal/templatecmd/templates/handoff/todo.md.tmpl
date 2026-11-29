@@ -15,7 +15,7 @@ You're a worktree-bound Claude Code session spawned to take this task end to end
 
 This task has {{.child_count}} children — the `--all-fields` read includes them.
 {{- end}}
-
+{{template "handoff_releases" .}}
 Final message — {{template "handoff_verify" .}} {{template "handoff_close" .}}
 
 Goal: drive this task to a state I can confirm and land cleanly. Don't leave loose ends.

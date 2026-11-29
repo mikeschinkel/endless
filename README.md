@@ -174,21 +174,21 @@ stateDiagram-v2
     revisit --> underway: session claims
 
     %% Implementation lane — work whose deliverable is testable behavior
-    underway --> unverified: session reports implementation done (todo/bugfix)
-    unverified --> confirmed: user verifies (todo/bugfix)
-    unverified --> assumed: agent believes done, verify on use (todo/bugfix)
-    underway --> confirmed: user verifies work still in flight (todo/bugfix)
-    underway --> assumed: agent believes done, verify on use (todo/bugfix)
+    underway --> unverified: session reports implementation done (todo/bugfix/release)
+    unverified --> confirmed: user verifies (todo/bugfix/release)
+    unverified --> assumed: agent believes done, verify on use (todo/bugfix/release)
+    underway --> confirmed: user verifies work still in flight (todo/bugfix/release)
+    underway --> assumed: agent believes done, verify on use (todo/bugfix/release)
 
     %% Landing — a passing user verify unlocks the land, and the land settles it
-    unverified --> unlanded: user passes verify in their own context (todo/bugfix)
-    unlanded --> assumed: user lands the work (todo/bugfix)
-    unlanded --> unverified: system resets when the branch moves past the passed commit (todo/bugfix)
+    unverified --> unlanded: user passes verify in their own context (todo/bugfix/release)
+    unlanded --> assumed: user lands the work (todo/bugfix/release)
+    unlanded --> unverified: system resets when the branch moves past the passed commit (todo/bugfix/release)
 
     %% Post-land — a land with post-land items open holds the task until they settle
-    unlanded --> landed: user lands the work with post-land items open (todo/bugfix)
-    landed --> assumed: system settles when no post-land item is open (todo/bugfix)
-    landed --> underway: user approves a reopen for code the post-land work needs (todo/bugfix)
+    unlanded --> landed: user lands the work with post-land items open (todo/bugfix/release)
+    landed --> assumed: system settles when no post-land item is open (todo/bugfix/release)
+    landed --> underway: user approves a reopen for code the post-land work needs (todo/bugfix/release)
 
     %% Findings lane — work whose deliverable IS the outcome text
     underway --> unreviewed: agent delivers the findings as an outcome (research/brainstorm)

@@ -81,7 +81,7 @@ Stay focused on E-{{.spawned_id}} — one session, one task. {{if eq .task_type 
    Filing more than one? Check whether they share a root cause — file the
    cause, not each symptom.{{else}}Filing is the exception, not the default. For anything you discover along the way:
    - Could it reasonably be done now? Do it — note it in the commit message,
-     {{if or (eq .task_type "todo") (eq .task_type "bugfix")}}and add it as a grown plan item (`endless task plan add E-{{.spawned_id}}
+     {{if or (eq .task_type "todo") (eq .task_type "bugfix") (eq .task_type "release")}}and add it as a grown plan item (`endless task plan add E-{{.spawned_id}}
      "<statement>" --db main`). It reaches me through the reconciliation, not
      your reply.{{else}}record the grown scope on the task (`endless task update E-{{.spawned_id}}
      --plan-file <path> --keep-status --db main`), and say so in your reply
@@ -169,4 +169,16 @@ The work is landed from the owner's side — this session's — by the user in a
 {{template "handoff_focus" .}}
 
 {{template "handoff_deliverable" .}}{{template "handoff_terminal" .}}
+{{- end}}
+
+{{/*
+  E-2687: what a contributing task's session needs to know about releases, in a
+  project that opted in (`"releases": "on"`) and nowhere else — a project that
+  does not release must not be taught a workflow it does not have. Empty when
+  `.releases` is false, so a wrapper includes it unconditionally.
+*/ -}}
+{{define "handoff_releases" -}}
+{{if .releases}}
+This project releases. If `task show` lists a `Ships in:` row, this task ships in that release task, and the release cannot start until this task finishes — don't prepare or run the release here; the release task does that. A todo or bugfix you file at `now` or `urgent` joins the open release automatically (or creates one); pass `--release E-NNNN` to name the release, or `--no-release` for work that changes nothing that ships. A claimed release is frozen: new work goes to the next release.
+{{end}}
 {{- end}}

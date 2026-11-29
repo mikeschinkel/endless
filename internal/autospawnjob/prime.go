@@ -41,6 +41,7 @@ import (
 	"github.com/mikeschinkel/go-dt"
 
 	"github.com/mikeschinkel/endless/internal/config"
+	"github.com/mikeschinkel/endless/internal/deptype"
 	"github.com/mikeschinkel/endless/internal/jobs"
 	"github.com/mikeschinkel/endless/internal/monitor"
 	"github.com/mikeschinkel/endless/internal/sessionstate"
@@ -231,7 +232,7 @@ func primeEligibleQuery(n int) string {
 		        WHERE d.source_type = 'task'
 		          AND d.target_type = 'task'
 		          AND d.target_id = t.id
-		          AND d.dep_type IN ('blocks', 'precedes')
+		          AND d.dep_type IN (` + deptype.GatingSQL + `, '` + deptype.Precedes + `')
 		          AND b.status NOT IN (` + taskstatus.SQLList(taskstatus.Terminal) + `))
 		   AND EXISTS (
 		       SELECT 1

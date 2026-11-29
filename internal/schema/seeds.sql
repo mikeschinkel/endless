@@ -32,7 +32,8 @@ INSERT INTO task_types (id, slug, label, auto_spawnable, lands, requires_verify_
     (3, 'research',   'Research',   0, 0, 0, 0),
     (4, 'epic',       'Epic',       0, 1, 0, 0),
     (5, 'brainstorm', 'Brainstorm', 0, 0, 0, 0),
-    (6, 'plan',       'Plan',       0, 0, 0, 0)
+    (6, 'plan',       'Plan',       0, 0, 0, 0),
+    (7, 'release',    'Release',    0, 1, 0, 1)
 ON CONFLICT(id) DO UPDATE SET slug = excluded.slug, label = excluded.label,
     auto_spawnable = excluded.auto_spawnable, lands = excluded.lands,
     requires_verify_suite = excluded.requires_verify_suite,

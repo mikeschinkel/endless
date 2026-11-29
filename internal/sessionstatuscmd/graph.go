@@ -205,7 +205,7 @@ func gatherGraph(rows []monitor.SessionStatusRow) (orderGraph, error) {
 	var conflicts []graphConflict
 	for _, e := range data.Edges {
 		switch e.Type {
-		case monitor.DepBlocks:
+		case monitor.DepBlocks, monitor.DepShipsIn:
 			edges = append(edges, graphEdge{From: e.From, To: e.To, Kind: edgeBlocks})
 		case monitor.DepPrecedes:
 			edges = append(edges, graphEdge{From: e.From, To: e.To, Kind: edgePrecedes})

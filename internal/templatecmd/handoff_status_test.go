@@ -19,7 +19,7 @@ var statusFlag = regexp.MustCompile(`--status ([a-z]+)`)
 // than forking into five files.
 var handoffTemplates = []string{
 	"handoff/todo", "handoff/bugfix", "handoff/research",
-	"handoff/epic", "handoff/brainstorm", "handoff/claim",
+	"handoff/epic", "handoff/brainstorm", "handoff/release", "handoff/claim",
 }
 
 // TestHandoffStatusInstructionsAreLegalTransitions is the guard E-2016 needed

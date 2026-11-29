@@ -501,7 +501,21 @@ Field model (mirrors the research model):
 
 **Ungated.** Unlike `research`, `brainstorm` requires no `--justification` — frictionless ideation is the point. A brainstorm is typically a *precursor* that resolves into new tasks linked from its outcome, and sometimes an `endless decision add` — only for a candidate that passes the three tests in `endless guide decisions`. Because the type itself signals an information deliverable, `completed` does not require an investigation-category title verb (the same exemption epics get).
 
----
+{{if .releases}}### Release tasks (`--type release`)
+
+This project releases (its `.endless/config.json` says `"releases": "on"`). A release is a task of type `release`, and the work that goes out in it links to it with `ships_in`. Grouping work this way avoids several releases in a row that could have been one.
+
+- **The release waits for its work.** `ships_in` gates the release exactly as `blocked_by` gates a dependent, so a release cannot be claimed, spawned or landed until every task that ships in it is finished.
+- **It finishes like a todo**, through `unverified`, but needs no verify suite: what it ships was verified by the tasks that ship in it. Its title names what it ships ("Next release"), so it is exempt from the lead-verb rule.
+- **New work joins automatically.** A `todo` or `bugfix` filed at `now` or `urgent` — or later moved there with `task update --phase` — joins the open release. With none open, `task add` creates a root release titled "Next release" in phase `now`. With several open, it refuses and names them. The output always says which release the task joined, or that it created one.
+- **`--release E-NNNN`** (on `task add` and `task update`) names the release; it must be an open release task in this project.
+- **`--no-release`** records that the task changes nothing that ships. It never joins, including when it is promoted to `now` later.
+- **What never joins:** `research`, `brainstorm`, `epic` and `release` tasks (an epic's children join, not the epic), and anything filed at `next`, `later` or `maybe` until it is promoted.
+- **A claimed release is frozen.** Once a release is `underway` or later, nothing joins it automatically; new work goes to the next release, created if need be. An `underway` release records an exclusion plan item `Excludes E-NNNN` for each task that skipped it. Withdraw that item (`endless task plan withdraw <release> <P-label>`) to ship the task in the frozen release after all: its `ships_in` link moves there, and a release auto-join created that the move leaves empty is removed. A release already at `unverified` or later has frozen plan items, so it records no exclusion, and `task add` says so.
+
+A contributing task does not prepare or run the release: the release task does.
+
+{{end}}---
 
 ## Updating tasks
 
@@ -1058,7 +1072,8 @@ endless task unlink <a> --to <b> --type implements
 | `blocks`        | A's work cannot start (or cannot land) until B is done. Strict ordering. **Refuses, with no override** — while any blocker is not terminal, `task claim`, `task spawn`, `task prime` and `worktree land` refuse the blocked task, naming every blocker and its status (land skips the check only on a re-run whose branch is already merged, and for `--record-only`); `--out-of-order` does not cover it, and no flag does. If a block is wrong, remove it with `task unblock <task> --by <blocker>`; an agent may do that on its own judgment. Use `task block` rather than `task link --type blocks` — it's the same thing with a friendlier surface. |
 | `precedes` / `preceded_by` | A should be done before B, but B is not hard-blocked: landing B first breaks nothing, it only wastes work or touches code A then deletes. **Refuses, but can be overridden** — while A is unfinished (not terminal), `task claim`, `task spawn` and `task prime` refuse B, naming A and its status; `--out-of-order` overrides that one refusal (A is still listed, in yellow on stderr) and nothing else. Running out of order is the user's call: an agent that meets the refusal stops and asks rather than passing the flag itself. The auto-spawn and auto-prime jobs never pass it, so they skip B until A finishes. It is still not `blocks`: `task next` still offers B, and `blocks` is the hard dependency with no override. `task show` labels it "Should precede" / "Should follow", and `session status` draws it as `A -> B`. Record it sparingly and for a durable reason (wasted work, deleted code), not as general opinion; when either task changes materially, reconsider its ordering edges. |
 | `conflicts_with` | A and B must not run at the same time — their plans touch the same files — and neither must precede the other. **Symmetric**: one stored row, shown as "Conflicts with" on both tasks, with no inverse name. **Advisory only**: it does not block or refuse anything, and `task next` still offers both. `session status` draws it as `A <> B`. Record it when two plans are known to overlap before either has a worktree; once both have worktrees `session status` detects the overlap on its own, and the declared row may be removed or kept. A `blocks` or `precedes` edge between the same pair wins the drawing. |
-| `relates_to`    | A and B share context but neither blocks the other. The weakest typed link. Reach for it when nothing more specific fits. |
+{{if .releases}}| `ships_in` / `ships` | A's work ships in B, a `release` task. **Gates exactly like `blocks`**: while A is not terminal, B cannot be claimed, spawned, primed or landed, and `task next` omits it. Stored as its own type so "what ships in this release" is a plain query and release grouping is never mistaken for ordinary blocking. `task show` labels it "Ships in" on A and "Ships" on the release. The target must be a `release` task. You rarely link it by hand: auto-join does it (see **Release tasks** below). |
+{{end}}| `relates_to`    | A and B share context but neither blocks the other. The weakest typed link. Reach for it when nothing more specific fits. |
 | `implements`    | A is the implementation of a plan, idea, or decision recorded in B. Common pattern: B is type=`plan` or type=`decision`, A is the work. |
 | `cleans_up` / `cleaned_up_by` | A handles a loose end discovered while working on B. **This is the canonical "follow-up" link** — use it for follow-up tasks filed mid-stream. (We considered `follows_up` and rejected it in favor of `cleans_up` to keep the vocabulary tight.) |
 | `documents`    | A is a decision that explains B. Auto-created when you pass `--about <task>` to `endless decision add`.              |
@@ -1068,7 +1083,8 @@ endless task unlink <a> --to <b> --type implements
 **Quick decision tree:**
 
 - *"B has to be done before A can land"* → `blocks`.
-- *"Do B first — doing A first wastes work — but A could start"* → `precedes` (B precedes A).
+{{if .releases}}- *"A's change goes out in release B"* → `ships_in` (usually recorded by auto-join).
+{{end}}- *"Do B first — doing A first wastes work — but A could start"* → `precedes` (B precedes A).
 - *"A and B edit the same files; don't run them together"* → `conflicts_with`.
 - *"I noticed an issue while doing B; here's a separate task A to fix it"* → `cleans_up`.
 - *"A is the work and B is the spec/decision behind it"* → `implements` (or `documents` if B is a decision).

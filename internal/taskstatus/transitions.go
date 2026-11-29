@@ -129,7 +129,10 @@ type Transition struct {
 // terminate via `completed --outcome` instead (ED-1502, ED-1516, E-1577/E-1579),
 // and Python's _TYPE_FORBIDDEN_STATUSES refuses them the same three statuses at
 // the CLI boundary with a message that names the remedy.
-var implementation = []tasktype.TaskType{tasktype.TaskTypeTask, tasktype.TaskTypeBug}
+//
+// E-2687 added `release`: a release lands what it prepares and is settled by
+// use like any other shipped work, so it travels the same lane.
+var implementation = []tasktype.TaskType{tasktype.TaskTypeTask, tasktype.TaskTypeBug, tasktype.TaskTypeRelease}
 
 // review and direct split the FINDINGS lane by type (E-2016). The findings lane
 // is for work whose deliverable IS an outcome text; the verification lane

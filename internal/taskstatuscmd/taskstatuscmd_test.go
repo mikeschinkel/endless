@@ -248,7 +248,7 @@ func TestTransitionsEmitsTheWholeTable(t *testing.T) {
 // every type, and a restricted lane names its types slash-joined.
 func TestTransitionsNamesTheTypeRestriction(t *testing.T) {
 	stdout, _, _ := run(t, "transitions")
-	if !strings.Contains(stdout, "underway\tunverified\tsession\ttodo/bugfix\t") {
+	if !strings.Contains(stdout, "underway\tunverified\tsession\ttodo/bugfix/release\t") {
 		t.Error("the implementation lane does not carry its type restriction")
 	}
 	if !strings.Contains(stdout, "submitted\tready\tuser\t\t") {

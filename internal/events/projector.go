@@ -271,10 +271,10 @@ func replayTaskCreated(db *sql.DB, evt *Event, result *ProjectResult) error {
 	}
 
 	_, err = db.Exec(
-		`INSERT INTO tasks (id, project_id, phase, title, description, status, type_id, sort_order, parent_id, complexity_id, risk_id, becomes_type_id, created_at, updated_at)
-		 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+		`INSERT INTO tasks (id, project_id, phase, title, description, status, type_id, sort_order, parent_id, complexity_id, risk_id, becomes_type_id, no_release, created_at, updated_at)
+		 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
 		taskID, projectID, p.Phase, p.Title, p.Description, status, typeID,
-		sortOrder, p.ParentID, complexityID, riskID, becomesID, ts, ts,
+		sortOrder, p.ParentID, complexityID, riskID, becomesID, p.noReleaseColumn(), ts, ts,
 	)
 	if err != nil {
 		return fmt.Errorf("insert task %d: %w", taskID, err)
@@ -451,6 +451,8 @@ func replayTaskFieldsUpdated(db *sql.DB, evt *Event, result *ProjectResult) erro
 		"phase": "phase",
 		"type":  "type_id", "status": "status", "parent_id": "parent_id",
 		"becomes": "becomes_type_id",
+		// E-2687: `task update --no-release`; a JSON bool, stored 0/1.
+		"no_release": "no_release",
 	}
 	for _, a := range rating.Axes() {
 		allowedFields[a.Field] = a.Column
@@ -488,6 +490,16 @@ func replayTaskFieldsUpdated(db *sql.DB, evt *Event, result *ProjectResult) erro
 				value = projectorTypeID(typeStr, evt.TS)
 			} else {
 				value = nil
+			}
+		}
+		if field == "no_release" {
+			flag, ok := value.(bool)
+			if !ok {
+				return fmt.Errorf("projector: no_release field must be a bool, got %T", value)
+			}
+			value = 0
+			if flag {
+				value = 1
 			}
 		}
 		if axis, ok := rating.AxisForField(field); ok {

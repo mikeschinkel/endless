@@ -60,5 +60,6 @@ func Go() []*goose.Migration {
 		noticesLeaveTriggers(),
 		decisionsRemoved(),
 		planBecomes(),
+		noRelease(),
 	}
 }

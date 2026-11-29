@@ -878,7 +878,13 @@ def withdraw(task_id: int, seqs: list[int]) -> None:
     items; their open post-land questions are closed as moot and the task moves
     to `assumed` if that leaves no post-land item open."""
     landed = readiness(task_id)["status"] == LANDED
+    statements = [it["statement"] for it in items(task_id)
+                  if it["seq"] in seqs and it["kind"] == "exclusion"]
     emit_ops(task_id, [{"op": "withdraw", "seq": seq} for seq in seqs])
+    # E-2687: withdrawing a release's "Excludes E-NNNN" ships that task in it.
+    if statements:
+        from endless import releases
+        releases.on_items_withdrawn(task_id, statements)
     if not landed:
         return
     from endless.question_cmd import resolve_questions

@@ -354,7 +354,8 @@ INSERT INTO task_types (id, slug, label, auto_spawnable, lands, requires_verify_
     (3, 'research',   'Research',   0, 0, 0, 0),
     (4, 'epic',       'Epic',       0, 1, 0, 0),
     (5, 'brainstorm', 'Brainstorm', 0, 0, 0, 0),
-    (6, 'plan',       'Plan',       0, 0, 0, 0)
+    (6, 'plan',       'Plan',       0, 0, 0, 0),
+    (7, 'release',    'Release',    0, 1, 0, 1)
 ON CONFLICT(id) DO UPDATE SET slug = excluded.slug, label = excluded.label,
     auto_spawnable = excluded.auto_spawnable, lands = excluded.lands,
     requires_verify_suite = excluded.requires_verify_suite,
@@ -415,8 +416,11 @@ ON CONFLICT(id) DO UPDATE SET slug = excluded.slug, label = excluded.label;
 --
 -- becomes_type_id (E-2664) is the do type a plan task is planned as: proposed
 -- by the filer or the planning session, ratified by `task approve`, which
--- converts type_id to it. NULL on every other task. Declared last for 00033's
--- ADD COLUMN.
+-- converts type_id to it. NULL on every other task. Declared after verified_sha
+-- for 00033's ADD COLUMN.
+-- no_release (E-2687) is 1 on a task filed with `task add --no-release`: it
+-- changes nothing that ships, so it never auto-joins a release, at filing or on
+-- a later promotion to `now`. Declared last for 00034's ADD COLUMN.
 CREATE TABLE IF NOT EXISTS tasks (
     id INTEGER PRIMARY KEY,
     project_id INTEGER NOT NULL,
@@ -436,6 +440,7 @@ CREATE TABLE IF NOT EXISTS tasks (
     prime_requested INTEGER NOT NULL DEFAULT 0,
     verified_sha TEXT,
     becomes_type_id INTEGER REFERENCES task_types(id),
+    no_release INTEGER NOT NULL DEFAULT 0,
     FOREIGN KEY (project_id) REFERENCES projects(id) ON DELETE CASCADE,
     FOREIGN KEY (parent_id) REFERENCES tasks(id) ON DELETE SET NULL
 );

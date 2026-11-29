@@ -3,6 +3,7 @@ package monitor
 import (
 	"database/sql"
 	"errors"
+	"github.com/mikeschinkel/endless/internal/deptype"
 	"github.com/mikeschinkel/endless/internal/taskstatus"
 	"strings"
 )
@@ -417,7 +418,7 @@ func GetActiveBlockers(taskID int64) ([]int64, error) {
 		  WHERE td.target_type = 'task'
 		    AND td.target_id = ?
 		    AND td.source_type = 'task'
-		    AND td.dep_type = 'blocks'
+		    AND td.dep_type IN (`+deptype.GatingSQL+`)
 		    AND t.status NOT IN (`+taskstatus.SQLList(taskstatus.Terminal)+`)
 		  ORDER BY t.id ASC
 		  LIMIT 3`,

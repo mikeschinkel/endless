@@ -26,7 +26,7 @@ func handoffVarsForType(typ string) string {
 
 // handoffTypes are the five per-type spawn wrappers; the claim wrapper covers
 // the same set by branching on task_type instead of forking into five files.
-var handoffTypes = []string{"todo", "bugfix", "research", "epic", "brainstorm"}
+var handoffTypes = []string{"todo", "bugfix", "research", "epic", "brainstorm", "release"}
 
 // TestRender_Claim_ArrivalMechanicsClose pins the claim wrapper's three
 // sections (E-1822): the claim-only arrival framing (you were NOT spawned;
@@ -378,7 +378,7 @@ func TestRender_Handoff_DiscoveryBranchesSurviveCompression(t *testing.T) {
 					"record the grown scope on the task",
 					"`endless task update E-9999 --plan-file <path> --keep-status --db main`",
 				}
-				if typ == "todo" || typ == "bugfix" {
+				if typ == "todo" || typ == "bugfix" || typ == "release" {
 					grown = []string{
 						"add it as a grown plan item (`endless task plan add E-9999 \"<statement>\" --db main`)",
 						"It reaches me through the reconciliation, not your reply.",

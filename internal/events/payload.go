@@ -60,6 +60,19 @@ type TaskCreatedPayload struct {
 	ParentID  *int64  `json:"parent_id,omitempty"`
 	SortOrder int     `json:"sort_order"`
 	AfterID   *int64  `json:"after_id,omitempty"` // Go resolves to sort_order
+
+	// NoRelease marks a task filed with `task add --no-release` (E-2687): it
+	// changes nothing that ships, so it never auto-joins a release, at filing
+	// or on a later promotion. Projected into tasks.no_release.
+	NoRelease bool `json:"no_release,omitempty"`
+}
+
+// noReleaseColumn is tasks.no_release for this payload.
+func (p TaskCreatedPayload) noReleaseColumn() int {
+	if p.NoRelease {
+		return 1
+	}
+	return 0
 }
 
 // PlanText is the plan this event carries, whichever key spelled it. Post-E-1000

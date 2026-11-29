@@ -29,3 +29,12 @@ Hand me exactly ONE command to verify this — `esu && endless task verify E-{{.
 {{define "handoff_nonverify" -}}
 This task delivers information, not testable behavior — there is nothing to verify. Do NOT invent a how-to-test, verification steps, or a checklist; point me to the deliverable and stop.
 {{- end}}
+
+{{/*
+  E-2687: a release needs no verify suite — what it ships was verified by the
+  tasks that ship in it — so its close does not demand one, and does not invent
+  one either. A suite the release DOES have still gates its land.
+*/ -}}
+{{define "handoff_release_verify" -}}
+A release task needs no verify suite: what it ships was verified by the tasks that ship in it. Write one at `.endless/tasks/e-{{.spawned_id}}/verify.toml` only if this release changed something a check can prove (read `.endless/tasks/CLAUDE.md` first), and then hand me exactly ONE command — `esu && endless task verify E-{{.spawned_id}}`; otherwise say it has none. Do NOT enumerate a manual checklist. Run the project-wide regression (tests, lint, build) yourself and state the result in one line — never as commands for me to run.
+{{- end}}

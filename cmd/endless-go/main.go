@@ -110,6 +110,7 @@ import (
 	_ "github.com/mikeschinkel/endless/internal/outagejob"
 	_ "github.com/mikeschinkel/endless/internal/pathsjob"
 	_ "github.com/mikeschinkel/endless/internal/raterjob"
+	_ "github.com/mikeschinkel/endless/internal/releases"
 	_ "github.com/mikeschinkel/endless/internal/triagejob"
 	_ "github.com/mikeschinkel/endless/internal/unlandedjob"
 

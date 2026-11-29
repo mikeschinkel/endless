@@ -6,6 +6,7 @@ import (
 	"strconv"
 	"strings"
 
+	"github.com/mikeschinkel/endless/internal/deptype"
 	"github.com/mikeschinkel/endless/internal/questionstatus"
 	"github.com/mikeschinkel/endless/internal/sessiontaskrelation"
 	"github.com/mikeschinkel/endless/internal/taskstatus"
@@ -381,7 +382,7 @@ base AS (
    WHERE EXISTS (
      SELECT 1 FROM task_deps d
       WHERE d.source_type = 'task' AND d.target_type = 'task'
-        AND d.dep_type = 'blocks'
+        AND d.dep_type IN (` + deptype.GatingSQL + `)
         AND d.source_id = (SELECT tid FROM ftask)
         AND d.target_id = t.id
    )
@@ -416,7 +417,7 @@ upchain(id) AS (
     JOIN upchain u ON d.target_id = u.id
     JOIN live_tasks blk ON blk.id = d.source_id
    WHERE d.source_type = 'task' AND d.target_type = 'task'
-     AND d.dep_type = 'blocks'
+     AND d.dep_type IN (` + deptype.GatingSQL + `)
      AND blk.status NOT IN (` + terminalStatusSet + `)
 ),
 -- base ∪ the transitive upstream blockers resolved to full task rows. upchain's
@@ -453,15 +454,15 @@ enr AS (
     EXISTS(SELECT 1 FROM task_questions q WHERE q.task_id = b.id AND q.status = '` + string(questionstatus.Open) + `') AS unanswered,
     (SELECT count(*) FROM task_deps d JOIN live_tasks blk ON blk.id = d.source_id
        WHERE d.source_type = 'task' AND d.target_type = 'task'
-         AND d.dep_type = 'blocks' AND d.target_id = b.id
+         AND d.dep_type IN (` + deptype.GatingSQL + `) AND d.target_id = b.id
          AND blk.status NOT IN (` + terminalStatusSet + `)) AS blocked_by_n,
     (SELECT count(*) FROM task_deps d JOIN live_tasks blk ON blk.id = d.source_id
        WHERE d.source_type = 'task' AND d.target_type = 'task'
-         AND d.dep_type = 'blocks' AND d.target_id = b.id
+         AND d.dep_type IN (` + deptype.GatingSQL + `) AND d.target_id = b.id
          AND blk.status IN (` + terminalStatusSet + `)) AS released_by_n,
     (SELECT count(*) FROM task_deps d
        WHERE d.source_type = 'task' AND d.source_id = b.id
-         AND d.dep_type = 'blocks') AS blocks_n,` + supersededByExpr + `,` + duplicatesExpr + `
+         AND d.dep_type IN (` + deptype.GatingSQL + `)) AS blocks_n,` + supersededByExpr + `,` + duplicatesExpr + `
   FROM allbase b
 )
 SELECT id, project_id, title, status, phase, type_slug, has_plan,
@@ -578,15 +579,15 @@ enr AS (
     EXISTS(SELECT 1 FROM task_questions q WHERE q.task_id = b.id AND q.status = '` + string(questionstatus.Open) + `') AS unanswered,
     (SELECT count(*) FROM task_deps d JOIN live_tasks blk ON blk.id = d.source_id
        WHERE d.source_type = 'task' AND d.target_type = 'task'
-         AND d.dep_type = 'blocks' AND d.target_id = b.id
+         AND d.dep_type IN (` + deptype.GatingSQL + `) AND d.target_id = b.id
          AND blk.status NOT IN (` + terminalStatusSet + `)) AS blocked_by_n,
     (SELECT count(*) FROM task_deps d JOIN live_tasks blk ON blk.id = d.source_id
        WHERE d.source_type = 'task' AND d.target_type = 'task'
-         AND d.dep_type = 'blocks' AND d.target_id = b.id
+         AND d.dep_type IN (` + deptype.GatingSQL + `) AND d.target_id = b.id
          AND blk.status IN (` + terminalStatusSet + `)) AS released_by_n,
     (SELECT count(*) FROM task_deps d
        WHERE d.source_type = 'task' AND d.source_id = b.id
-         AND d.dep_type = 'blocks') AS blocks_n,` + supersededByExpr + `,` + duplicatesExpr + `
+         AND d.dep_type IN (` + deptype.GatingSQL + `)) AS blocks_n,` + supersededByExpr + `,` + duplicatesExpr + `
   FROM base b
 )
 SELECT id, project_id, title, status, phase, type_slug, has_plan,
@@ -641,7 +642,7 @@ func SessionStatusBlockerEdges(ids []int64) (map[int64][]int64, error) {
 SELECT d.target_id, d.source_id
   FROM task_deps d JOIN live_tasks blk ON blk.id = d.source_id
  WHERE d.source_type = 'task' AND d.target_type = 'task'
-   AND d.dep_type = 'blocks'
+   AND d.dep_type IN (` + deptype.GatingSQL + `)
    AND blk.status NOT IN (` + terminalStatusSet + `)
    AND d.target_id IN (` + ph + `)
    AND d.source_id IN (` + ph + `)`

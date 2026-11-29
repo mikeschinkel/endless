@@ -33,6 +33,7 @@ import (
 	"github.com/mikeschinkel/endless/internal/agentenv"
 	"github.com/mikeschinkel/endless/internal/monitor"
 	"github.com/mikeschinkel/endless/internal/refusal"
+	"github.com/mikeschinkel/endless/internal/releases"
 	"github.com/mikeschinkel/endless/internal/taskstatus"
 	"github.com/mikeschinkel/endless/internal/templatecmd"
 )
@@ -94,6 +95,7 @@ var handoffTypes = map[string]bool{
 	"research":   true,
 	"epic":       true,
 	"brainstorm": true,
+	"release":    true,
 }
 
 // terminalBucket is the name of the collapsed bucket every terminal status
@@ -232,6 +234,9 @@ func claimHandoffVars(projectID, taskID int64) (map[string]any, error) {
 		// tmux window, so the session it describes is a terminal Claude Code one
 		// by construction, whatever harness ran the command.)
 		"report_gate": agentenv.Supported() && monitor.MinimizerEnabledForCwd(worktreePath, projectRoot),
+		// E-2687: release guidance renders only in a project that opted in.
+		// Read from the project's main checkout, as Python's spawn handoff does.
+		"releases": releases.Enabled(projectRoot),
 	}, nil
 }
 

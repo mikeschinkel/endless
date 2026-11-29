@@ -319,6 +319,24 @@ def project_is_self_dev(project_path: Path) -> bool:
     return bool(cfg.get("self_dev", False))
 
 
+def project_releases_on(project_path: Path) -> bool:
+    """Whether the project has opted in to Endless's release workflow (E-2687).
+
+    The top-level `"releases"` key of the project's `.endless/config.json`:
+    `"on"`, `"off"` or `"unset"`. Only an explicit `"on"` turns it on; an
+    absent file, an absent or unset key, an unreadable file and any other value
+    are all off, so a project hears about releases only once it asked to.
+
+    Mirrors internal/releases.Enabled on the Go side, which the Go claim handoff
+    reads; the two must agree because both render the same release text.
+    """
+    try:
+        cfg = project_config_read(project_path)
+    except (OSError, ValueError):
+        return False
+    return isinstance(cfg, dict) and cfg.get("releases") == "on"
+
+
 # Extensions whose `name.ext:NNN` form is read as a source citation (E-1934).
 # Deliberately broad: under-matching lets the defect back in, and a project that
 # finds an entry noisy removes it with content.extensions.unblock. Many of these

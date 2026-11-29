@@ -62,6 +62,8 @@ CANONICAL_DEP_TYPES: dict[str, tuple[str, bool]] = {
     "precedes":        ("precedes",   False),  # source should be done before target — refuses claim/spawn/prime of target unless --out-of-order (E-2270)
     "preceded_by":     ("precedes",   True),
     "conflicts_with":  ("conflicts_with", False),  # symmetric — must not run concurrently; advisory, never blocks
+    "ships_in":        ("ships_in",   False),  # source ships in target, a release task — gates the release like blocks (E-2687)
+    "ships":           ("ships_in",   True),   # inverse view: the release ships source
     "relates_to":      ("relates_to", False),  # symmetric
 }
 
@@ -70,12 +72,32 @@ CANONICAL_DEP_TYPES: dict[str, tuple[str, bool]] = {
 # storage orders rather than the one the caller happened to name.
 SYMMETRIC_DEP_TYPES = ("relates_to", "conflicts_with")
 
-# The 11 canonical stored types (the values in CANONICAL_DEP_TYPES, deduplicated).
+# The 12 canonical stored types (the values in CANONICAL_DEP_TYPES, deduplicated).
 STORED_DEP_TYPES = (
     "blocks", "implements", "supersedes", "duplicates", "documents",
     "cleans_up", "reverses", "modifies", "relates_to",
-    "precedes", "conflicts_with",
+    "precedes", "conflicts_with", "ships_in",
 )
+
+# E-2687: the stored types whose unfinished source holds its target — it cannot
+# be claimed, spawned, primed or landed, and `task next` omits it. `ships_in`
+# gates a release exactly as `blocks` gates a dependent, but stays its own type
+# so "what ships in this release" is a plain query. Every gating check reads
+# this, never a bare 'blocks'. Go holds the same list as deptype.Gating;
+# internal/deptype's TestGatingMatchesPython keeps the two in step.
+GATING_DEP_TYPES = ("blocks", "ships_in")
+
+# The inverse display names of the gating types: each lists, on the gated task,
+# the tasks that hold it.
+GATING_INVERSE_VIEWS = tuple(
+    name for name, (stored, swap) in CANONICAL_DEP_TYPES.items()
+    if swap and stored in GATING_DEP_TYPES
+)
+
+
+def gating_sql_list() -> str:
+    """GATING_DEP_TYPES as a quoted SQL list for an `IN (...)` clause."""
+    return ", ".join(f"'{t}'" for t in GATING_DEP_TYPES)
 
 # Display order for `task show` — actionability descending; symmetric last.
 # `duplicates` sits with `supersedes`: both say "this one is not the task to do,
@@ -86,6 +108,7 @@ STORED_DEP_TYPES = (
 # overrides it, E-2270).
 RELATION_DISPLAY_ORDER = (
     "blocked_by", "blocks",
+    "ships", "ships_in",
     "preceded_by", "precedes",
     "conflicts_with",
     "implements", "implemented_by",
@@ -102,6 +125,8 @@ RELATION_DISPLAY_ORDER = (
 RELATION_LABELS = {
     "blocked_by":     "Blocked by",
     "blocks":         "Blocks",
+    "ships_in":       "Ships in",
+    "ships":          "Ships",
     "precedes":       "Should precede",
     "preceded_by":    "Should follow",
     "conflicts_with": "Conflicts with",
@@ -1205,7 +1230,7 @@ def next_tasks(
         "AND (SELECT count(*) FROM task_tree c WHERE c.effective_parent_id = t.id) = 0 "
         "AND t.id NOT IN ("
         "  SELECT td.target_id FROM task_deps td"
-        "  WHERE td.target_type = 'task' AND td.dep_type = 'blocks'"
+        f"  WHERE td.target_type = 'task' AND td.dep_type IN ({gating_sql_list()})"
         "    AND td.source_id IN ("
         "      SELECT t2.id FROM live_tasks t2 "
         f"      WHERE t2.status NOT IN ({statuses.sql_list('terminal')})"
@@ -2705,6 +2730,8 @@ def add_item(
     justification: str | None = None,
     brief: str | None = None,
     becomes: str | None = None,
+    no_release: bool = False,
+    release: int | None = None,
 ):
     """Add a single task.
 
@@ -2713,14 +2740,23 @@ def add_item(
 
     `brief` and `becomes` are E-2664's: a plan task is filed with a brief, and
     may name the do type it is proposed to become.
+
+    `no_release` (E-2687) records that the task changes nothing that ships, so
+    it never auto-joins a release; `release` names the one it ships in. In a
+    project with releases on, a todo or bugfix at now/urgent otherwise joins
+    the open release (see endless.releases).
     """
     from endless.event_bridge import emit_event
 
     task_type = task_type or "todo"
-    validate_fields(title=title, description=description, force=force,
+    # E-2687: a release is named for what it ships ("Next release"), not for an
+    # action, so its title is exempt from the lead-verb rule as an epic's is from
+    # the category gate. Length and cited ids are still checked.
+    validate_fields(title=title, description=description,
+                    force=force or task_type == "release",
                     action=NOTHING_CREATED)
     _reject_maybe_with_parent(phase, parent_id)
-    _, proj_name = _resolve_project(project_name)
+    proj_id, proj_name = _resolve_project(project_name)
     # E-1993: a new task is `unplanned`; the executor promotes it to
     # `submitted` when it is filed with a plan. There is no triage step: with a
     # plan required to spawn, no description is a sufficient spec to judge.
@@ -2758,6 +2794,13 @@ def add_item(
     if justification:
         _require_justifiable_type(task_type)
 
+    # E-2687: decided before the task exists, so a refusal (several open
+    # releases, a --release that names none) leaves nothing to clean up and a
+    # retry files no duplicate.
+    from endless import releases
+    release_join = releases.decide(proj_id, task_type, phase,
+                                   release=release, no_release=no_release)
+
     plan_content: str | None = plan
 
     payload = {
@@ -2787,6 +2830,8 @@ def add_item(
         payload["parent_id"] = parent_id
     if after is not None:
         payload["after_id"] = after
+    if no_release:
+        payload["no_release"] = True
 
     result = emit_event(
         kind="task.created",
@@ -2811,6 +2856,7 @@ def add_item(
     if justification:
         _mirror_task_doc(item_id, "justification", justification)
 
+    releases.apply(item_id, release_join, proj_name)
     return item_id
 
 
@@ -3483,6 +3529,8 @@ _TYPE_FORBIDDEN_STATUSES = {
     # E-2664: a plan task finishes in neither lane. Approving converts it to
     # its do type first, which then finishes through that type's lane.
     "plan":       (*statuses.get("verification-track"), *_FINDINGS_LANE),
+    # E-2687: a release finishes through the verification lane like a todo.
+    "release":    _FINDINGS_LANE,
 }
 
 
@@ -5640,7 +5688,17 @@ def _live_blockers(item_id: int) -> list[dict]:
     reads `preceded_by`. Each row is {id, title, status}, id-ascending — every
     blocker, where the status line's GetActiveBlockers stops at three.
     """
-    rows = get_all_relations(item_id).get("blocked_by", [])
+    relations = get_all_relations(item_id)
+    # E-2687: every gating view, so a release is held by the tasks that ship in
+    # it exactly as a dependent is held by its blockers. One task linked both
+    # ways is listed once.
+    seen: set[int] = set()
+    rows = []
+    for view in GATING_INVERSE_VIEWS:
+        for r in relations.get(view, []):
+            if r["id"] not in seen:
+                seen.add(r["id"])
+                rows.append(r)
     return sorted(
         (r for r in rows if r["status"] not in _TERMINAL_STATUSES),
         key=lambda r: r["id"],
@@ -6765,8 +6823,14 @@ def update_plan(
     notes: str | None = None,
     brief: str | None = None,
     becomes: str | None = None,
+    release: int | None = None,
+    no_release: bool = False,
 ):
     """Update fields on a task.
+
+    `release` / `no_release` (E-2687) are `task add`'s release flags: join the
+    named release, or record that the task never joins one. A move to `now` or
+    `urgent` without either applies `task add`'s auto-join rules.
 
     `outcome` and `reason` are separate content (E-1531): the deliverable, and
     why the task ended. `--outcome` passed WITH an abandonment status is that
@@ -6809,6 +6873,10 @@ def update_plan(
         require_do_task_plan(
             task_type if task_type is not None else row[0]["type"], plan,
             NOTHING_CHANGED, on_update=True)
+    # E-2687: decided before anything is written, so a refusal (several open
+    # releases to choose between) leaves the task exactly as it was.
+    release_join = _decide_release_on_update(
+        item_id, row[0], phase, task_type, release, no_release)
 
     # E-1813: an explicit --status submitted / ready is `task submit` /
     # `task approve` under another verb, so it meets the same rating gate —
@@ -7077,7 +7145,7 @@ def update_plan(
         _add("becomes", becomes or None)
 
     if task_type is not None:
-        valid_types = ("todo", "bugfix", "research", "epic", "brainstorm", "plan")
+        valid_types = ("todo", "bugfix", "research", "epic", "brainstorm", "plan", "release")
         if task_type not in valid_types:
             raise agent_help.no_report(
                 f"Invalid task type {task_type!r}. "
@@ -7137,20 +7205,27 @@ def update_plan(
         _add("analysis", analysis)
         _mirror_task_doc(item_id, "analysis", analysis)
 
-    if not fields:
+    if no_release:
+        fields["no_release"] = True
+        changes.append(("no_release", "no", "yes"))
+
+    if not fields and release_join.action == "none":
         raise agent_help.no_report(
             "Nothing to update. Specify at least one flag.",
             "Pass at least one field flag and retry",
         )
 
     _, proj_name = _resolve_project(None)
-    emit_event(
-        kind="task.fields_updated",
-        project=proj_name,
-        entity_type="task",
-        entity_id=str(item_id),
-        payload={"fields": fields},
-    )
+    if fields:
+        emit_event(
+            kind="task.fields_updated",
+            project=proj_name,
+            entity_type="task",
+            entity_id=str(item_id),
+            payload={"fields": fields},
+        )
+    from endless import releases
+    releases.apply(item_id, release_join, proj_name)
 
     # E-2120: audience-gate the status render. An agent is shown the fields it
     # ASKED to change; a status entry it did not ask for — the E-1993
@@ -7212,6 +7287,33 @@ def update_plan(
         _maybe_emit_report_reminder(
             item_id, row[0]["status"], status, bool(effective_outcome and effective_outcome.strip())
         )
+
+
+def _decide_release_on_update(item_id: int, row: dict, phase: str | None,
+                              task_type: str | None, release: int | None,
+                              no_release: bool):
+    """What `task update` does about releases (E-2687).
+
+    An explicit `--release` joins whatever the phase; otherwise only a move
+    INTO `now` or `urgent` from another phase runs auto-join, so re-saving a
+    task that is already at `now` never joins it to anything.
+    """
+    from endless import releases
+    project_id = db.scalar(
+        "SELECT project_id FROM live_tasks WHERE id = ?", (item_id,))
+    effective_type = task_type if task_type is not None else row["type"]
+    effective_phase = phase if phase is not None else row["phase"]
+    if release is not None:
+        return releases.decide(project_id, effective_type, effective_phase,
+                               release=release, no_release=no_release,
+                               task_id=item_id)
+    promoted = (phase is not None and phase in releases.JOINING_PHASES
+                and row["phase"] not in releases.JOINING_PHASES)
+    if no_release or not promoted:
+        return releases.Join()
+    return releases.decide(project_id, effective_type, effective_phase,
+                           task_id=item_id,
+                           verb=f"move {task_id_display(item_id)} to {effective_phase}")
 
 
 def _nudge_unrated(item_id: int, complexity: str | None, risk: str | None):
@@ -8307,7 +8409,7 @@ def _branch_for_worktree(wt_path) -> str | None:
         return None
 
 
-_HANDOFF_TYPES = frozenset({"todo", "bugfix", "research", "epic", "brainstorm", "plan"})
+_HANDOFF_TYPES = frozenset({"todo", "bugfix", "research", "epic", "brainstorm", "plan", "release"})
 
 # The collapsed bucket every terminal status folds into in the children-state
 # breakdown (E-1567): todo/bugfix land on confirmed/assumed, research/epic on
@@ -8438,6 +8540,8 @@ def render_handoff(spawned_id: int, title: str,
         # instructions at all — they would cost every spawned session a per-turn
         # model round trip that nothing enforces and nothing reads.
         "report_gate": _report_gate_on(),
+        # E-2687: release guidance renders only in a project that opted in.
+        "releases": _releases_on_for_task(spawned_id),
         "drafting": drafting,
         "framing_suffices": effective_type in _FRAMING_SUFFICES_TYPES,
         # E-2664: the do type a plan task is proposed to become, or "".
@@ -8478,6 +8582,18 @@ def _becomes_slug(item_id: int) -> str | None:
         (item_id,),
     )
     return rows[0]["slug"] if rows else None
+
+
+def _releases_on_for_task(item_id: int) -> bool:
+    """Whether the task's own project has `releases` on (E-2687).
+
+    Read from the task's project, not cwd: a spawn renders the spawned task's
+    handoff, and the Go claim handoff reads the same project's config.
+    """
+    from endless import releases
+    project_id = db.scalar(
+        "SELECT project_id FROM live_tasks WHERE id = ?", (item_id,))
+    return project_id is not None and releases.enabled(project_id)
 
 
 def _report_gate_on() -> bool:
@@ -9397,6 +9513,8 @@ def link_tasks(source_id: int, target_id: int, dep_type: str):
 
     stored, swap = CANONICAL_DEP_TYPES[dep_type]
     src, tgt = (target_id, source_id) if swap else (source_id, target_id)
+    if stored == "ships_in":
+        _require_ships_in_ends(src, tgt)
 
     # Friendly-duplicate pre-check: the Go UNIQUE constraint is the integrity
     # backstop, but its error is a low-level SQLite string. Detect the common
@@ -9435,6 +9553,29 @@ def link_tasks(source_id: int, target_id: int, dep_type: str):
         click.style("•", fg="cyan")
         + f" Linked: {task_id_display(source_id)} {dep_type} {task_id_display(target_id)}"
     )
+
+
+def _require_ships_in_ends(src: int, tgt: int) -> None:
+    """A `ships_in` row links a contributing task to a release (E-2687).
+
+    Its target must be a `release` task and its source must not be one: the
+    relation means "this work ships in that release", and a release shipping
+    in a release, or work shipping in a todo, is a link that gates the wrong
+    thing.
+    """
+    if _task_type_slug(tgt) != "release":
+        raise agent_help.no_report(
+            f"{task_id_display(tgt)} is not a release task, so nothing can ship "
+            f"in it. {NOTHING_CHANGED}",
+            "Link to a task of type release, or use blocked_by for an ordinary "
+            "dependency",
+        )
+    if _task_type_slug(src) == "release":
+        raise agent_help.no_report(
+            f"{task_id_display(src)} is a release task; a release does not ship "
+            f"in another release. {NOTHING_CHANGED}",
+            "Link the release's contributing tasks instead",
+        )
 
 
 def _dep_row(src: int, tgt: int, stored: str) -> tuple[int, int] | None:

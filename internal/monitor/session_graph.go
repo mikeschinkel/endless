@@ -3,6 +3,8 @@ package monitor
 import (
 	"fmt"
 	"sort"
+
+	"github.com/mikeschinkel/endless/internal/deptype"
 )
 
 // E-2164 — the data behind `session status`'s ordering graph: which tasks block
@@ -16,10 +18,14 @@ import (
 // constraint, `precedes` the order a start refuses to break
 // without --out-of-order, `conflicts_with` the declared
 // mutual exclusion — stored once and read from either end.
+//
+// E-2687: `ships_in` gates exactly as `blocks` does, so the graph reads every
+// type in deptype.Gating and draws a ships_in edge as a block (DepShipsIn).
 const (
-	DepBlocks        = "blocks"
-	DepPrecedes      = "precedes"
-	DepConflictsWith = "conflicts_with"
+	DepBlocks        = deptype.Blocks
+	DepShipsIn       = deptype.ShipsIn
+	DepPrecedes      = deptype.Precedes
+	DepConflictsWith = deptype.ConflictsWith
 )
 
 // GraphNode is one task in the ordering graph's node set.
@@ -98,7 +104,7 @@ WITH RECURSIVE nodes(id) AS (
     FROM task_deps d
     JOIN live_tasks dn ON dn.id = d.target_id
    WHERE d.source_type = 'task' AND d.target_type = 'task'
-     AND d.dep_type IN ('` + DepBlocks + `', '` + DepPrecedes + `')
+     AND d.dep_type IN (` + deptype.GatingSQL + `, '` + DepPrecedes + `')
      AND d.source_id = ? AND d.target_id <> d.source_id
      AND dn.status NOT IN (` + terminalStatusSet + `)
   UNION
@@ -107,7 +113,7 @@ WITH RECURSIVE nodes(id) AS (
     JOIN nodes n ON d.target_id = n.id
     JOIN live_tasks blk ON blk.id = d.source_id
    WHERE d.source_type = 'task' AND d.target_type = 'task'
-     AND d.dep_type IN ('` + DepBlocks + `', '` + DepPrecedes + `')
+     AND d.dep_type IN (` + deptype.GatingSQL + `, '` + DepPrecedes + `')
      AND blk.status NOT IN (` + terminalStatusSet + `)
 )
 SELECT t.id, t.project_id, t.status, t.phase,
@@ -145,7 +151,7 @@ SELECT t.id, t.project_id, t.status, t.phase,
 SELECT source_id, target_id, dep_type
   FROM task_deps
  WHERE source_type = 'task' AND target_type = 'task'
-   AND dep_type IN ('` + DepBlocks + `', '` + DepPrecedes + `', '` + DepConflictsWith + `')
+   AND dep_type IN (` + deptype.GatingSQL + `, '` + DepPrecedes + `', '` + DepConflictsWith + `')
    AND source_id <> target_id
    AND source_id IN (` + ph + `)
    AND target_id IN (` + ph + `)

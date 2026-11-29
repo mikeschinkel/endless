@@ -291,10 +291,10 @@ func execTaskCreated(db dbQuerier, evt *Event, emit DerivedEmitter) (*ExecuteRes
 	}
 
 	_, err = db.Exec(
-		`INSERT INTO tasks (id, project_id, phase, title, description, status, type_id, sort_order, parent_id, complexity_id, risk_id, prime_requested, becomes_type_id, created_at, updated_at)
-		 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+		`INSERT INTO tasks (id, project_id, phase, title, description, status, type_id, sort_order, parent_id, complexity_id, risk_id, prime_requested, becomes_type_id, no_release, created_at, updated_at)
+		 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
 		taskID, projectID, p.Phase, p.Title, p.Description, status, int(typeID),
-		sortOrder, p.ParentID, complexityID, riskID, primeRequested, becomesID, ts, ts,
+		sortOrder, p.ParentID, complexityID, riskID, primeRequested, becomesID, p.noReleaseColumn(), ts, ts,
 	)
 	if err != nil {
 		return nil, fmt.Errorf("events: insert task: %w", err)
@@ -478,6 +478,8 @@ func execTaskFieldsUpdated(db dbQuerier, evt *Event, emit DerivedEmitter) (*Exec
 		"phase": "phase",
 		"type":  "type_id", "status": "status", "parent_id": "parent_id",
 		"becomes": "becomes_type_id",
+		// E-2687: `task update --no-release`; a JSON bool, stored 0/1.
+		"no_release": "no_release",
 	}
 	for _, a := range rating.Axes() {
 		allowedFields[a.Field] = a.Column
@@ -537,6 +539,18 @@ func execTaskFieldsUpdated(db dbQuerier, evt *Event, emit DerivedEmitter) (*Exec
 					return nil, err
 				}
 				value = v
+			}
+		}
+		if field == "no_release" {
+			flag, ok := value.(bool)
+			if !ok {
+				return nil, internalContractRefusal(
+					fmt.Sprintf("events: no_release field must be a bool, got %T", value),
+					"retry with no_release given as a JSON bool")
+			}
+			value = 0
+			if flag {
+				value = 1
 			}
 		}
 		if axis, ok := rating.AxisForField(field); ok {

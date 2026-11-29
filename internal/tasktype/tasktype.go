@@ -27,6 +27,13 @@ const (
 	// user, and converted at approval to the do type it was planned as — see
 	// Becomes. It never finishes as a plan task, so it is in neither lane.
 	TaskTypePlan TaskType = 6
+	// TaskTypeRelease (E-2687) is a release of the project: the tasks that
+	// ship in it link to it with `ships_in`, which gates it exactly as
+	// `blocked_by` does. It finishes through the implementation lane — a
+	// release lands what it prepares (its record, a changelog) — but needs no
+	// verify suite, since what it ships was verified by the tasks that ship in
+	// it. Id 7, not 6: E-2664's `plan` type took 6.
+	TaskTypeRelease TaskType = 7
 )
 
 // String returns the lowercase machine slug (matches task_types.slug).
@@ -44,6 +51,8 @@ func (t TaskType) String() string {
 		return "brainstorm"
 	case TaskTypePlan:
 		return "plan"
+	case TaskTypeRelease:
+		return "release"
 	default:
 		return fmt.Sprintf("TaskType(%d)", int(t))
 	}
@@ -64,6 +73,8 @@ func (t TaskType) Label() string {
 		return "Brainstorm"
 	case TaskTypePlan:
 		return "Plan"
+	case TaskTypeRelease:
+		return "Release"
 	default:
 		return ""
 	}
@@ -87,6 +98,9 @@ func (t TaskType) Letter() string {
 		return "B"
 	case TaskTypePlan:
 		return "P"
+	case TaskTypeRelease:
+		// "R" is research's; a release is what ships, so "S".
+		return "S"
 	default:
 		return ""
 	}
@@ -167,12 +181,13 @@ func (t TaskType) RequiresVerifySuite() bool {
 
 // SettlesOnLand reports whether a successful land sets a task of this type to
 // `assumed` (E-2262): the work is merged and verified, and further confirmation
-// comes from use.
+// comes from use. A release (E-2687) settles too: running the release itself
+// is a post-land item, which holds it at `landed` until that settles.
 //
 // Mirrored into task_types.settles_on_land.
 func (t TaskType) SettlesOnLand() bool {
 	switch t {
-	case TaskTypeTask, TaskTypeBug:
+	case TaskTypeTask, TaskTypeBug, TaskTypeRelease:
 		return true
 	default:
 		return false
@@ -203,8 +218,10 @@ func Parse(s string) (TaskType, error) {
 		return TaskTypeBrainstorm, nil
 	case "plan":
 		return TaskTypePlan, nil
+	case "release":
+		return TaskTypeRelease, nil
 	default:
-		return 0, fmt.Errorf("tasktype: invalid task type %q (valid: todo, bugfix, research, epic, brainstorm, plan)", s)
+		return 0, fmt.Errorf("tasktype: invalid task type %q (valid: todo, bugfix, research, epic, brainstorm, plan, release)", s)
 	}
 }
 
@@ -218,7 +235,7 @@ func Validate(s string) error {
 // All returns the canonical set in id order. Used by VerifyIntegrity and by
 // callers that need to enumerate the enum (e.g., to render a picker).
 func All() []TaskType {
-	return []TaskType{TaskTypeTask, TaskTypeBug, TaskTypeResearch, TaskTypeEpic, TaskTypeBrainstorm, TaskTypePlan}
+	return []TaskType{TaskTypeTask, TaskTypeBug, TaskTypeResearch, TaskTypeEpic, TaskTypeBrainstorm, TaskTypePlan, TaskTypeRelease}
 }
 
 // VerifyIntegrity asserts that the task_types SQL table matches the Go enum.
