@@ -1,0 +1,1 @@
+Plan tasks show as T in session status and session monitor; show them as P, and make a future type unable to miss its letter.
