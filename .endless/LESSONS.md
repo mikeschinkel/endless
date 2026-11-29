@@ -8261,3 +8261,7 @@ This supersedes the earlier lesson 'Don't offer to reopen a completed brainstorm
 ### [2026-11-29] Don't quote Mike's own decisions back to him
 When Mike asked which task added plan types so he could revisit its gaps, I answered that ED-1550 forbids reopening shipped work. Mike: 'don't quote ED-1550 back to me; I WROTE THAT. I want to discuss it with E-2664, not you.' He wrote the decision and applies it himself. When he says he wants to revisit a task with its own session, point him to that task or session and leave the process to him.
 - **Project**: endless
+
+### [2026-11-29] Adding an enum value: find every place that switches on it, including display
+In E-2664 I added the plan task type but missed taskrow.TypeLetter, so session status and session monitor showed plan tasks as T instead of P. Mike caught it after the land. When adding a value to an enum like tasktype, search every switch on its slugs (display letters, glyphs, monitor columns), not only the write path, and prefer putting such per-value data on the enum itself so a new value cannot fall through to a default.
+- **Project**: endless
