@@ -1,0 +1,1186 @@
+{
+  "reportFormat": "CTRF",
+  "specVersion": "0.2.0",
+  "results": {
+    "tool": {
+      "name": "endless"
+    },
+    "summary": {
+      "tests": 107,
+      "passed": 107,
+      "failed": 0,
+      "skipped": 0,
+      "pending": 0,
+      "other": 0,
+      "start": 1795977738415,
+      "stop": 1795977755917
+    },
+    "tests": [
+      {
+        "name": "go.mod is tidy without go.work",
+        "status": "passed",
+        "duration": 0,
+        "labels": {
+          "check": "go.mod is tidy without go.work"
+        }
+      },
+      {
+        "name": "TestCompareMirror",
+        "status": "passed",
+        "duration": 20,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/docsweep"
+        ],
+        "labels": {
+          "check": "Go: sweep commits a tracked correct-but-uncommitted mirror and stays quiet when converged; CompareMirror; mirror-match JSON; WARN-0039 in the catalog"
+        }
+      },
+      {
+        "name": "TestLegacyMirrorsMoveIntoTheTaskDirectory",
+        "status": "passed",
+        "duration": 260,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/docsweep"
+        ],
+        "labels": {
+          "check": "Go: sweep commits a tracked correct-but-uncommitted mirror and stays quiet when converged; CompareMirror; mirror-match JSON; WARN-0039 in the catalog"
+        }
+      },
+      {
+        "name": "TestRecord_OpensAnIncident",
+        "status": "passed",
+        "duration": 60,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/faults"
+        ],
+        "labels": {
+          "check": "Go: sweep commits a tracked correct-but-uncommitted mirror and stays quiet when converged; CompareMirror; mirror-match JSON; WARN-0039 in the catalog"
+        }
+      },
+      {
+        "name": "TestRecord_RepeatsBumpTheOpenIncidentInPlace",
+        "status": "passed",
+        "duration": 70,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/faults"
+        ],
+        "labels": {
+          "check": "Go: sweep commits a tracked correct-but-uncommitted mirror and stays quiet when converged; CompareMirror; mirror-match JSON; WARN-0039 in the catalog"
+        }
+      },
+      {
+        "name": "TestRecord_RecurrenceAfterClearingOpensANewIncident",
+        "status": "passed",
+        "duration": 60,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/faults"
+        ],
+        "labels": {
+          "check": "Go: sweep commits a tracked correct-but-uncommitted mirror and stays quiet when converged; CompareMirror; mirror-match JSON; WARN-0039 in the catalog"
+        }
+      },
+      {
+        "name": "TestRelocationIsCommitted",
+        "status": "passed",
+        "duration": 290,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/docsweep"
+        ],
+        "labels": {
+          "check": "Go: sweep commits a tracked correct-but-uncommitted mirror and stays quiet when converged; CompareMirror; mirror-match JSON; WARN-0039 in the catalog"
+        }
+      },
+      {
+        "name": "TestRecord_SuccessDoesNotAutoResolveAnIncident",
+        "status": "passed",
+        "duration": 40,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/faults"
+        ],
+        "labels": {
+          "check": "Go: sweep commits a tracked correct-but-uncommitted mirror and stays quiet when converged; CompareMirror; mirror-match JSON; WARN-0039 in the catalog"
+        }
+      },
+      {
+        "name": "TestDetails_CarryEveryOccurrenceWithItsFullCapture",
+        "status": "passed",
+        "duration": 70,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/faults"
+        ],
+        "labels": {
+          "check": "Go: sweep commits a tracked correct-but-uncommitted mirror and stays quiet when converged; CompareMirror; mirror-match JSON; WARN-0039 in the catalog"
+        }
+      },
+      {
+        "name": "TestOpen_RanksErrorAboveWarningAndCountsEach",
+        "status": "passed",
+        "duration": 60,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/faults"
+        ],
+        "labels": {
+          "check": "Go: sweep commits a tracked correct-but-uncommitted mirror and stays quiet when converged; CompareMirror; mirror-match JSON; WARN-0039 in the catalog"
+        }
+      },
+      {
+        "name": "TestOpen_IsEmptyWhenEverythingIsCleared",
+        "status": "passed",
+        "duration": 90,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/faults"
+        ],
+        "labels": {
+          "check": "Go: sweep commits a tracked correct-but-uncommitted mirror and stays quiet when converged; CompareMirror; mirror-match JSON; WARN-0039 in the catalog"
+        }
+      },
+      {
+        "name": "TestRecord_IsASilentNoOpWhenUnbound",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/faults"
+        ],
+        "labels": {
+          "check": "Go: sweep commits a tracked correct-but-uncommitted mirror and stays quiet when converged; CompareMirror; mirror-match JSON; WARN-0039 in the catalog"
+        }
+      },
+      {
+        "name": "TestLegacyLosesToTheConsolidatedCopy",
+        "status": "passed",
+        "duration": 310,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/docsweep"
+        ],
+        "labels": {
+          "check": "Go: sweep commits a tracked correct-but-uncommitted mirror and stays quiet when converged; CompareMirror; mirror-match JSON; WARN-0039 in the catalog"
+        }
+      },
+      {
+        "name": "TestClear_TargetsSpecificIncidents",
+        "status": "passed",
+        "duration": 70,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/faults"
+        ],
+        "labels": {
+          "check": "Go: sweep commits a tracked correct-but-uncommitted mirror and stays quiet when converged; CompareMirror; mirror-match JSON; WARN-0039 in the catalog"
+        }
+      },
+      {
+        "name": "TestRecord_WritesNothingBeyondTheTableAndItsOwnLog",
+        "status": "passed",
+        "duration": 80,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/faults"
+        ],
+        "labels": {
+          "check": "Go: sweep commits a tracked correct-but-uncommitted mirror and stays quiet when converged; CompareMirror; mirror-match JSON; WARN-0039 in the catalog"
+        }
+      },
+      {
+        "name": "TestCatalog_EveryCodeIsDocumented",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/faults"
+        ],
+        "labels": {
+          "check": "Go: sweep commits a tracked correct-but-uncommitted mirror and stays quiet when converged; CompareMirror; mirror-match JSON; WARN-0039 in the catalog"
+        }
+      },
+      {
+        "name": "TestCatalog_EveryCodeCarriesARemedy",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/faults"
+        ],
+        "labels": {
+          "check": "Go: sweep commits a tracked correct-but-uncommitted mirror and stays quiet when converged; CompareMirror; mirror-match JSON; WARN-0039 in the catalog"
+        }
+      },
+      {
+        "name": "TestCatalog_RemediesMatchTheDocs",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/faults"
+        ],
+        "labels": {
+          "check": "Go: sweep commits a tracked correct-but-uncommitted mirror and stays quiet when converged; CompareMirror; mirror-match JSON; WARN-0039 in the catalog"
+        }
+      },
+      {
+        "name": "TestCatalog_CodesAreUniqueAndWellFormed",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/faults"
+        ],
+        "labels": {
+          "check": "Go: sweep commits a tracked correct-but-uncommitted mirror and stays quiet when converged; CompareMirror; mirror-match JSON; WARN-0039 in the catalog"
+        }
+      },
+      {
+        "name": "TestCatalog_ThePrefixStatesTheSeverity",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/faults"
+        ],
+        "labels": {
+          "check": "Go: sweep commits a tracked correct-but-uncommitted mirror and stays quiet when converged; CompareMirror; mirror-match JSON; WARN-0039 in the catalog"
+        }
+      },
+      {
+        "name": "TestCatalog_NumbersAreNeverReused",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/faults"
+        ],
+        "labels": {
+          "check": "Go: sweep commits a tracked correct-but-uncommitted mirror and stays quiet when converged; CompareMirror; mirror-match JSON; WARN-0039 in the catalog"
+        }
+      },
+      {
+        "name": "TestAStrangerInTheLegacyDirectoryIsLeftAlone",
+        "status": "passed",
+        "duration": 180,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/docsweep"
+        ],
+        "labels": {
+          "check": "Go: sweep commits a tracked correct-but-uncommitted mirror and stays quiet when converged; CompareMirror; mirror-match JSON; WARN-0039 in the catalog"
+        }
+      },
+      {
+        "name": "TestClearFingerprintSince_ClearsOnlyThatFingerprintInsideTheWindow",
+        "status": "passed",
+        "duration": 110,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/faults"
+        ],
+        "labels": {
+          "check": "Go: sweep commits a tracked correct-but-uncommitted mirror and stays quiet when converged; CompareMirror; mirror-match JSON; WARN-0039 in the catalog"
+        }
+      },
+      {
+        "name": "TestClearFingerprintSince_LeavesAnIncidentOpenedBeforeTheWindow",
+        "status": "passed",
+        "duration": 90,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/faults"
+        ],
+        "labels": {
+          "check": "Go: sweep commits a tracked correct-but-uncommitted mirror and stays quiet when converged; CompareMirror; mirror-match JSON; WARN-0039 in the catalog"
+        }
+      },
+      {
+        "name": "TestRecord_WritesTheLogLineWhenTheDBWriteFails",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/faults"
+        ],
+        "labels": {
+          "check": "Go: sweep commits a tracked correct-but-uncommitted mirror and stays quiet when converged; CompareMirror; mirror-match JSON; WARN-0039 in the catalog"
+        }
+      },
+      {
+        "name": "TestRecord_HealthyDatabaseIsUnchanged",
+        "status": "passed",
+        "duration": 60,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/faults"
+        ],
+        "labels": {
+          "check": "Go: sweep commits a tracked correct-but-uncommitted mirror and stays quiet when converged; CompareMirror; mirror-match JSON; WARN-0039 in the catalog"
+        }
+      },
+      {
+        "name": "TestLogOnly_ReadsOnlyLogOnlyLines",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/faults"
+        ],
+        "labels": {
+          "check": "Go: sweep commits a tracked correct-but-uncommitted mirror and stays quiet when converged; CompareMirror; mirror-match JSON; WARN-0039 in the catalog"
+        }
+      },
+      {
+        "name": "TestClearLogOnly_MovesTheWatermarkAndItPersists",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/faults"
+        ],
+        "labels": {
+          "check": "Go: sweep commits a tracked correct-but-uncommitted mirror and stays quiet when converged; CompareMirror; mirror-match JSON; WARN-0039 in the catalog"
+        }
+      },
+      {
+        "name": "TestLogOnly_ATruncatedLogResetsTheWatermark",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/faults"
+        ],
+        "labels": {
+          "check": "Go: sweep commits a tracked correct-but-uncommitted mirror and stays quiet when converged; CompareMirror; mirror-match JSON; WARN-0039 in the catalog"
+        }
+      },
+      {
+        "name": "TestMissingMirrorsAreCreated",
+        "status": "passed",
+        "duration": 230,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/docsweep"
+        ],
+        "labels": {
+          "check": "Go: sweep commits a tracked correct-but-uncommitted mirror and stays quiet when converged; CompareMirror; mirror-match JSON; WARN-0039 in the catalog"
+        }
+      },
+      {
+        "name": "TestDetails_IgnoresLogOnlyLines",
+        "status": "passed",
+        "duration": 60,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/faults"
+        ],
+        "labels": {
+          "check": "Go: sweep commits a tracked correct-but-uncommitted mirror and stays quiet when converged; CompareMirror; mirror-match JSON; WARN-0039 in the catalog"
+        }
+      },
+      {
+        "name": "TestLogOnly_WatermarkHoldsAcrossALogThatOutgrowsTheDigestPrefix",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/faults"
+        ],
+        "labels": {
+          "check": "Go: sweep commits a tracked correct-but-uncommitted mirror and stays quiet when converged; CompareMirror; mirror-match JSON; WARN-0039 in the catalog"
+        }
+      },
+      {
+        "name": "TestClearLogOnly_OnALogThatDoesNotExistYet",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/faults"
+        ],
+        "labels": {
+          "check": "Go: sweep commits a tracked correct-but-uncommitted mirror and stays quiet when converged; CompareMirror; mirror-match JSON; WARN-0039 in the catalog"
+        }
+      },
+      {
+        "name": "TestRecord_WritesTheLogOnlySpelling",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/faults"
+        ],
+        "labels": {
+          "check": "Go: sweep commits a tracked correct-but-uncommitted mirror and stays quiet when converged; CompareMirror; mirror-match JSON; WARN-0039 in the catalog"
+        }
+      },
+      {
+        "name": "TestLogOnly_ListsAndClearsPreRenameLines",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/faults"
+        ],
+        "labels": {
+          "check": "Go: sweep commits a tracked correct-but-uncommitted mirror and stays quiet when converged; CompareMirror; mirror-match JSON; WARN-0039 in the catalog"
+        }
+      },
+      {
+        "name": "TestLogOnlyCount_ReadsOnlyWhenTheLogChanged",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/faults"
+        ],
+        "labels": {
+          "check": "Go: sweep commits a tracked correct-but-uncommitted mirror and stays quiet when converged; CompareMirror; mirror-match JSON; WARN-0039 in the catalog"
+        }
+      },
+      {
+        "name": "TestRecord_SeparatesProjectsSharingAFingerprint",
+        "status": "passed",
+        "duration": 40,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/faults"
+        ],
+        "labels": {
+          "check": "Go: sweep commits a tracked correct-but-uncommitted mirror and stays quiet when converged; CompareMirror; mirror-match JSON; WARN-0039 in the catalog"
+        }
+      },
+      {
+        "name": "TestRecord_StillDedupesWithinOneProject",
+        "status": "passed",
+        "duration": 40,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/faults"
+        ],
+        "labels": {
+          "check": "Go: sweep commits a tracked correct-but-uncommitted mirror and stays quiet when converged; CompareMirror; mirror-match JSON; WARN-0039 in the catalog"
+        }
+      },
+      {
+        "name": "TestRecord_DedupesUnattributedFaults",
+        "status": "passed",
+        "duration": 40,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/faults"
+        ],
+        "labels": {
+          "check": "Go: sweep commits a tracked correct-but-uncommitted mirror and stays quiet when converged; CompareMirror; mirror-match JSON; WARN-0039 in the catalog"
+        }
+      },
+      {
+        "name": "TestRecord_ExplicitProjectIDBeatsTheAmbientOne",
+        "status": "passed",
+        "duration": 50,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/faults"
+        ],
+        "labels": {
+          "check": "Go: sweep commits a tracked correct-but-uncommitted mirror and stays quiet when converged; CompareMirror; mirror-match JSON; WARN-0039 in the catalog"
+        }
+      },
+      {
+        "name": "TestDriftedMirrorsAreRewritten",
+        "status": "passed",
+        "duration": 220,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/docsweep"
+        ],
+        "labels": {
+          "check": "Go: sweep commits a tracked correct-but-uncommitted mirror and stays quiet when converged; CompareMirror; mirror-match JSON; WARN-0039 in the catalog"
+        }
+      },
+      {
+        "name": "TestRecord_SurvivesAnAttributionThatCannotBeStored",
+        "status": "passed",
+        "duration": 60,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/faults"
+        ],
+        "labels": {
+          "check": "Go: sweep commits a tracked correct-but-uncommitted mirror and stays quiet when converged; CompareMirror; mirror-match JSON; WARN-0039 in the catalog"
+        }
+      },
+      {
+        "name": "TestList_ProjectScopeIncludesUnattributed",
+        "status": "passed",
+        "duration": 60,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/faults"
+        ],
+        "labels": {
+          "check": "Go: sweep commits a tracked correct-but-uncommitted mirror and stays quiet when converged; CompareMirror; mirror-match JSON; WARN-0039 in the catalog"
+        }
+      },
+      {
+        "name": "TestClear_ScopedClearAllLeavesOtherProjects",
+        "status": "passed",
+        "duration": 60,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/faults"
+        ],
+        "labels": {
+          "check": "Go: sweep commits a tracked correct-but-uncommitted mirror and stays quiet when converged; CompareMirror; mirror-match JSON; WARN-0039 in the catalog"
+        }
+      },
+      {
+        "name": "TestAMatchingMirrorIsNotRewritten",
+        "status": "passed",
+        "duration": 160,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/docsweep"
+        ],
+        "labels": {
+          "check": "Go: sweep commits a tracked correct-but-uncommitted mirror and stays quiet when converged; CompareMirror; mirror-match JSON; WARN-0039 in the catalog"
+        }
+      },
+      {
+        "name": "TestClear_ByIDIgnoresScope",
+        "status": "passed",
+        "duration": 40,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/faults"
+        ],
+        "labels": {
+          "check": "Go: sweep commits a tracked correct-but-uncommitted mirror and stays quiet when converged; CompareMirror; mirror-match JSON; WARN-0039 in the catalog"
+        }
+      },
+      {
+        "name": "TestDetail_CarriesTheProjectName",
+        "status": "passed",
+        "duration": 60,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/faults"
+        ],
+        "labels": {
+          "check": "Go: sweep commits a tracked correct-but-uncommitted mirror and stays quiet when converged; CompareMirror; mirror-match JSON; WARN-0039 in the catalog"
+        }
+      },
+      {
+        "name": "TestAnEmptyColumnNeverOverwritesAFile",
+        "status": "passed",
+        "duration": 130,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/docsweep"
+        ],
+        "labels": {
+          "check": "Go: sweep commits a tracked correct-but-uncommitted mirror and stays quiet when converged; CompareMirror; mirror-match JSON; WARN-0039 in the catalog"
+        }
+      },
+      {
+        "name": "TestDetail_OmitsAnUnattributedProject",
+        "status": "passed",
+        "duration": 40,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/faults"
+        ],
+        "labels": {
+          "check": "Go: sweep commits a tracked correct-but-uncommitted mirror and stays quiet when converged; CompareMirror; mirror-match JSON; WARN-0039 in the catalog"
+        }
+      },
+      {
+        "name": "TestRecord_AttributesTheResolvedRaiser",
+        "status": "passed",
+        "duration": 50,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/faults"
+        ],
+        "labels": {
+          "check": "Go: sweep commits a tracked correct-but-uncommitted mirror and stays quiet when converged; CompareMirror; mirror-match JSON; WARN-0039 in the catalog"
+        }
+      },
+      {
+        "name": "TestRecord_ExplicitRaiserOverridesTheResolvedOne",
+        "status": "passed",
+        "duration": 50,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/faults"
+        ],
+        "labels": {
+          "check": "Go: sweep commits a tracked correct-but-uncommitted mirror and stays quiet when converged; CompareMirror; mirror-match JSON; WARN-0039 in the catalog"
+        }
+      },
+      {
+        "name": "TestARemovedTaskIsNotMirrored",
+        "status": "passed",
+        "duration": 120,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/docsweep"
+        ],
+        "labels": {
+          "check": "Go: sweep commits a tracked correct-but-uncommitted mirror and stays quiet when converged; CompareMirror; mirror-match JSON; WARN-0039 in the catalog"
+        }
+      },
+      {
+        "name": "TestRecord_ExplicitRaiserWinsOverAResolverThatIgnoresIt",
+        "status": "passed",
+        "duration": 30,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/faults"
+        ],
+        "labels": {
+          "check": "Go: sweep commits a tracked correct-but-uncommitted mirror and stays quiet when converged; CompareMirror; mirror-match JSON; WARN-0039 in the catalog"
+        }
+      },
+      {
+        "name": "TestRecord_ASecondRaiserUpdatesTheLatestAndAddsASource",
+        "status": "passed",
+        "duration": 40,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/faults"
+        ],
+        "labels": {
+          "check": "Go: sweep commits a tracked correct-but-uncommitted mirror and stays quiet when converged; CompareMirror; mirror-match JSON; WARN-0039 in the catalog"
+        }
+      },
+      {
+        "name": "TestRecord_ARepeatFromTheSameRaiserOnlyBumpsItsRow",
+        "status": "passed",
+        "duration": 40,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/faults"
+        ],
+        "labels": {
+          "check": "Go: sweep commits a tracked correct-but-uncommitted mirror and stays quiet when converged; CompareMirror; mirror-match JSON; WARN-0039 in the catalog"
+        }
+      },
+      {
+        "name": "TestRecord_UnattributedOccurrencesShareOneSource",
+        "status": "passed",
+        "duration": 40,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/faults"
+        ],
+        "labels": {
+          "check": "Go: sweep commits a tracked correct-but-uncommitted mirror and stays quiet when converged; CompareMirror; mirror-match JSON; WARN-0039 in the catalog"
+        }
+      },
+      {
+        "name": "TestRelocationRunsBeforeReconciliation",
+        "status": "passed",
+        "duration": 190,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/docsweep"
+        ],
+        "labels": {
+          "check": "Go: sweep commits a tracked correct-but-uncommitted mirror and stays quiet when converged; CompareMirror; mirror-match JSON; WARN-0039 in the catalog"
+        }
+      },
+      {
+        "name": "TestRecordTransient_BelowThresholdLogsWithoutAFault",
+        "status": "passed",
+        "duration": 80,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/faults"
+        ],
+        "labels": {
+          "check": "Go: sweep commits a tracked correct-but-uncommitted mirror and stays quiet when converged; CompareMirror; mirror-match JSON; WARN-0039 in the catalog"
+        }
+      },
+      {
+        "name": "TestRecordTransient_ThresholdRaisesAndMarksTheRun",
+        "status": "passed",
+        "duration": 70,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/faults"
+        ],
+        "labels": {
+          "check": "Go: sweep commits a tracked correct-but-uncommitted mirror and stays quiet when converged; CompareMirror; mirror-match JSON; WARN-0039 in the catalog"
+        }
+      },
+      {
+        "name": "TestEndSession_EndsTheRowAndReleasesItsLock",
+        "status": "passed",
+        "duration": 420,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/sessionquerycmd"
+        ],
+        "labels": {
+          "check": "Go: sweep commits a tracked correct-but-uncommitted mirror and stays quiet when converged; CompareMirror; mirror-match JSON; WARN-0039 in the catalog"
+        }
+      },
+      {
+        "name": "TestResolveTransient_ClosesTheRunWithoutAFault",
+        "status": "passed",
+        "duration": 40,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/faults"
+        ],
+        "labels": {
+          "check": "Go: sweep commits a tracked correct-but-uncommitted mirror and stays quiet when converged; CompareMirror; mirror-match JSON; WARN-0039 in the catalog"
+        }
+      },
+      {
+        "name": "TestRecordTransient_UnboundFailsTowardReporting",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/faults"
+        ],
+        "labels": {
+          "check": "Go: sweep commits a tracked correct-but-uncommitted mirror and stays quiet when converged; CompareMirror; mirror-match JSON; WARN-0039 in the catalog"
+        }
+      },
+      {
+        "name": "TestEndSession_UnknownIDRefuses",
+        "status": "passed",
+        "duration": 60,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/sessionquerycmd"
+        ],
+        "labels": {
+          "check": "Go: sweep commits a tracked correct-but-uncommitted mirror and stays quiet when converged; CompareMirror; mirror-match JSON; WARN-0039 in the catalog"
+        }
+      },
+      {
+        "name": "TestResumeTarget_CarriesLastActivity",
+        "status": "passed",
+        "duration": 60,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/sessionquerycmd"
+        ],
+        "labels": {
+          "check": "Go: sweep commits a tracked correct-but-uncommitted mirror and stays quiet when converged; CompareMirror; mirror-match JSON; WARN-0039 in the catalog"
+        }
+      },
+      {
+        "name": "TestSweepIsIdempotent",
+        "status": "passed",
+        "duration": 230,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/docsweep"
+        ],
+        "labels": {
+          "check": "Go: sweep commits a tracked correct-but-uncommitted mirror and stays quiet when converged; CompareMirror; mirror-match JSON; WARN-0039 in the catalog"
+        }
+      },
+      {
+        "name": "TestEnsureClaudeID_ReturnsExistingRow",
+        "status": "passed",
+        "duration": 150,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/sessionquerycmd"
+        ],
+        "labels": {
+          "check": "Go: sweep commits a tracked correct-but-uncommitted mirror and stays quiet when converged; CompareMirror; mirror-match JSON; WARN-0039 in the catalog"
+        }
+      },
+      {
+        "name": "TestAnUntrackedLegacyMirrorRelocatesWithoutFailing",
+        "status": "passed",
+        "duration": 260,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/docsweep"
+        ],
+        "labels": {
+          "check": "Go: sweep commits a tracked correct-but-uncommitted mirror and stays quiet when converged; CompareMirror; mirror-match JSON; WARN-0039 in the catalog"
+        }
+      },
+      {
+        "name": "TestEnsureClaudeID_LazyCreatesMissingRow",
+        "status": "passed",
+        "duration": 180,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/sessionquerycmd"
+        ],
+        "labels": {
+          "check": "Go: sweep commits a tracked correct-but-uncommitted mirror and stays quiet when converged; CompareMirror; mirror-match JSON; WARN-0039 in the catalog"
+        }
+      },
+      {
+        "name": "TestEnsureClaudeID_IdempotentSecondCall",
+        "status": "passed",
+        "duration": 120,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/sessionquerycmd"
+        ],
+        "labels": {
+          "check": "Go: sweep commits a tracked correct-but-uncommitted mirror and stays quiet when converged; CompareMirror; mirror-match JSON; WARN-0039 in the catalog"
+        }
+      },
+      {
+        "name": "TestEnsureClaudeID_MissingSessionIDFlag",
+        "status": "passed",
+        "duration": 120,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/sessionquerycmd"
+        ],
+        "labels": {
+          "check": "Go: sweep commits a tracked correct-but-uncommitted mirror and stays quiet when converged; CompareMirror; mirror-match JSON; WARN-0039 in the catalog"
+        }
+      },
+      {
+        "name": "TestACorrectButUncommittedMirrorIsAdopted",
+        "status": "passed",
+        "duration": 320,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/docsweep"
+        ],
+        "labels": {
+          "check": "Go: sweep commits a tracked correct-but-uncommitted mirror and stays quiet when converged; CompareMirror; mirror-match JSON; WARN-0039 in the catalog"
+        }
+      },
+      {
+        "name": "TestEnsureClaudeID_MissingProjectRootFlag",
+        "status": "passed",
+        "duration": 110,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/sessionquerycmd"
+        ],
+        "labels": {
+          "check": "Go: sweep commits a tracked correct-but-uncommitted mirror and stays quiet when converged; CompareMirror; mirror-match JSON; WARN-0039 in the catalog"
+        }
+      },
+      {
+        "name": "TestListLive_BinaryReturnsLiveSessionsForProject",
+        "status": "passed",
+        "duration": 110,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/sessionquerycmd"
+        ],
+        "labels": {
+          "check": "Go: sweep commits a tracked correct-but-uncommitted mirror and stays quiet when converged; CompareMirror; mirror-match JSON; WARN-0039 in the catalog"
+        }
+      },
+      {
+        "name": "TestAnIgnoredMirrorIsWrittenButNotForcedIntoGit",
+        "status": "passed",
+        "duration": 230,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/docsweep"
+        ],
+        "labels": {
+          "check": "Go: sweep commits a tracked correct-but-uncommitted mirror and stays quiet when converged; CompareMirror; mirror-match JSON; WARN-0039 in the catalog"
+        }
+      },
+      {
+        "name": "TestListLive_BinaryUnregisteredRootReturnsEmptyArray",
+        "status": "passed",
+        "duration": 90,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/sessionquerycmd"
+        ],
+        "labels": {
+          "check": "Go: sweep commits a tracked correct-but-uncommitted mirror and stays quiet when converged; CompareMirror; mirror-match JSON; WARN-0039 in the catalog"
+        }
+      },
+      {
+        "name": "TestListLive_BinaryMissingFlagExitsNonZero",
+        "status": "passed",
+        "duration": 80,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/sessionquerycmd"
+        ],
+        "labels": {
+          "check": "Go: sweep commits a tracked correct-but-uncommitted mirror and stays quiet when converged; CompareMirror; mirror-match JSON; WARN-0039 in the catalog"
+        }
+      },
+      {
+        "name": "TestATrackedCorrectButUncommittedMirrorIsCommitted",
+        "status": "passed",
+        "duration": 230,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/docsweep"
+        ],
+        "labels": {
+          "check": "Go: sweep commits a tracked correct-but-uncommitted mirror and stays quiet when converged; CompareMirror; mirror-match JSON; WARN-0039 in the catalog"
+        }
+      },
+      {
+        "name": "TestListLive_AllProjects",
+        "status": "passed",
+        "duration": 110,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/sessionquerycmd"
+        ],
+        "labels": {
+          "check": "Go: sweep commits a tracked correct-but-uncommitted mirror and stays quiet when converged; CompareMirror; mirror-match JSON; WARN-0039 in the catalog"
+        }
+      },
+      {
+        "name": "TestMirrorMatch_BinaryReportsEachPath",
+        "status": "passed",
+        "duration": 90,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/sessionquerycmd"
+        ],
+        "labels": {
+          "check": "Go: sweep commits a tracked correct-but-uncommitted mirror and stays quiet when converged; CompareMirror; mirror-match JSON; WARN-0039 in the catalog"
+        }
+      },
+      {
+        "name": "TestADirtyNonMirrorIsNotCommitted",
+        "status": "passed",
+        "duration": 130,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/docsweep"
+        ],
+        "labels": {
+          "check": "Go: sweep commits a tracked correct-but-uncommitted mirror and stays quiet when converged; CompareMirror; mirror-match JSON; WARN-0039 in the catalog"
+        }
+      },
+      {
+        "name": "TestRegistered",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/docsweep"
+        ],
+        "labels": {
+          "check": "Go: sweep commits a tracked correct-but-uncommitted mirror and stays quiet when converged; CompareMirror; mirror-match JSON; WARN-0039 in the catalog"
+        }
+      },
+      {
+        "name": "TestScheduleIsValidAndExplicit",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/docsweep"
+        ],
+        "labels": {
+          "check": "Go: sweep commits a tracked correct-but-uncommitted mirror and stays quiet when converged; CompareMirror; mirror-match JSON; WARN-0039 in the catalog"
+        }
+      },
+      {
+        "name": "TestTaskPlan_BinaryReadsSeededRow",
+        "status": "passed",
+        "duration": 70,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/sessionquerycmd"
+        ],
+        "labels": {
+          "check": "Go: sweep commits a tracked correct-but-uncommitted mirror and stays quiet when converged; CompareMirror; mirror-match JSON; WARN-0039 in the catalog"
+        }
+      },
+      {
+        "name": "TestTaskPlan_BinaryMissingRowExitsZeroEmpty",
+        "status": "passed",
+        "duration": 60,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/sessionquerycmd"
+        ],
+        "labels": {
+          "check": "Go: sweep commits a tracked correct-but-uncommitted mirror and stays quiet when converged; CompareMirror; mirror-match JSON; WARN-0039 in the catalog"
+        }
+      },
+      {
+        "name": "TestTaskPlan_BinaryMissingIdFlagExitsNonZero",
+        "status": "passed",
+        "duration": 90,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/sessionquerycmd"
+        ],
+        "labels": {
+          "check": "Go: sweep commits a tracked correct-but-uncommitted mirror and stays quiet when converged; CompareMirror; mirror-match JSON; WARN-0039 in the catalog"
+        }
+      },
+      {
+        "name": "TestTaskReport_BinaryEmitsFacts",
+        "status": "passed",
+        "duration": 70,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/sessionquerycmd"
+        ],
+        "labels": {
+          "check": "Go: sweep commits a tracked correct-but-uncommitted mirror and stays quiet when converged; CompareMirror; mirror-match JSON; WARN-0039 in the catalog"
+        }
+      },
+      {
+        "name": "TestTaskReport_BinaryMissingIdExitsNonZero",
+        "status": "passed",
+        "duration": 70,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/sessionquerycmd"
+        ],
+        "labels": {
+          "check": "Go: sweep commits a tracked correct-but-uncommitted mirror and stays quiet when converged; CompareMirror; mirror-match JSON; WARN-0039 in the catalog"
+        }
+      },
+      {
+        "name": "tests/test_worktree_land_mirrors.py::test_matching_mirrors_are_committed_with_the_ledger_and_land",
+        "status": "passed",
+        "duration": 877,
+        "suite": [
+          "tests/test_worktree_land_mirrors.py"
+        ],
+        "labels": {
+          "check": "Python: land commits matching mirrors with the ledger and refuses differing ones as hand-edited; failed write-time commits are recorded"
+        }
+      },
+      {
+        "name": "tests/test_worktree_land_mirrors.py::test_a_differing_mirror_refuses_as_hand_edited_not_user_change",
+        "status": "passed",
+        "duration": 196,
+        "suite": [
+          "tests/test_worktree_land_mirrors.py"
+        ],
+        "labels": {
+          "check": "Python: land commits matching mirrors with the ledger and refuses differing ones as hand-edited; failed write-time commits are recorded"
+        }
+      },
+      {
+        "name": "tests/test_worktree_land_mirrors.py::test_a_real_user_file_still_refuses_as_a_user_change",
+        "status": "passed",
+        "duration": 216,
+        "suite": [
+          "tests/test_worktree_land_mirrors.py"
+        ],
+        "labels": {
+          "check": "Python: land commits matching mirrors with the ledger and refuses differing ones as hand-edited; failed write-time commits are recorded"
+        }
+      },
+      {
+        "name": "tests/test_worktree_land_mirrors.py::test_an_unanswerable_question_leaves_mirrors_as_user_files",
+        "status": "passed",
+        "duration": 278,
+        "suite": [
+          "tests/test_worktree_land_mirrors.py"
+        ],
+        "labels": {
+          "check": "Python: land commits matching mirrors with the ledger and refuses differing ones as hand-edited; failed write-time commits are recorded"
+        }
+      },
+      {
+        "name": "tests/test_worktree_land_mirrors.py::test_mirror_verdicts_asks_mirror_match_and_parses_its_answer",
+        "status": "passed",
+        "duration": 259,
+        "suite": [
+          "tests/test_worktree_land_mirrors.py"
+        ],
+        "labels": {
+          "check": "Python: land commits matching mirrors with the ledger and refuses differing ones as hand-edited; failed write-time commits are recorded"
+        }
+      },
+      {
+        "name": "tests/test_worktree_land_mirrors.py::test_mirror_verdicts_is_none_when_the_answer_is_unusable[exit 1\\n]",
+        "status": "passed",
+        "duration": 213,
+        "suite": [
+          "tests/test_worktree_land_mirrors.py"
+        ],
+        "labels": {
+          "check": "Python: land commits matching mirrors with the ledger and refuses differing ones as hand-edited; failed write-time commits are recorded"
+        }
+      },
+      {
+        "name": "tests/test_worktree_land_mirrors.py::test_mirror_verdicts_is_none_when_the_answer_is_unusable[echo not-json\\n]",
+        "status": "passed",
+        "duration": 184,
+        "suite": [
+          "tests/test_worktree_land_mirrors.py"
+        ],
+        "labels": {
+          "check": "Python: land commits matching mirrors with the ledger and refuses differing ones as hand-edited; failed write-time commits are recorded"
+        }
+      },
+      {
+        "name": "tests/test_doc_mirror_commit_record.py::test_missing_endless_go_is_recorded",
+        "status": "passed",
+        "duration": 55,
+        "suite": [
+          "tests/test_doc_mirror_commit_record.py"
+        ],
+        "labels": {
+          "check": "Python: land commits matching mirrors with the ledger and refuses differing ones as hand-edited; failed write-time commits are recorded"
+        }
+      },
+      {
+        "name": "tests/test_doc_mirror_commit_record.py::test_unstartable_endless_go_is_recorded",
+        "status": "passed",
+        "duration": 64,
+        "suite": [
+          "tests/test_doc_mirror_commit_record.py"
+        ],
+        "labels": {
+          "check": "Python: land commits matching mirrors with the ledger and refuses differing ones as hand-edited; failed write-time commits are recorded"
+        }
+      },
+      {
+        "name": "tests/test_doc_mirror_commit_record.py::test_failing_commit_doc_is_recorded_with_its_message",
+        "status": "passed",
+        "duration": 205,
+        "suite": [
+          "tests/test_doc_mirror_commit_record.py"
+        ],
+        "labels": {
+          "check": "Python: land commits matching mirrors with the ledger and refuses differing ones as hand-edited; failed write-time commits are recorded"
+        }
+      },
+      {
+        "name": "tests/test_doc_mirror_commit_record.py::test_a_successful_commit_records_nothing",
+        "status": "passed",
+        "duration": 167,
+        "suite": [
+          "tests/test_doc_mirror_commit_record.py"
+        ],
+        "labels": {
+          "check": "Python: land commits matching mirrors with the ledger and refuses differing ones as hand-edited; failed write-time commits are recorded"
+        }
+      },
+      {
+        "name": "tests/test_doc_mirror_commit_record.py::test_the_code_is_in_the_go_catalog",
+        "status": "passed",
+        "duration": 54,
+        "suite": [
+          "tests/test_doc_mirror_commit_record.py"
+        ],
+        "labels": {
+          "check": "Python: land commits matching mirrors with the ledger and refuses differing ones as hand-edited; failed write-time commits are recorded"
+        }
+      },
+      {
+        "name": "tests/test_worktree_land_ledger_race.py::test_race_failure_shape_is_exit_1_with_empty_stderr",
+        "status": "passed",
+        "duration": 606,
+        "suite": [
+          "tests/test_worktree_land_ledger_race.py"
+        ],
+        "labels": {
+          "check": "Python: land commits matching mirrors with the ledger and refuses differing ones as hand-edited; failed write-time commits are recorded"
+        }
+      },
+      {
+        "name": "tests/test_worktree_land_ledger_race.py::test_full_race_lands_with_the_recorders_commit_and_no_duplicate",
+        "status": "passed",
+        "duration": 386,
+        "suite": [
+          "tests/test_worktree_land_ledger_race.py"
+        ],
+        "labels": {
+          "check": "Python: land commits matching mirrors with the ledger and refuses differing ones as hand-edited; failed write-time commits are recorded"
+        }
+      },
+      {
+        "name": "tests/test_worktree_land_ledger_race.py::test_partial_race_commits_the_rest_and_lands",
+        "status": "passed",
+        "duration": 543,
+        "suite": [
+          "tests/test_worktree_land_ledger_race.py"
+        ],
+        "labels": {
+          "check": "Python: land commits matching mirrors with the ledger and refuses differing ones as hand-edited; failed write-time commits are recorded"
+        }
+      },
+      {
+        "name": "tests/test_worktree_land_ledger_race.py::test_real_commit_refusal_still_refuses",
+        "status": "passed",
+        "duration": 430,
+        "suite": [
+          "tests/test_worktree_land_ledger_race.py"
+        ],
+        "labels": {
+          "check": "Python: land commits matching mirrors with the ledger and refuses differing ones as hand-edited; failed write-time commits are recorded"
+        }
+      },
+      {
+        "name": "tests/test_worktree_land_ledger_race.py::test_stdout_only_failure_shows_its_stdout",
+        "status": "passed",
+        "duration": 336,
+        "suite": [
+          "tests/test_worktree_land_ledger_race.py"
+        ],
+        "labels": {
+          "check": "Python: land commits matching mirrors with the ledger and refuses differing ones as hand-edited; failed write-time commits are recorded"
+        }
+      },
+      {
+        "name": "builds endless-go for the end-to-end check",
+        "status": "passed",
+        "duration": 751,
+        "labels": {
+          "check": "builds endless-go for the end-to-end check"
+        }
+      },
+      {
+        "name": "a forced commit-doc failure lands WARN-0039 in endless errors list",
+        "status": "passed",
+        "duration": 707,
+        "labels": {
+          "check": "a forced commit-doc failure lands WARN-0039 in endless errors list"
+        }
+      },
+      {
+        "name": "docs/errors.md has the WARN-0039 section",
+        "status": "passed",
+        "duration": 10,
+        "labels": {
+          "check": "docs/errors.md has the WARN-0039 section"
+        }
+      }
+    ]
+  }
+}
