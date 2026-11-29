@@ -8201,3 +8201,7 @@ After E-2523 removed go.mod's replaces, I proposed filing a task to drop stale g
 ### [2026-11-28] Endless offers release invocation; PRODUCT vs PROJECT split mechanics
 Brainstorming E-2680 (endless project release), I framed Endless as 'owning the slot' for releasing and the 'product' as supplying mechanics. Mike corrected both: Endless does not own releasing, it offers an option to invoke it, so projects whose workflow fits get simplified and handoff docs can treat release prep as part of a task's objective. And 'PRODUCT' in Mike's usage means Endless as shipped software for other people, so mechanics split between what the PRODUCT ships (e.g. named release kinds) and what each PROJECT configures. Don't call the managed project 'the product'.
 - **Project**: endless
+
+### [2026-11-28] Consolidate brainstorm follow-ups per ED-1550 before filing
+At the end of brainstorm E-2680 (project release) I filed an epic plus seven child tasks, one per design facet. Mike pointed me to ED-1550 (agents must close more than they file; file the cause, fold into open tasks, search for an owner first). I consolidated to two tasks (task-model side, command side) and removed the other six. For brainstorm follow-ups: search for owning tasks first and file the fewest tasks that each make a coherent unit of work, not one per facet of the synthesis.
+- **Project**: endless
