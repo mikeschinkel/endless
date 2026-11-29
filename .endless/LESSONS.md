@@ -8233,3 +8233,7 @@ Planning E-2689 I said E-1611 'reached assumed, so nobody ever verified it in us
 ### [2026-11-29] With no API break found, show both candidate versions
 Planning how endless-go gomod next-version (E-2445) should word a no-break result, I proposed printing 'More analysis needed' with no version. Mike wants both versions shown, non-breaking and breaking, so the user does not have to work them out another way. His concern was only that showing the non-breaking version alone implies the command confirmed there are no breaking changes. Folded into E-2689.
 - **Project**: endless
+
+### [2026-11-29] Justify design choices by PRODUCT needs, not current state
+Planning gomion E-2695 (generated workflows running example tests), I justified three choices with point-in-time facts: 'the gate does not exist in gomion's templates yet', 'examples are single-threaded demos', and 'the only adopters have no example modules'. Mike rejected all three. A template ships to other people's repos, so its design must follow what any adopter needs: which tasks have landed today is not a reason; examples will not always be single-threaded; and adopters lacking examples is a flaw in those repos, not a justification. Reason from what the product must do for someone else, and treat current gaps as gaps.
+- **Project**: endless
