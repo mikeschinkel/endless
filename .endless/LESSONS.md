@@ -8257,3 +8257,7 @@ When I wrote E-2633's brief as a plan task, it told the planning session to buil
 ### [2026-11-29] Brainstorm and research outcomes are inputs, neither locked in nor presumed wrong
 This supersedes the earlier lesson 'Don't offer to reopen a completed brainstorm's outcome'. E-2633's plan-task brief told the planning session to build brainstorm E-2616's design and 'don't reopen it'. Mike said not to treat brainstorm or research outcomes as sacrosanct: they can be wrong, incomplete or miss something important, and he doesn't want them locked in so that he has to fight me when he decides to change them. Equally, don't assume a brainstorm is wrong. Research is not presumed right or wrong, and it provides information rather than recommendations. So a brief cites such an outcome as the starting design, without forbidding changes to it or inviting doubt about it.
 - **Project**: endless
+
+### [2026-11-29] Don't quote Mike's own decisions back to him
+When Mike asked which task added plan types so he could revisit its gaps, I answered that ED-1550 forbids reopening shipped work. Mike: 'don't quote ED-1550 back to me; I WROTE THAT. I want to discuss it with E-2664, not you.' He wrote the decision and applies it himself. When he says he wants to revisit a task with its own session, point him to that task or session and leave the process to him.
+- **Project**: endless
