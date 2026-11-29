@@ -1,0 +1,1 @@
+Deferred from planning E-2689. Mike wanted CHANGELOG opt-out by default, but the entry must be in the tagged commit, which lands before the release runs, so a release that fails after the land leaves an unreleased version in the file. A repo CHANGELOG keeps a record of changes that is not tied to one Git provider.
