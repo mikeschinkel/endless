@@ -8217,3 +8217,7 @@ When tutoring Mike on running the go-dt release recipes (E-2694), I gave a 5-ste
 ### [2026-11-29] Count the cost of an extra command when weighing options
 Planning E-2689 (endless project release), I offered 'two commands: prepare then release' as an option with 'Cons: none'. Mike: two commands is a huge con, ironic in a design whose point is that the CLI does the work. When an option adds a command or a step the user or agent must remember and run, count that as a real cost of that option.
 - **Project**: endless
+
+### [2026-11-29] A version tool must not imply a patch is safe
+Discussing endless-go gomod next-version (E-2445) while planning go-dt E-2694, I reworded its patch proposal as 'no exported-API break found'. Mike said that still provides a false sense of security: the output should effectively say either 'Breaking change found, so vX.Y.Z' or 'More analysis needed', never present a patch as the answer when only signatures were compared.
+- **Project**: endless
