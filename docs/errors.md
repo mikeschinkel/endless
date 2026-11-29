@@ -1185,3 +1185,21 @@ would tell its caller that the write failed, and retrying a write that took
 effect applies it twice.
 
 **What to do.** Run `endless errors show <n> --detail` for git's error and the segment. The change itself is recorded in the database and on disk; only the commit to the project's history is missing, and the next ledger commit carries it. Clear what git complained about — an index.lock still held after thirty seconds of waiting, a hook, a permission — then run `git status` in the main checkout: the segment should be committed by the next `endless` write, or commit it by hand. Dismiss with `endless errors clear <id>`.
+## WARN-0039 — mirror-uncommitted
+
+**Severity:** warning · **Raised by:** `endless task update`, `endless decision update` and the other commands that write a task or decision mirror on main (E-2703)
+
+A command wrote a task or decision to the database and wrote its mirror file
+(`.endless/tasks/e-N/*.md`, `.endless/decisions/ED-N.md`) on the main checkout,
+and then the commit of that file failed: `endless-go` was not on PATH, could not
+be started, or `endless-go event commit-doc` exited non-zero. The incident's
+detail carries the underlying message.
+
+Warning rather than error: the database row is authoritative and the file on
+disk already matches it, so nothing is lost. The command exits zero, because a
+non-zero exit would report failure for a database write that succeeded. The
+doc-mirrors sweep commits a mirror whose bytes match its column on its next
+pass, and `endless worktree land` commits one with the ledger files rather than
+counting it as user work.
+
+**What to do.** Run `endless errors show <n> --detail` for why the commit failed. The database row is written and authoritative, and the mirror file on main already matches it; only the commit is missing. The doc-mirrors sweep commits it on its next pass, and `endless worktree land` commits it with the ledger files, so nothing needs doing by hand. Clear what the detail names — endless-go missing from PATH, a git hook, a held index.lock — so the next write commits on its own. Dismiss with `endless errors clear <id>`.

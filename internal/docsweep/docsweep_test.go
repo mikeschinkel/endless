@@ -517,3 +517,63 @@ func TestAnIgnoredMirrorIsWrittenButNotForcedIntoGit(t *testing.T) {
 func runGitIn(dir string, args ...string) error {
 	return exec.Command("git", append([]string{"-C", dir}, args...)...).Run()
 }
+
+// TestATrackedCorrectButUncommittedMirrorIsCommitted is E-2703: `decision
+// update` rewrote ED-1679's tracked mirror on main and its commit failed. The
+// file then held the column's new text, so content comparison saw nothing to
+// do, and git tracked it, so adoption saw nothing to do either. Nothing
+// committed it, and `worktree land` refused every land in the project.
+func TestATrackedCorrectButUncommittedMirrorIsCommitted(t *testing.T) {
+	root := newRepo(t)
+	db := newDB(t, root)
+	seedTask(t, db, 42, "NEW PLAN\n", "", "")
+	seedDecision(t, db, 1679, "default syntax\n")
+	write(t, filepath.Join(root, ".endless/tasks/e-42/plan.md"), "OLD PLAN\n")
+	write(t, filepath.Join(root, ".endless/decisions/ED-1679.md"), "dt syntax\n")
+	mustGit(t, root, "add", "-A")
+	mustGit(t, root, "commit", "-q", "-m", "the old text")
+	// The write-time mirror write succeeded; its commit did not.
+	write(t, filepath.Join(root, ".endless/tasks/e-42/plan.md"), "NEW PLAN\n")
+	write(t, filepath.Join(root, ".endless/decisions/ED-1679.md"), "default syntax\n")
+
+	result := sweep(t, root)
+
+	if result.Committed != 2 {
+		t.Errorf("Committed = %d, want 2 (%s)", result.Committed, result)
+	}
+	if result.Rewritten != 0 || result.Created != 0 || result.Adopted != 0 {
+		t.Errorf("the bytes were already right and tracked; only a commit was owed (%s)", result)
+	}
+	if got := mustGit(t, root, "status", "--porcelain"); got != "" {
+		t.Errorf("working tree dirty after the sweep:\n%s", got)
+	}
+	if got := mustGit(t, root, "show", "HEAD:.endless/decisions/ED-1679.md"); got != "default syntax" {
+		t.Errorf("HEAD holds ED-1679.md = %q, want the column's text", got)
+	}
+
+	second := sweep(t, root)
+	if second.Total() != 0 {
+		t.Errorf("second pass touched %d path(s) (%s); want none", second.Total(), second)
+	}
+}
+
+// TestADirtyNonMirrorIsNotCommitted: a dirty tracked file the
+// sweep did not judge (a stranger in .endless/decisions/) is not committed.
+func TestADirtyNonMirrorIsNotCommitted(t *testing.T) {
+	root := newRepo(t)
+	newDB(t, root)
+	write(t, filepath.Join(root, ".endless/decisions/README.md"), "v1\n")
+	mustGit(t, root, "add", "-A")
+	mustGit(t, root, "commit", "-q", "-m", "a readme")
+	write(t, filepath.Join(root, ".endless/decisions/README.md"), "v2\n")
+	head := mustGit(t, root, "rev-parse", "HEAD")
+
+	result := sweep(t, root)
+
+	if result.Total() != 0 {
+		t.Errorf("sweep touched %d path(s) (%s); want none", result.Total(), result)
+	}
+	if mustGit(t, root, "rev-parse", "HEAD") != head {
+		t.Error("the sweep committed a file that is not a mirror")
+	}
+}

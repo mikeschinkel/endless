@@ -85,18 +85,26 @@ type Result struct {
 	// one that is right and uncommitted is not doing its job — and content
 	// comparison alone can never notice, because nothing about it differs.
 	Adopted int
+
+	// Committed is tracked mirrors whose bytes were already correct but which
+	// git showed modified (E-2703). A write-time mirror commit that failed
+	// leaves exactly this: the file says what the column says, git tracks it,
+	// and neither the content comparison nor adoption has anything to act on,
+	// so until this count existed nothing committed it and `worktree land`
+	// refused every land in the project over it.
+	Committed int
 }
 
 // Total is how many paths the sweep touched.
 func (r Result) Total() int {
-	return r.Relocated + r.Rewritten + r.Created + r.Superseded + r.Adopted
+	return r.Relocated + r.Rewritten + r.Created + r.Superseded + r.Adopted + r.Committed
 }
 
 // String renders a one-line summary for a log or a CLI.
 func (r Result) String() string {
 	return fmt.Sprintf(
-		"%d relocated, %d rewritten, %d created, %d superseded, %d adopted",
-		r.Relocated, r.Rewritten, r.Created, r.Superseded, r.Adopted)
+		"%d relocated, %d rewritten, %d created, %d superseded, %d adopted, %d committed",
+		r.Relocated, r.Rewritten, r.Created, r.Superseded, r.Adopted, r.Committed)
 }
 
 // Run sweeps every registered project. One project's failure does not abandon
@@ -272,7 +280,7 @@ func relocateOne(root, legacyRel, newRel string, result *Result) (bool, error) {
 // project that had never committed its `.endless/` tree kept a mirror nothing
 // but the local filesystem could see.
 func reconcile(project monitor.ProjectRef, changed map[string]bool, result *Result) error {
-	adoptable, err := adoptableMirrors(project.Root)
+	state, err := mirrorGitState(project.Root)
 	if err != nil {
 		return err
 	}
@@ -293,7 +301,7 @@ func reconcile(project monitor.ProjectRef, changed map[string]bool, result *Resu
 			continue
 		}
 		rel := docmirror.TaskDocPath(row.ID, kind.Stem)
-		if err = writeIfDifferent(project.Root, rel, row.Content, adoptable, changed, result); err != nil {
+		if err = writeIfDifferent(project.Root, rel, row.Content, state, changed, result); err != nil {
 			return err
 		}
 	}
@@ -313,7 +321,7 @@ func reconcile(project monitor.ProjectRef, changed map[string]bool, result *Resu
 		if content == "" {
 			continue
 		}
-		if err = writeIfDifferent(project.Root, docmirror.TaskItemsPath(id), content, adoptable, changed, result); err != nil {
+		if err = writeIfDifferent(project.Root, docmirror.TaskItemsPath(id), content, state, changed, result); err != nil {
 			return err
 		}
 	}
@@ -324,7 +332,7 @@ func reconcile(project monitor.ProjectRef, changed map[string]bool, result *Resu
 	}
 	for _, row := range decisionRows {
 		rel := docmirror.DecisionDocPath(row.ID)
-		if err = writeIfDifferent(project.Root, rel, row.Content, adoptable, changed, result); err != nil {
+		if err = writeIfDifferent(project.Root, rel, row.Content, state, changed, result); err != nil {
 			return err
 		}
 	}
@@ -337,7 +345,7 @@ func reconcile(project monitor.ProjectRef, changed map[string]bool, result *Resu
 // a sweep that tolerated a trailing-newline difference would leave the two
 // permanently, invisibly out of step.
 func writeIfDifferent(
-	root, rel, content string, adoptable func(string) bool,
+	root, rel, content string, git gitState,
 	changed map[string]bool, result *Result,
 ) error {
 	abs := filepath.Join(root, rel)
@@ -345,12 +353,16 @@ func writeIfDifferent(
 	switch {
 	case err == nil:
 		if string(existing) == content {
-			if adoptable(rel) {
-				// Right content, no commit. Stage it without rewriting: the bytes
-				// are already what they should be, and rewriting them would churn
-				// the mtime for nothing.
+			// Right content, no commit. Stage it without rewriting: the bytes
+			// are already what they should be, and rewriting them would churn
+			// the mtime for nothing.
+			switch {
+			case git.adoptable(rel):
 				changed[rel] = true
 				result.Adopted++
+			case git.modified(rel):
+				changed[rel] = true
+				result.Committed++
 			}
 			return nil
 		}
@@ -380,8 +392,28 @@ func sortedKeys(m map[string]bool) []string {
 	return out
 }
 
-// adoptableMirrors returns a predicate answering "would committing this path
-// accomplish anything?" — true only for a mirror git neither tracks nor ignores.
+// gitState answers, for a mirror whose bytes already match its column, the
+// two ways committing it would still accomplish something.
+type gitState struct {
+	// adoptable is true for a mirror git neither tracks nor ignores.
+	adoptable func(string) bool
+
+	// modified is true for a tracked mirror whose working-tree or staged bytes
+	// differ from HEAD (E-2703).
+	modified func(string) bool
+}
+
+// noGitState is for callers that judge content only and leave commit-only work
+// to the sweep's periodic pass.
+var noGitState = gitState{
+	adoptable: func(string) bool { return false },
+	modified:  func(string) bool { return false },
+}
+
+// mirrorGitState asks git, once per question per pass, which mirrors are
+// adoptable and which are tracked but modified.
+//
+// ADOPTABLE is true only for a mirror git neither tracks nor ignores.
 //
 // Both halves matter, and each was a bug before it was a condition.
 //
@@ -400,9 +432,16 @@ func sortedKeys(m map[string]bool) []string {
 // here — and a subprocess each would turn a pass costing milliseconds into one
 // costing minutes, on a job that runs every fifteen.
 //
-// A failure to ask is NOT fatal. Reporting nothing adoptable leaves the content
-// repair — the half that actually loses information — running.
-func adoptableMirrors(root string) (func(string) bool, error) {
+// MODIFIED is true for a tracked mirror that differs from HEAD, staged or not.
+// It is asked only of a file whose bytes already equal its column, so a
+// hand-edited mirror never reaches it: that one is rewritten first. Because the
+// rewrite marks it changed too, the predicate only ever adds commits the
+// sweep's own content judgement already vouches for. A tracked file in a mirror
+// directory that is not a mirror is never asked about at all.
+//
+// A failure to ask is NOT fatal. Reporting nothing adoptable or modified leaves
+// the content repair — the half that actually loses information — running.
+func mirrorGitState(root string) (gitState, error) {
 	dirs := []string{docmirror.TasksRoot, docmirror.DecisionsDir}
 	for _, kind := range docmirror.TaskKinds {
 		if kind.LegacyDir != "" {
@@ -413,20 +452,31 @@ func adoptableMirrors(root string) (func(string) bool, error) {
 	tracked := gitPathSet(root, append([]string{"ls-files", "-z", "--"}, dirs...))
 	ignored := gitPathSet(root, append([]string{"ls-files", "-z", "--others",
 		"--ignored", "--exclude-standard", "--"}, dirs...))
+	// `diff HEAD` rather than `status`: it names exactly the tracked paths whose
+	// index or working tree differs from HEAD, one name each, with no status
+	// columns or rename pairs to parse.
+	modified := gitPathSet(root, append([]string{"diff", "--name-only", "-z",
+		"HEAD", "--"}, dirs...))
 
-	return func(rel string) bool {
-		if _, isTracked := tracked[rel]; isTracked {
-			return false
-		}
-		if _, isIgnored := ignored[rel]; isIgnored {
-			return false
-		}
-		return true
+	return gitState{
+		adoptable: func(rel string) bool {
+			if _, isTracked := tracked[rel]; isTracked {
+				return false
+			}
+			if _, isIgnored := ignored[rel]; isIgnored {
+				return false
+			}
+			return true
+		},
+		modified: func(rel string) bool {
+			_, isModified := modified[rel]
+			return isModified
+		},
 	}, nil
 }
 
 // gitPathSet runs one NUL-delimited path-listing git command and returns its
-// results as a set. An error yields an empty set; see adoptableMirrors for why
+// results as a set. An error yields an empty set; see mirrorGitState for why
 // that is the right failure.
 func gitPathSet(root string, args []string) map[string]struct{} {
 	set := make(map[string]struct{})
@@ -464,7 +514,6 @@ func gitOutput(root string, args ...string) (string, error) {
 func RewriteMirrors(project monitor.ProjectRef, taskIDs, decisionIDs []int64) (Result, error) {
 	var result Result
 	changed := make(map[string]bool)
-	never := func(string) bool { return false }
 
 	for _, id := range taskIDs {
 		rows, err := monitor.TaskDocRowsFor(id)
@@ -481,7 +530,7 @@ func RewriteMirrors(project monitor.ProjectRef, taskIDs, decisionIDs []int64) (R
 				continue
 			}
 			rel := docmirror.TaskDocPath(row.ID, kind.Stem)
-			if err = writeIfDifferent(project.Root, rel, row.Content, never, changed, &result); err != nil {
+			if err = writeIfDifferent(project.Root, rel, row.Content, noGitState, changed, &result); err != nil {
 				return result, err
 			}
 		}
@@ -490,7 +539,7 @@ func RewriteMirrors(project monitor.ProjectRef, taskIDs, decisionIDs []int64) (R
 			return result, fmt.Errorf("%s: render plan items of E-%d: %w", project.Root, id, err)
 		}
 		if content != "" {
-			if err = writeIfDifferent(project.Root, docmirror.TaskItemsPath(id), content, never, changed, &result); err != nil {
+			if err = writeIfDifferent(project.Root, docmirror.TaskItemsPath(id), content, noGitState, changed, &result); err != nil {
 				return result, err
 			}
 		}
@@ -504,7 +553,7 @@ func RewriteMirrors(project monitor.ProjectRef, taskIDs, decisionIDs []int64) (R
 			continue
 		}
 		rel := docmirror.DecisionDocPath(row.ID)
-		if err = writeIfDifferent(project.Root, rel, row.Content, never, changed, &result); err != nil {
+		if err = writeIfDifferent(project.Root, rel, row.Content, noGitState, changed, &result); err != nil {
 			return result, err
 		}
 	}

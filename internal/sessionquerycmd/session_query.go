@@ -18,6 +18,7 @@ import (
 
 	"github.com/mikeschinkel/endless/internal/dbprovenance"
 	"github.com/mikeschinkel/endless/internal/docmirror"
+	"github.com/mikeschinkel/endless/internal/docsweep"
 	"github.com/mikeschinkel/endless/internal/events"
 	"github.com/mikeschinkel/endless/internal/gatekind"
 	"github.com/mikeschinkel/endless/internal/monitor"
@@ -62,6 +63,10 @@ func Run(args []string) {
 	case "doc-content":
 		if err := runDocContent(args[1:]); err != nil {
 			fail("doc-content", err)
+		}
+	case "mirror-match":
+		if err := runMirrorMatch(args[1:]); err != nil {
+			fail("mirror-match", err)
 		}
 	case "ensure-claude-id":
 		if err := runEnsureClaudeID(args[1:]); err != nil {
@@ -210,6 +215,9 @@ func usageText() string {
 		"                                    (.endless/tasks/e-N/{plan,outcome,analysis}.md, a legacy",
 		"                                    .endless/{plans,outcomes,analyses}/E-N.md, or",
 		"                                    .endless/decisions/ED-N.md); unrecognized path → exit 1",
+		"  mirror-match --root <dir> <rel-path>...",
+		"                                    JSON array [{path, verdict}] in argument order (E-2703);",
+		"                                    verdict is match|differs (a mirror vs its column) or other",
 		"  ensure-claude-id --session-id <uuid> --project-root <path> [--process <pane>]",
 		"                                    look up (or lazy-create) sessions.id; prints integer id",
 		"  gate-clear --session-id <id> --kind <slug> --cleared-by <reason>",
@@ -1321,4 +1329,38 @@ func runDocContent(args []string) error {
 	}
 	_, err = os.Stdout.WriteString(content)
 	return err
+}
+
+// mirrorMatch is one row of mirror-match's output.
+type mirrorMatch struct {
+	Path    string                 `json:"path"`
+	Verdict docsweep.MirrorVerdict `json:"verdict"`
+}
+
+// runMirrorMatch reports, for each repo-relative path under --root, whether it
+// is a document mirror and, if so, whether its bytes equal its column (E-2703).
+//
+// `worktree land` asks this of main's modified `.endless/` files: a mirror that
+// matches is Endless's own uncommitted write and land commits it; one that
+// differs is a hand edit land refuses over by name. Batched rather than one
+// doc-content call per path, and judged here rather than in Python, so the
+// path resolver and the byte comparison stay the sweep's.
+func runMirrorMatch(args []string) error {
+	fs := refusal.NewFlags("mirror-match")
+	root := fs.String("root", "", "the checkout the paths are relative to")
+	if err := parseFlags(fs, "mirror-match", args); err != nil {
+		return err
+	}
+	if *root == "" {
+		return refusal.NoReport("--root is required", "Pass --root and retry")
+	}
+	out := make([]mirrorMatch, 0, fs.NArg())
+	for _, rel := range fs.Args() {
+		verdict, err := docsweep.CompareMirror(*root, rel)
+		if err != nil {
+			return err
+		}
+		out = append(out, mirrorMatch{Path: rel, Verdict: verdict})
+	}
+	return json.NewEncoder(os.Stdout).Encode(out)
 }

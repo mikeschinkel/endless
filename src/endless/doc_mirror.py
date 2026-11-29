@@ -22,6 +22,7 @@ them. The ledger entry — the authoritative half of the same write — has alwa
 been enforced onto main. The mirror now follows it there, at the same time.
 """
 
+import os
 import re
 import shutil
 import subprocess
@@ -31,6 +32,10 @@ from pathlib import Path
 import click
 
 from endless import agent_help
+
+# internal/faults ErrCodeMirrorUncommitted (E-2703): a mirror written on main
+# whose commit failed.
+MIRROR_UNCOMMITTED_CODE = "WARN-0039"
 
 
 @dataclass(frozen=True)
@@ -204,9 +209,14 @@ def commit_on_main(project_root: Path, rel_path: str, subject: str) -> None:
     All three warnings are NO-REPORT, and the reason is the same for each: the
     database column was written before this was called and is the source of
     truth, the file on disk is derived from it, and the `doc-mirrors` sweep
-    rewrites any mirror whose bytes differ from its column. An uncommitted
-    mirror is therefore a delay, not a loss — there is nothing for the user to
-    decide and nothing for the agent to carry into a handoff.
+    commits any mirror whose bytes match its column but which git has not
+    committed (E-2703). An uncommitted mirror is therefore a delay, not a loss
+    — there is nothing for the user to decide and nothing for the agent to
+    carry into a handoff.
+
+    Each is also recorded as WARN-0039 in the errors channel, with the
+    underlying message as detail. Printed alone, the 2026-11-26 failure behind
+    E-2703 left no cause to read when it blocked a land three days later.
     """
     commit_paths_on_main(project_root, [rel_path], subject)
 
@@ -220,8 +230,23 @@ def commit_paths_on_main(project_root: Path, rel_paths: list[str], subject: str)
     if not rel_paths:
         return
     rel_path = ", ".join(rel_paths) if len(rel_paths) <= 3 else f"{len(rel_paths)} mirrors"
+
+    def record(cause: str, detail: str) -> None:
+        # Fingerprinted on the cause, not the paths: a machine without
+        # endless-go fails every write the same way and is one incident.
+        agent_help.warn.record(
+            MIRROR_UNCOMMITTED_CODE,
+            f"{rel_path} written on main but not committed: {cause}",
+            source="doc-mirror:commit",
+            detail=detail,
+            fingerprint=f"root={project_root} cause={cause}",
+        )
+
     binary = shutil.which("endless-go")
     if not binary:
+        # Recording goes through endless-go too, so this one is best-effort
+        # twice over; the printed warning below is what reaches anyone.
+        record("endless-go not on PATH", f"PATH={os.environ.get('PATH', '')}")
         agent_help.warn.no_report(
             f"endless-go is not on PATH, so {rel_path} was not committed to "
             "main. The database row was written and is authoritative.",
@@ -239,6 +264,7 @@ def commit_paths_on_main(project_root: Path, rel_paths: list[str], subject: str)
             capture_output=True, text=True,
         )
     except OSError as e:
+        record("endless-go could not be started", str(e))
         agent_help.warn.no_report(
             f"endless-go could not be started, so {rel_path} was not committed "
             "to main. The database row was written and is authoritative.",
@@ -248,6 +274,9 @@ def commit_paths_on_main(project_root: Path, rel_paths: list[str], subject: str)
         )
         return
     if result.returncode != 0:
+        record("event commit-doc failed",
+               (result.stderr or result.stdout or "").strip()
+               or f"exit status {result.returncode}")
         agent_help.warn.no_report(
             f"{rel_path} was written but not committed to main. The database "
             "row was written and is authoritative.",

@@ -899,6 +899,33 @@ var (
 			"segment should be committed by the next `endless` write, or " +
 			"commit it by hand. Dismiss with `endless errors clear <id>`.",
 	}
+
+	// ErrCodeMirrorUncommitted covers a task or decision write whose database
+	// change succeeded and whose mirror file was written on main, but whose
+	// commit of that file failed (E-2703): endless-go missing, not started, or
+	// `event commit-doc` exiting non-zero.
+	//
+	// Warning: the database is authoritative and the file already says what it
+	// says. Only the commit is missing, and the doc-mirrors sweep commits a
+	// tracked or untracked mirror whose bytes match its column on its next
+	// pass. Recorded rather than only printed because the 2026-11-26 failure
+	// behind E-2703 printed its cause to one stderr and left nothing to read
+	// three days later, when it blocked a land.
+	ErrCodeMirrorUncommitted = Code{
+		ID:       "WARN-0039",
+		Slug:     "mirror-uncommitted",
+		Severity: SeverityWarning,
+		Title:    "A task or decision mirror was written on main but not committed",
+		Remedy: "Run `endless errors show <n> --detail` for why the commit " +
+			"failed. The database row is written and authoritative, and the " +
+			"mirror file on main already matches it; only the commit is " +
+			"missing. The doc-mirrors sweep commits it on its next pass, and " +
+			"`endless worktree land` commits it with the ledger files, so " +
+			"nothing needs doing by hand. Clear what the detail names — " +
+			"endless-go missing from PATH, a git hook, a held index.lock — so " +
+			"the next write commits on its own. Dismiss with " +
+			"`endless errors clear <id>`.",
+	}
 )
 
 // catalog indexes every registered Code by ID. Built once at init from the
@@ -942,6 +969,7 @@ var catalog = buildCatalog(
 	ErrCodeSessionNoticesUnwritten,
 	ErrCodeTaskHeldElsewhere,
 	ErrCodeLedgerUncommitted,
+	ErrCodeMirrorUncommitted,
 )
 
 // buildCatalog indexes codes by ID. It panics on a duplicate ID: a collision is

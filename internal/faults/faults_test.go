@@ -610,6 +610,7 @@ func TestCatalog_NumbersAreNeverReused(t *testing.T) {
 		"0036": "session-notices-unwritten",
 		"0037": "task-held-elsewhere",
 		"0038": "ledger-uncommitted",
+		"0039": "mirror-uncommitted",
 	}
 
 	for _, code := range faults.Codes() {

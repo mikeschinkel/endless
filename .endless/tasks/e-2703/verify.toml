@@ -1,0 +1,31 @@
+# ── DO NOT EDIT ─────────────────────────────────────────────────────
+# This suite belongs to E-2703 and records what was true when E-2703
+# landed. Edit it only if you ARE E-2703. If your change breaks a check
+# here, leave it alone — see .endless/tasks/CLAUDE.md.
+schema = 1
+task   = "E-2703"
+
+[[check]]
+name   = "Go: sweep commits a tracked correct-but-uncommitted mirror and stays quiet when converged; CompareMirror; mirror-match JSON; WARN-0039 in the catalog"
+runner = "gotest"
+paths  = ["./internal/docsweep/...", "./internal/sessionquerycmd/...", "./internal/faults/..."]
+
+[[check]]
+name   = "Python: land commits matching mirrors with the ledger and refuses differing ones as hand-edited; failed write-time commits are recorded"
+runner = "pytest/uv"
+paths  = ["tests/test_worktree_land_mirrors.py", "tests/test_doc_mirror_commit_record.py",
+          "tests/test_worktree_land_ledger_race.py"]
+
+[[check]]
+name   = "builds endless-go for the end-to-end check"
+sh     = "just build"
+
+[[check]]
+name     = "a forced commit-doc failure lands WARN-0039 in endless errors list"
+sh       = "sh \"$ENDLESS_VERIFY_DIR/forced-commit-failure.sh\""
+contains = "WARN-0039"
+
+[[check]]
+name     = "docs/errors.md has the WARN-0039 section"
+sh       = "grep -c '^## WARN-0039 — mirror-uncommitted' docs/errors.md"
+equals   = "1"

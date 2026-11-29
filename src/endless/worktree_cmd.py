@@ -1193,6 +1193,111 @@ def _git_status_partition(repo_root: Path) -> tuple[list[str], list[str]]:
     return auto, user
 
 
+def _mirror_verdicts(repo_root: Path, rel_paths: list[str]) -> dict[str, str] | None:
+    """Ask endless-go which of rel_paths are document mirrors matching their
+    database column (E-2703).
+
+    Returns {path: "match" | "differs" | "other"}, or None when the question
+    could not be asked — endless-go missing, not started, failing, or answering
+    in a shape this caller does not know. None leaves land treating every path
+    as user work, which is what it did before it could ask, so a broken helper
+    makes land refuse rather than commit something nobody vouched for.
+
+    The resolver and the byte comparison are the doc-mirrors sweep's own
+    (docsweep.CompareMirror), not a Python copy of them.
+    """
+    from endless import config
+
+    if not rel_paths:
+        return {}
+    binary = shutil.which("endless-go")
+    if not binary:
+        return None
+    try:
+        result = subprocess.run(
+            [binary, *config.go_db_context_args(),
+             "session-query", "mirror-match", "--root", str(repo_root),
+             "--", *rel_paths],
+            capture_output=True, text=True,
+        )
+    except OSError:
+        return None
+    if result.returncode != 0:
+        return None
+    try:
+        rows = json.loads(result.stdout)
+        return {row["path"]: row["verdict"] for row in rows}
+    except (ValueError, TypeError, KeyError):
+        return None
+
+
+def _split_mirrors(
+    repo_root: Path, user_files: list[str],
+) -> tuple[list[str], list[str], list[str]]:
+    """Split main's would-be user files into (matching mirrors, differing
+    mirrors, user files) (E-2703).
+
+    A write-time mirror commit can fail after the database write succeeded,
+    leaving a mirror on main that is correct and uncommitted. Counting it as
+    user work blocked every land in the project until someone committed it by
+    hand. A matching mirror is Endless's own write, committed with the ledger
+    files; a differing one is a hand edit, refused by name.
+
+    Only paths under `.endless/` are asked about: nothing outside it can be a
+    mirror, and the prefix is a cheap bound, not a second resolver.
+    """
+    candidates = [p for p in user_files if p.startswith(".endless/")]
+    verdicts = _mirror_verdicts(repo_root, candidates)
+    if not verdicts:
+        return [], [], user_files
+    matching, differing, rest = [], [], []
+    for path in user_files:
+        verdict = verdicts.get(path)
+        if verdict == "match":
+            matching.append(path)
+        elif verdict == "differs":
+            differing.append(path)
+        else:
+            rest.append(path)
+    return matching, differing, rest
+
+
+def _hand_edited_mirrors_refusal(
+    paths: list[str], canonical: str, main_root: Path,
+) -> agent_help.Refusal:
+    """Land's refusal for mirrors on main whose content differs from their
+    database column (E-2703)."""
+    file_list = "\n  ".join(paths[:20])
+    more = "" if len(paths) <= 20 else f"\n  ... and {len(paths) - 20} more"
+    root = _tilde(main_root)
+    # CONDITIONAL for the same reason Step 2's refusal is: whether the edit is
+    # disposable is the editor's call. The database is authoritative, so the
+    # mechanical repair is the sweep's rewrite; a person who meant the edit
+    # must make it through the matching `endless` command instead.
+    return agent_help.report_if(
+        f"main has {len(paths)} hand-edited Endless mirror(s), so "
+        f"{canonical} was not landed. Nothing was changed.",
+        "nobody meant the listed edits to change the task or decision they "
+        "mirror",
+        "run `endless jobs run doc-mirrors` to rewrite them from the "
+        "database, then retry the land",
+        "the edits would be lost to the rewrite; whoever made them must "
+        "decide whether to re-apply them through the matching endless "
+        "command",
+        text=(f"main has hand-edited Endless mirrors; cannot land "
+              f"{canonical}.\n\n"
+              f"Files:\n  {file_list}{more}\n\n"
+              f"These files mirror a task or decision, and their content no "
+              f"longer matches the database, which is authoritative. The "
+              f"doc-mirrors sweep rewrites them from the database on its "
+              f"next pass. To do it now:\n"
+              f"  endless jobs run doc-mirrors\n\n"
+              f"To keep an edit, make it through the endless command for "
+              f"that task or decision instead (see `git -C {root} diff`), "
+              f"then retry."),
+    )
+
+
 def _git_run(args: list[str], cwd: Path, check: bool = True) -> subprocess.CompletedProcess:
     """Run a git command with text capture, returning the CompletedProcess.
 
@@ -4733,6 +4838,14 @@ def land_worktree(
                 str(e.stderr or e),
             )
 
+        # Step 1.5 (E-2703): main's uncommitted document mirrors are not user
+        # work. One that matches its column is committed with the ledger files
+        # in Step 3; one that differs is a hand edit, refused in Step 2.5.
+        mirror_matching, mirror_differing, user_files = _split_mirrors(
+            main_root, user_files,
+        )
+        auto_files = auto_files + mirror_matching
+
         # Step 2: refuse if user-work modified.
         if user_files:
             file_list = "\n  ".join(user_files[:20])
@@ -4758,6 +4871,14 @@ def land_worktree(
                       f"Files:\n  {file_list}{more}\n\n"
                       f"Resolve them: commit (in a worktree), move to a "
                       f"worktree, or set them aside, then retry."),
+            )
+
+        # Step 2.5 (E-2703): refuse if a mirror on main differs from its
+        # column. Not "user changes": the file is the database's projection,
+        # the database is authoritative, and the sweep rewrites it.
+        if mirror_differing:
+            raise _hand_edited_mirrors_refusal(
+                mirror_differing, canonical, main_root,
             )
 
         # Step 3: auto-commit endless-managed modifications, if any.
