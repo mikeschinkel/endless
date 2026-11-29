@@ -8265,3 +8265,7 @@ When Mike asked which task added plan types so he could revisit its gaps, I answ
 ### [2026-11-29] Adding an enum value: find every place that switches on it, including display
 In E-2664 I added the plan task type but missed taskrow.TypeLetter, so session status and session monitor showed plan tasks as T instead of P. Mike caught it after the land. When adding a value to an enum like tasktype, search every switch on its slugs (display letters, glyphs, monitor columns), not only the write path, and prefer putting such per-value data on the enum itself so a new value cannot fall through to a default.
 - **Project**: endless
+
+### [2026-11-29] An unplanned todo or bugfix with no plan has no route to a plan once /needs-plan is gone
+After E-2664 landed I said todo and bugfix tasks didn't need briefs because they spawn on their plan. Mike pointed out that they only spawn once they HAVE a plan, and with /needs-plan deleted, the plan task type is the only way to get one. So every unplanned todo or bugfix without a plan should be a plan task with a brief. When a new workflow replaces an old one, check what the old one was the only path for.
+- **Project**: endless
