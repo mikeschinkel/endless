@@ -1,0 +1,1 @@
+Raised planning E-2689. Nearly every task ends assumed because confirming each one by hand is too laborious. Mike suggested that if Endless can show some event has occurred since the land, it could mark the task confirmed; otherwise assumed and confirmed may collapse into completed.
