@@ -8209,3 +8209,7 @@ At the end of brainstorm E-2680 (project release) I filed an epic plus seven chi
 ### [2026-11-29] An API-diff patch proposal is not proof of compatibility
 While explaining endless-go gomod next-version for go-dt's E-2694 plan, I said 'anything else gives a patch' as if no API break meant a compatible release. Mike pointed out that this can report false compatibility: apidiff sees only exported signatures, not behavior changes, changed errors or defaults, or a raised dependency floor. Describe a patch proposal as 'no exported-API break found', and name what the diff cannot see.
 - **Project**: endless
+
+### [2026-11-29] Release how-tos must be short and include the release description
+When tutoring Mike on running the go-dt release recipes (E-2694), I gave a 5-step manual sequence for releasing root and a nested module. Mike called it OVERLY complicated and noted it left out the release description, which is a key necessity. A release walkthrough should be as short as the tooling allows, and must include writing the description; when the steps get long, say what tool (e.g. endless project release, E-2689) should absorb them instead of presenting the long procedure.
+- **Project**: endless
