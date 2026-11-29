@@ -1,0 +1,273 @@
+{
+  "reportFormat": "CTRF",
+  "specVersion": "0.2.0",
+  "results": {
+    "tool": {
+      "name": "endless"
+    },
+    "summary": {
+      "tests": 24,
+      "passed": 24,
+      "failed": 0,
+      "skipped": 0,
+      "pending": 0,
+      "other": 0,
+      "start": 1795922691366,
+      "stop": 1795922697553
+    },
+    "tests": [
+      {
+        "name": "go.mod is tidy without go.work",
+        "status": "passed",
+        "duration": 0,
+        "labels": {
+          "check": "go.mod is tidy without go.work"
+        }
+      },
+      {
+        "name": "TestPropose",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/gomod"
+        ],
+        "labels": {
+          "check": "gomod library and CLI: next-version, floors, release-check against temp git repos and a file GOPROXY (no network); endless-go registry"
+        }
+      },
+      {
+        "name": "TestModulePathFromURL",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/gomod"
+        ],
+        "labels": {
+          "check": "gomod library and CLI: next-version, floors, release-check against temp git repos and a file GOPROXY (no network); endless-go registry"
+        }
+      },
+      {
+        "name": "TestNextVersion_NoTagProposesInitial",
+        "status": "passed",
+        "duration": 80,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/gomod"
+        ],
+        "labels": {
+          "check": "gomod library and CLI: next-version, floors, release-check against temp git repos and a file GOPROXY (no network); endless-go registry"
+        }
+      },
+      {
+        "name": "TestNextVersion_IncompatibleProposesMinor",
+        "status": "passed",
+        "duration": 340,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/gomod"
+        ],
+        "labels": {
+          "check": "gomod library and CLI: next-version, floors, release-check against temp git repos and a file GOPROXY (no network); endless-go registry"
+        }
+      },
+      {
+        "name": "TestGoModHasNoReplace",
+        "status": "passed",
+        "duration": 10,
+        "suite": [
+          "github.com/mikeschinkel/endless/cmd/endless-go"
+        ],
+        "labels": {
+          "check": "gomod library and CLI: next-version, floors, release-check against temp git repos and a file GOPROXY (no network); endless-go registry"
+        }
+      },
+      {
+        "name": "TestInitialize",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/cmd/endless-go"
+        ],
+        "labels": {
+          "check": "gomod library and CLI: next-version, floors, release-check against temp git repos and a file GOPROXY (no network); endless-go registry"
+        }
+      },
+      {
+        "name": "TestEveryConfigKeyIsRegistered",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/cmd/endless-go"
+        ],
+        "labels": {
+          "check": "gomod library and CLI: next-version, floors, release-check against temp git repos and a file GOPROXY (no network); endless-go registry"
+        }
+      },
+      {
+        "name": "TestNextVersion_DiffsHEADNotTheWorkingTree",
+        "status": "passed",
+        "duration": 260,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/gomod"
+        ],
+        "labels": {
+          "check": "gomod library and CLI: next-version, floors, release-check against temp git repos and a file GOPROXY (no network); endless-go registry"
+        }
+      },
+      {
+        "name": "TestNextVersion_NestedModuleUsesItsPrefix",
+        "status": "passed",
+        "duration": 190,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/gomod"
+        ],
+        "labels": {
+          "check": "gomod library and CLI: next-version, floors, release-check against temp git repos and a file GOPROXY (no network); endless-go registry"
+        }
+      },
+      {
+        "name": "TestNextVersion_WarnsOnMinorCrossingWithoutChangingProposal",
+        "status": "passed",
+        "duration": 460,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/gomod"
+        ],
+        "labels": {
+          "check": "gomod library and CLI: next-version, floors, release-check against temp git repos and a file GOPROXY (no network); endless-go registry"
+        }
+      },
+      {
+        "name": "TestUsage",
+        "status": "passed",
+        "duration": 340,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/gomodcmd"
+        ],
+        "labels": {
+          "check": "gomod library and CLI: next-version, floors, release-check against temp git repos and a file GOPROXY (no network); endless-go registry"
+        }
+      },
+      {
+        "name": "TestFloors",
+        "status": "passed",
+        "duration": 160,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/gomod"
+        ],
+        "labels": {
+          "check": "gomod library and CLI: next-version, floors, release-check against temp git repos and a file GOPROXY (no network); endless-go registry"
+        }
+      },
+      {
+        "name": "TestRepoFor",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/gomod"
+        ],
+        "labels": {
+          "check": "gomod library and CLI: next-version, floors, release-check against temp git repos and a file GOPROXY (no network); endless-go registry"
+        }
+      },
+      {
+        "name": "TestNextVersion",
+        "status": "passed",
+        "duration": 720,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/gomodcmd"
+        ],
+        "labels": {
+          "check": "gomod library and CLI: next-version, floors, release-check against temp git repos and a file GOPROXY (no network); endless-go registry"
+        }
+      },
+      {
+        "name": "TestFloors",
+        "status": "passed",
+        "duration": 200,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/gomodcmd"
+        ],
+        "labels": {
+          "check": "gomod library and CLI: next-version, floors, release-check against temp git repos and a file GOPROXY (no network); endless-go registry"
+        }
+      },
+      {
+        "name": "TestReleaseCheck_Ready",
+        "status": "passed",
+        "duration": 1400,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/gomod"
+        ],
+        "labels": {
+          "check": "gomod library and CLI: next-version, floors, release-check against temp git repos and a file GOPROXY (no network); endless-go registry"
+        }
+      },
+      {
+        "name": "TestReleaseCheck_ListsEveryFailure",
+        "status": "passed",
+        "duration": 480,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/gomod"
+        ],
+        "labels": {
+          "check": "gomod library and CLI: next-version, floors, release-check against temp git repos and a file GOPROXY (no network); endless-go registry"
+        }
+      },
+      {
+        "name": "TestReleaseCheck",
+        "status": "passed",
+        "duration": 1240,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/gomodcmd"
+        ],
+        "labels": {
+          "check": "gomod library and CLI: next-version, floors, release-check against temp git repos and a file GOPROXY (no network); endless-go registry"
+        }
+      },
+      {
+        "name": "TestReleaseCheck_ModulePathAndVersion",
+        "status": "passed",
+        "duration": 730,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/gomod"
+        ],
+        "labels": {
+          "check": "gomod library and CLI: next-version, floors, release-check against temp git repos and a file GOPROXY (no network); endless-go registry"
+        }
+      },
+      {
+        "name": "TestReleaseCheck_FailingTestRefuses",
+        "status": "passed",
+        "duration": 1120,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/gomod"
+        ],
+        "labels": {
+          "check": "gomod library and CLI: next-version, floors, release-check against temp git repos and a file GOPROXY (no network); endless-go registry"
+        }
+      },
+      {
+        "name": "endless-go usage lists the gomod group",
+        "status": "passed",
+        "duration": 582,
+        "labels": {
+          "check": "endless-go usage lists the gomod group"
+        }
+      },
+      {
+        "name": "the guide reference documents the gomod commands",
+        "status": "passed",
+        "duration": 7,
+        "labels": {
+          "check": "the guide reference documents the gomod commands"
+        }
+      },
+      {
+        "name": "no gomod code runs git push, git fetch, creates a tag, or runs gh",
+        "status": "passed",
+        "duration": 8,
+        "labels": {
+          "check": "no gomod code runs git push, git fetch, creates a tag, or runs gh"
+        }
+      }
+    ]
+  }
+}
