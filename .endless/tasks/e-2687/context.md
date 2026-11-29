@@ -1,0 +1,1 @@
+Designed in brainstorm E-2680; read its outcome first. Mike chose a distinct relation over reusing blocked_by so that what shipped in a version is a query.
