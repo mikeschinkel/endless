@@ -1,0 +1,1 @@
+E-2689 needs a credential model before it can call gh, and the choice spans more than one command and more than one provider, so it needs its own discussion with the requester.
