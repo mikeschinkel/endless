@@ -1,0 +1,1 @@
+Found after E-2664 landed: 287 unplanned todo and bugfix tasks without plans had to be retyped to plan by hand, and the session that built the plan type then filed its own follow-up (E-2710) as a bugfix.
