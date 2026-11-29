@@ -8241,3 +8241,7 @@ Planning gomion E-2695 (generated workflows running example tests), I justified 
 ### [2026-11-29] Fold related work into the open task; don't split on title scope
 Planning gomion E-2695 (example tests in generated workflows), I said gating the Release workflow on the Test workflow was more than the task's title covers and offered a separate task. Mike pointed to ED-1550 and said to be pragmatic, not pedantic: fold closely related work into the open task and widen its title, and edit gomion's templates directly rather than wait on a configurable-generation design.
 - **Project**: endless
+
+### [2026-11-29] Don't harden Mike's 'in general' into absolutes
+Amending ED-1684 after Mike said tests should run in test.yml and only be checked in release.yml, I wrote 'always', 'never' and 'no per-project on/off'. Mike was uncomfortable with that constant drive for absolutes: in general tests never run in release.yml and need no per-project switch, but he can see special cases, such as being extra careful for a big release, where forcing a test run in release.yml is wanted. Write rules at the strength Mike states them, and leave room for the exceptions he names.
+- **Project**: endless
