@@ -8273,3 +8273,7 @@ After E-2664 landed I said todo and bugfix tasks didn't need briefs because they
 ### [2026-11-29] Spawn a follow-up task; never claim it from the session bound to another task
 After E-2664 landed I offered to claim and fix its follow-up E-2710 from E-2664's own session. Mike: sessions are bound to one task; a different task gets SPAWNED (endless task spawn), never claimed from the current session.
 - **Project**: endless
+
+### [2026-11-29] File new work as a plan task unless its plan was worked out with Mike
+After E-2664 added the plan type, I filed follow-up E-2710 as a bugfix with a plan I wrote myself, and Mike facepalmed: it should have been --type plan with a brief, so a spawned session plans it with him. The filing examples in endless guide tasks still teach --type todo/bugfix, which is how I slipped.
+- **Project**: endless
