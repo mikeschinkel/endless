@@ -1,1 +1,8 @@
 2026-11-29: aligned with gomion E-2695, where Mike said tests always run in test.yml and never in release.yml, which only checks, with no per-project on/off. The test gate has no off switch, and the pre-flight check targets the same commit as E-2695's generated gate job.
+
+# db: main
+
+2026-11-29, from gomion E-2347's plan (Mike's answers, asked in E-2440's session):
+1. ED-1688 (accepted): multi-module Go release logic lives in a reusable package that gomion publishes, in its own module, and both gomion's CLI and endless-go call it. E-2347 builds that package: dependency ordering across repos, and per-module plan, check and run steps (dispatch the repo's generated release.yml, follow the run, skip tags that already exist). So this task's `go-module` kind should call that package for those steps, not reimplement them in endless-go. E-2347 leaves the endless-go change to this task (its exclusion item).
+2. The test gate must match E-2347's. Under its Q5=A, a level's tests re-run test.yml on the released commit for that level's modules only, through a `modules` input, and the generated release.yml's gate requires a passing run that tested every module or included the module being released. A gate that accepts any passing run for the commit, as this plan's pre-flight check does, would pass a higher level's module on a run that tested only level 0.
+Also from E-2347: the generated test.yml sets GOPRIVATE to the repo's own module path, so no level waits on proxy.golang.org; proxy.golang.org is asked for every tag only at the end, and a tag it does not serve yet is reported, not a failure. go-tealeaves' release hit a twenty-minute proxy outage that this avoids.
