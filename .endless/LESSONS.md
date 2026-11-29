@@ -8213,3 +8213,7 @@ While explaining endless-go gomod next-version for go-dt's E-2694 plan, I said '
 ### [2026-11-29] Release how-tos must be short and include the release description
 When tutoring Mike on running the go-dt release recipes (E-2694), I gave a 5-step manual sequence for releasing root and a nested module. Mike called it OVERLY complicated and noted it left out the release description, which is a key necessity. A release walkthrough should be as short as the tooling allows, and must include writing the description; when the steps get long, say what tool (e.g. endless project release, E-2689) should absorb them instead of presenting the long procedure.
 - **Project**: endless
+
+### [2026-11-29] Count the cost of an extra command when weighing options
+Planning E-2689 (endless project release), I offered 'two commands: prepare then release' as an option with 'Cons: none'. Mike: two commands is a huge con, ironic in a design whose point is that the CLI does the work. When an option adds a command or a step the user or agent must remember and run, count that as a real cost of that option.
+- **Project**: endless
