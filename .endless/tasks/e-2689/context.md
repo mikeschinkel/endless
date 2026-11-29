@@ -1,0 +1,1 @@
+Designed in brainstorm E-2680; read its outcome first. The agent supplies version and description; the CLI does the deterministic rest. The result never goes into a commit. Decide what belongs in endless-go.
