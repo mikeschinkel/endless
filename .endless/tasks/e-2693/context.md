@@ -1,0 +1,1 @@
+Designed in brainstorm E-2680; read its outcome first. Projects that have not opted in must see nothing about releasing.
