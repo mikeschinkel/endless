@@ -1,0 +1,1 @@
+Synthesized in brainstorm E-2680; its outcome holds the full design. Today a task ending in a release bolts it on after unverified with a one-off script, which broke land and verify on E-2674.
