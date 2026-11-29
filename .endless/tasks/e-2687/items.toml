@@ -126,3 +126,8 @@ statement = "Does not put a version in an auto-created release's title or select
 id = "P25"
 kind = "exclusion"
 statement = "Does not add user-defined task types"
+
+[[item]]
+id = "P26"
+kind = "deliverable"
+statement = "`task update` accepts `--release E-NNNN` and `--no-release`, so a promotion refused for several open releases has a remedy the user can type"
