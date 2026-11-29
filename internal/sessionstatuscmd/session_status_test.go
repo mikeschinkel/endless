@@ -909,6 +909,7 @@ func TestTypeLetter(t *testing.T) {
 		{"bugfix", "F"},
 		{"research", "R"},
 		{"brainstorm", "B"},
+		{"plan", "P"},
 		{"task", "T"},
 		{"todo", "T"},
 		{"", "T"},

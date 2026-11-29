@@ -22,6 +22,7 @@ import (
 	"github.com/mattn/go-runewidth"
 
 	"github.com/mikeschinkel/endless/internal/taskstatus"
+	"github.com/mikeschinkel/endless/internal/tasktype"
 )
 
 // Action is a row's primary classification. Declaration order is legend order,
@@ -207,20 +208,14 @@ func IsTerminal(status string) bool {
 	return taskstatus.Has(taskstatus.Terminal, status)
 }
 
-// TypeLetter is the single-column task-type indicator.
+// TypeLetter is the single-column task-type indicator: the type's own Letter
+// (E-2710), or T for an empty or unknown slug.
 func TypeLetter(slug string) string {
-	switch slug {
-	case "epic":
-		return "E"
-	case "bugfix":
-		return "F"
-	case "research":
-		return "R"
-	case "brainstorm":
-		return "B"
-	default:
+	tt, err := tasktype.Parse(slug)
+	if err != nil {
 		return "T"
 	}
+	return tt.Letter()
 }
 
 // PhaseChar is the single-column phase indicator: ✓ for a terminal task, else

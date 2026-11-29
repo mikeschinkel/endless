@@ -1,0 +1,11 @@
+# ── DO NOT EDIT ─────────────────────────────────────────────────────
+# This suite belongs to E-2710 and records what was true when E-2710
+# landed. Edit it only if you ARE E-2710. If your change breaks a check
+# here, leave it alone — see .endless/tasks/CLAUDE.md.
+schema = 1
+task   = "E-2710"
+
+[[check]]
+name   = "Go: every type has its own non-empty letter; plan shows as P; empty or unknown slug shows as T"
+runner = "gotest"
+paths  = ["./internal/tasktype/...", "./internal/taskrow/...", "./internal/sessionstatuscmd/..."]

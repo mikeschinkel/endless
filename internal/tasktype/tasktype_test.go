@@ -254,3 +254,20 @@ func TestPlanTarget(t *testing.T) {
 		t.Errorf("PlanTargets() = %s, want todo,bugfix", got)
 	}
 }
+
+// TestLetter_NonEmptyAndDistinct pins E-2710: every type draws its own letter in
+// the type column, so a new type cannot fall back to another type's letter.
+func TestLetter_NonEmptyAndDistinct(t *testing.T) {
+	seen := make(map[string]tasktype.TaskType)
+	for _, tt := range tasktype.All() {
+		l := tt.Letter()
+		if l == "" {
+			t.Errorf("%s has an empty Letter()", tt)
+			continue
+		}
+		if other, dup := seen[l]; dup {
+			t.Errorf("%s and %s share Letter() %q", other, tt, l)
+		}
+		seen[l] = tt
+	}
+}

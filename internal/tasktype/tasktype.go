@@ -69,6 +69,29 @@ func (t TaskType) Label() string {
 	}
 }
 
+// Letter returns the one-letter type indicator `session status`, `session
+// monitor` and `project status` draw in their type column (E-2710). Every type
+// has its own letter; a test over All() fails on an empty or shared one, so a
+// new type cannot silently fall back to another type's letter.
+func (t TaskType) Letter() string {
+	switch t {
+	case TaskTypeTask:
+		return "T"
+	case TaskTypeBug:
+		return "F"
+	case TaskTypeResearch:
+		return "R"
+	case TaskTypeEpic:
+		return "E"
+	case TaskTypeBrainstorm:
+		return "B"
+	case TaskTypePlan:
+		return "P"
+	default:
+		return ""
+	}
+}
+
 // AutoSpawnable reports whether the auto-spawn job (E-1814) may start a task
 // of this type without anyone asking. Only implementation work qualifies: its
 // deliverable is behavior a person verifies afterwards. Research, brainstorm
