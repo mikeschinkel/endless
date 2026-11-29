@@ -135,4 +135,9 @@ For now Endless orchestrates and prepares, then hands Mike the
 
 ## Follow-ups
 
-Epic E-2686 (children E-2687 to E-2693). Decisions ED-1683, ED-1684, ED-1685, ED-1686 (proposed).
+Two tasks, consolidated per ED-1550:
+
+- **E-2687**: the release task type, the `ships_in` relation, auto-join/freeze/notify, and release-aware handoffs and guides (relates to E-2670, user-defined task types).
+- **E-2689**: the `release.toml` schema and `endless project release` with a `go-module` kind: the CI gate, version confirmation against the API diff, CHANGELOG, dispatch and follow, ledger recording, and the reference `release.yml` gate job (relates to E-2445).
+
+Decisions (proposed): ED-1683, ED-1684, ED-1685, ED-1686.
