@@ -8221,3 +8221,7 @@ Planning E-2689 (endless project release), I offered 'two commands: prepare then
 ### [2026-11-29] A version tool must not imply a patch is safe
 Discussing endless-go gomod next-version (E-2445) while planning go-dt E-2694, I reworded its patch proposal as 'no exported-API break found'. Mike said that still provides a false sense of security: the output should effectively say either 'Breaking change found, so vX.Y.Z' or 'More analysis needed', never present a patch as the answer when only signatures were compared.
 - **Project**: endless
+
+### [2026-11-29] Two-command cost applies to user-run commands
+Refines the E-2689 lesson on counting extra commands: Mike's objection was to two commands the USER must run. Commands an agent runs are a much smaller cost and can be the better design, e.g. an agent command that writes and validates a release task's release.toml.
+- **Project**: endless
