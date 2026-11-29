@@ -8237,3 +8237,7 @@ Planning how endless-go gomod next-version (E-2445) should word a no-break resul
 ### [2026-11-29] Justify design choices by PRODUCT needs, not current state
 Planning gomion E-2695 (generated workflows running example tests), I justified three choices with point-in-time facts: 'the gate does not exist in gomion's templates yet', 'examples are single-threaded demos', and 'the only adopters have no example modules'. Mike rejected all three. A template ships to other people's repos, so its design must follow what any adopter needs: which tasks have landed today is not a reason; examples will not always be single-threaded; and adopters lacking examples is a flaw in those repos, not a justification. Reason from what the product must do for someone else, and treat current gaps as gaps.
 - **Project**: endless
+
+### [2026-11-29] Fold related work into the open task; don't split on title scope
+Planning gomion E-2695 (example tests in generated workflows), I said gating the Release workflow on the Test workflow was more than the task's title covers and offered a separate task. Mike pointed to ED-1550 and said to be pragmatic, not pedantic: fold closely related work into the open task and widen its title, and edit gomion's templates directly rather than wait on a configurable-generation design.
+- **Project**: endless
