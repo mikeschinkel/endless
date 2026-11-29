@@ -29,6 +29,7 @@
 //	endless-go errors        show|clear|codes (E-698 machine-local fault record)
 //	endless-go settings      list|migrate     (E-2284 registered config keys)
 //	endless-go monitor-wake  (run by tmux hooks: signal live monitors whose visibility changed, E-2229)
+//	endless-go gomod         next-version|floors|release-check  (Go module release checks for any repo, E-2445; no DB)
 //
 // Per-subcommand DB-context contract (must run BEFORE the subcommand
 // body):
@@ -67,6 +68,7 @@ import (
 	"github.com/mikeschinkel/endless/internal/eventcmd"
 	"github.com/mikeschinkel/endless/internal/events"
 	"github.com/mikeschinkel/endless/internal/faults"
+	"github.com/mikeschinkel/endless/internal/gomodcmd"
 	"github.com/mikeschinkel/endless/internal/hookcmd"
 	"github.com/mikeschinkel/endless/internal/jobs"
 	"github.com/mikeschinkel/endless/internal/jobscmd"
@@ -309,6 +311,8 @@ func main() {
 		errorscmd.Run(rest)
 	case "settings":
 		settingscmd.Run(rest)
+	case "gomod":
+		gomodcmd.Run(rest)
 	case monitorvis.WakeVerb:
 		monitorvis.RunWake(rest)
 	default:
@@ -436,5 +440,6 @@ func usageText() string {
 	fmt.Fprintln(w, "  errors         list|show|clear|accept|decline|escalate|codes  (machine-local fault record)")
 	fmt.Fprintln(w, "  settings       list [--json] [--project DIR]|migrate [FILE...]  (the registered config keys)")
 	fmt.Fprintln(w, "  monitor-wake   (internal, run by tmux hooks) signal live monitors whose visibility changed")
+	fmt.Fprintln(w, "  gomod          next-version|floors|release-check  (Go module release checks, for any repo)")
 	return b.String()
 }
