@@ -8249,3 +8249,7 @@ Amending ED-1684 after Mike said tests should run in test.yml and only be checke
 ### [2026-11-29] Read 'can we do it in this task' as asking to use existing work
 Planning go-gitutil E-2702 examples, Mike said git should be pinned via go-binaries functionality and asked whether we could do it in E-2702 or needed a separate task. I answered that E-2633 already owns building that functionality, as if he had asked to build it in E-2702. He meant: can E-2702 use what E-2633 builds. When Mike asks whether something can be done in a task, first consider that he means using existing or planned work, and answer that directly.
 - **Project**: endless
+
+### [2026-11-29] Don't offer to reopen a completed brainstorm's outcome
+When I wrote E-2633's brief as a plan task, it told the planning session to build brainstorm E-2616's settled design and not reopen it. I then asked Mike whether to drop 'don't reopen it' in case he wanted the design questioned. Mike: 'Why would I reopen E-2616?' A completed brainstorm's outcome is the design Mike settled with that session. A brief can rely on it without a caveat, and I shouldn't ask whether he wants it reopened unless something concrete calls it into question.
+- **Project**: endless
