@@ -5,6 +5,7 @@
 - Q3, when expressions are evaluated: before setup, so setup, checks, teardown and the built-in go.mod rows all see the same values.
 - Q4, non-string results: strings, numbers and bools are allowed, numbers and bools formatted as Go's strconv formats them; `nil` means the table does not set that variable.
 - Q5, entries referring to entries: yes, by on-demand recursion. Reading `env.X` evaluates entry X on first use and caches it; reaching an entry still being evaluated is a cycle and refuses the run.
+- Not verify.toml-specific (2026-11-28): expressions are for any TOML file Endless reads; E-2680 is discussing a release.toml, land.toml exists, and more may follow. The mechanism lives in its own package, internal/tomlexpr, with verify.toml's env as its first consumer. Mike may later extract it as github.com/mikeschinkel/go-tomlexpr; for now it stays part of Endless.
 - `sh()` takes no options argument. The command string controls its own environment and directory with ordinary shell: `env -u VAR cmd`, `env -i PATH="$PATH" cmd`, `VAR=value cmd`, `cd dir && cmd`.
 
 ## How other projects embed expr-lang (surveyed 2026-11-28)
