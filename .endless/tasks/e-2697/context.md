@@ -1,0 +1,1 @@
+Deferred from planning E-2689: Mike chose to design hook points when a project needs one rather than guessing them with no consumer. go-testutil, the first release target, needs none.
