@@ -8253,3 +8253,7 @@ Planning go-gitutil E-2702 examples, Mike said git should be pinned via go-binar
 ### [2026-11-29] Don't offer to reopen a completed brainstorm's outcome
 When I wrote E-2633's brief as a plan task, it told the planning session to build brainstorm E-2616's settled design and not reopen it. I then asked Mike whether to drop 'don't reopen it' in case he wanted the design questioned. Mike: 'Why would I reopen E-2616?' A completed brainstorm's outcome is the design Mike settled with that session. A brief can rely on it without a caveat, and I shouldn't ask whether he wants it reopened unless something concrete calls it into question.
 - **Project**: endless
+
+### [2026-11-29] Brainstorm and research outcomes are inputs, neither locked in nor presumed wrong
+This supersedes the earlier lesson 'Don't offer to reopen a completed brainstorm's outcome'. E-2633's plan-task brief told the planning session to build brainstorm E-2616's design and 'don't reopen it'. Mike said not to treat brainstorm or research outcomes as sacrosanct: they can be wrong, incomplete or miss something important, and he doesn't want them locked in so that he has to fight me when he decides to change them. Equally, don't assume a brainstorm is wrong. Research is not presumed right or wrong, and it provides information rather than recommendations. So a brief cites such an outcome as the starting design, without forbidding changes to it or inviting doubt about it.
+- **Project**: endless
