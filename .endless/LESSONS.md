@@ -8197,3 +8197,7 @@ While unblocking E-2523 (build Endless from published module versions only), Mik
 ### [2026-11-28] Todo and bugfix tasks are for code that lands; do local cleanup directly
 After E-2523 removed go.mod's replaces, I proposed filing a task to drop stale go-pkgs replaces from existing worktrees' go.work files. Mike: todo and bugfix tasks are for committing code that will land, and nothing about editing a gitignored go.work lands, so just do it. When the fix is local machine state with no commit (generated, ignored files), perform it rather than proposing a task. Do check first what depends on that state: dropping the go.work replaces broke every worktree whose branch had not yet been rebased past E-2523, because its go.mod still had relative replaces that resolve only through go.work; they had to be restored.
 - **Project**: endless
+
+### [2026-11-28] Endless offers release invocation; PRODUCT vs PROJECT split mechanics
+Brainstorming E-2680 (endless project release), I framed Endless as 'owning the slot' for releasing and the 'product' as supplying mechanics. Mike corrected both: Endless does not own releasing, it offers an option to invoke it, so projects whose workflow fits get simplified and handoff docs can treat release prep as part of a task's objective. And 'PRODUCT' in Mike's usage means Endless as shipped software for other people, so mechanics split between what the PRODUCT ships (e.g. named release kinds) and what each PROJECT configures. Don't call the managed project 'the product'.
+- **Project**: endless
