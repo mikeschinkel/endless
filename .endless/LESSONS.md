@@ -8245,3 +8245,7 @@ Planning gomion E-2695 (example tests in generated workflows), I said gating the
 ### [2026-11-29] Don't harden Mike's 'in general' into absolutes
 Amending ED-1684 after Mike said tests should run in test.yml and only be checked in release.yml, I wrote 'always', 'never' and 'no per-project on/off'. Mike was uncomfortable with that constant drive for absolutes: in general tests never run in release.yml and need no per-project switch, but he can see special cases, such as being extra careful for a big release, where forcing a test run in release.yml is wanted. Write rules at the strength Mike states them, and leave room for the exceptions he names.
 - **Project**: endless
+
+### [2026-11-29] Read 'can we do it in this task' as asking to use existing work
+Planning go-gitutil E-2702 examples, Mike said git should be pinned via go-binaries functionality and asked whether we could do it in E-2702 or needed a separate task. I answered that E-2633 already owns building that functionality, as if he had asked to build it in E-2702. He meant: can E-2702 use what E-2633 builds. When Mike asks whether something can be done in a task, first consider that he means using existing or planned work, and answer that directly.
+- **Project**: endless
