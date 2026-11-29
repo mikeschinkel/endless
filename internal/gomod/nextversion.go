@@ -20,8 +20,8 @@ type Proposal struct {
 	// root.
 	Dir string `json:"dir"`
 	// PreviousTag is the tag diffed against, or "" when there is none.
-	PreviousTag     string `json:"previous_tag"`
-	PreviousVersion string `json:"previous_version"`
+	PreviousTag     string   `json:"previous_tag"`
+	PreviousVersion string   `json:"previous_version"`
 	Incompatible    []string `json:"incompatible"`
 	Compatible      []string `json:"compatible"`
 	Proposed        string   `json:"proposed"`

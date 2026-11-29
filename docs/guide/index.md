@@ -267,7 +267,7 @@ For details, run `endless guide <section>`:
 - **orchestration** — per-task worktrees, spawning sessions, commit-to-main policy.
 - **decisions** — documenting decisions as first-class items, **including the tests for what counts as one and STRONG guidance about preference vs prohibition — read this**.
 - **sessions** — recording session status snapshots (`endless session snapshot add`), the `session_statuses` row shape, when to call it, and discovery patterns for "who am I."
-- **reference** — projects, SQL, snapshots, tmux integration, file layout.
+- **reference** — projects, SQL, snapshots, tmux integration, Go module release checks (`endless-go gomod`), file layout.
 - **appendix-a** — _(user-facing appendix, deprioritize)_ commands a human runs interactively; an agent reads it only to point a user at one.
 
 A section may have **subsections**, read with `endless guide <section>/<sub>`. They go one level deep, a section has at most seven, and each is named in its parent section at the point where it applies — this index does not list them.

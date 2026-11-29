@@ -16,9 +16,9 @@ type Floor struct {
 	// Requirer is the module path of the go.mod that holds the require.
 	Requirer string `json:"requirer"`
 	// GoMod is that go.mod, relative to the scanned root.
-	GoMod    string `json:"go_mod"`
-	Path     string `json:"path"`
-	Version  string `json:"version"`
+	GoMod   string `json:"go_mod"`
+	Path    string `json:"path"`
+	Version string `json:"version"`
 	// State is StateReplaced when the requiring go.mod replaces the require,
 	// else the same as Upstream.
 	State State `json:"state"`
@@ -99,7 +99,9 @@ func Floors(args FloorsArgs) (floors []Floor, err error) {
 	})
 
 	for _, f := range floors {
-		pending = append(pending, module.Version{Path: f.Path, Version: f.Version})
+		if f.Version != placeholderVersion {
+			pending = append(pending, module.Version{Path: f.Path, Version: f.Version})
+		}
 	}
 	missing, err = resolve(pending)
 	if err != nil {
@@ -111,7 +113,10 @@ func Floors(args FloorsArgs) (floors []Floor, err error) {
 		for i := range floors {
 			f := &floors[i]
 			f.Upstream = StatePublished
-			if missing[f.Path+"@"+f.Version] != "" {
+			switch {
+			case f.Version == placeholderVersion:
+				f.Upstream = StatePlaceholder
+			case missing[f.Path+"@"+f.Version] != "":
 				f.Upstream, f.Detail = classify(repo, tags, f.Path, f.Version)
 			}
 			f.State = f.Upstream

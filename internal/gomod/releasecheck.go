@@ -56,8 +56,8 @@ type Readiness struct {
 	Proposal *Proposal `json:"proposal,omitempty"`
 	// Tests is empty when --no-test was given, or when an earlier check
 	// failed: a release that is refused anyway is not worth a test run.
-	Tests       []TestRun `json:"tests"`
-	TestsSkipped string   `json:"tests_skipped,omitempty"`
+	Tests        []TestRun `json:"tests"`
+	TestsSkipped string    `json:"tests_skipped,omitempty"`
 }
 
 // ReleaseArgs is what ReleaseCheck checks.

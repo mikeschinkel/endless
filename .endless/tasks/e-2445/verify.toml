@@ -1,0 +1,25 @@
+# ── DO NOT EDIT ─────────────────────────────────────────────────────
+# This suite belongs to E-2445 and records what was true when E-2445
+# landed. Edit it only if you ARE E-2445. If your change breaks a check
+# here, leave it alone — see .endless/tasks/CLAUDE.md.
+schema = 1
+task   = "E-2445"
+
+[[check]]
+name   = "gomod library and CLI: next-version, floors, release-check against temp git repos and a file GOPROXY (no network); endless-go registry"
+runner = "gotest"
+paths  = ["./internal/gomod/...", "./internal/gomodcmd/...", "./cmd/endless-go/..."]
+
+[[check]]
+name     = "endless-go usage lists the gomod group"
+sh       = "go run ./cmd/endless-go --help 2>&1"
+contains = "gomod          next-version|floors|release-check"
+
+[[check]]
+name     = "the guide reference documents the gomod commands"
+sh       = "grep -c -e 'endless-go gomod next-version' -e 'endless-go gomod floors' -e 'endless-go gomod release-check' docs/guide/reference.md"
+equals   = "3"
+
+[[check]]
+name   = "no gomod code runs git push, git fetch, creates a tag, or runs gh"
+sh     = '''! ls internal/gomod/*.go internal/gomodcmd/*.go | grep -v _test.go | xargs grep -hv '^[[:space:]]*//' | grep -E '"(push|fetch)"|"tag", ("(-[as]|[^-])|[a-z])|gh workflow''''

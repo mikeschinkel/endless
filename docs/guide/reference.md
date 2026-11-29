@@ -426,6 +426,76 @@ restore is destructive and aimed by hand.
 
 ---
 
+## Go module release checks (`endless-go gomod`)
+
+Three commands that check a Go module before it is released. They work on any
+Go repository, not only on an Endless project, and need no database: a
+repository's justfile calls `endless-go` directly. There is no `endless`
+wrapper. Results go to stdout, as text or with `--json`. A refusal goes to
+stderr and exits 1, so a recipe can gate on the exit code. **None of them tags,
+pushes or starts a release** — the user does that.
+
+| Command | What it answers |
+|---|---|
+| `endless-go gomod next-version [DIR] [--json]` | The module's next version, from its API diff since the previous tag |
+| `endless-go gomod floors MODULE [--root DIR] [--repo URL] [--json]` | Which go.mod files under DIR require MODULE (or a module nested under its path), at what version, and whether that version is published |
+| `endless-go gomod release-check [DIR] --version vX.Y.Z [--no-test] [--json]` | Whether DIR is ready to be tagged at that version |
+
+DIR defaults to the current directory and must hold a go.mod.
+
+**Tags** are found by directory prefix: `vX.Y.Z` for the module at the
+repository root, `<dir>/vX.Y.Z` for a module nested at `<dir>`. The previous
+tag is the highest release version. Prereleases do not count.
+
+**next-version** extracts the previous tag and HEAD from git (the whole
+repository, with `git archive`) and loads each with `GOWORK=off`. Your
+environment passes through unchanged, `GOEXPERIMENT` and `GOFLAGS` included.
+It then diffs the module's importable API with `golang.org/x/exp/apidiff`,
+leaving out internal and main packages, as `apidiff -m` does. Any incompatible
+change proposes a minor bump on v0 or a major bump on v1+. Anything else
+proposes a patch. A module with no tag proposes v0.1.0. It warns when a
+require crosses a 0.X boundary between the tag and HEAD, but the warning
+never changes the proposal. Uncommitted changes are not part of the diff, and
+it says so when there are any.
+
+**floors** walks every go.mod under `--root`. It skips `vendor`, `testdata`
+and directories whose names start with `.` or `_`, as the go command does.
+The Go module proxy (whatever `GOPROXY` names) decides whether a version is
+published. When the proxy has no such version, `git ls-remote` on the
+module's repository labels it either `tagged-not-resolvable` or
+`never-tagged`. The repository URL is `https://host/owner/name` for
+github.com, gitlab.com, bitbucket.org and codeberg.org, and
+`https://<module path>` elsewhere. `--repo URL` overrides it. A require the
+go.mod replaces shows as `replaced`, together with its upstream state. A
+replace binds only the module that declares it, so a replaced floor on a
+version that was never published still breaks every module that depends on
+it. `v0.0.0-00010101000000-000000000000`, the placeholder for a module that
+only a replace provides, is `placeholder`. floors exits 1 when any floor is
+unpublished.
+
+**release-check** lists every failure in one run. It refuses when:
+
+- the worktree is dirty
+- HEAD differs from origin's default branch (read with `git ls-remote`, so no
+  ref moves)
+- the module path differs from what origin's URL and the directory imply,
+  including `/vN` from v2 on
+- go.mod has any replace directive
+- any require is unpublished
+- `go mod tidy -diff` reports changes
+- the tag already exists locally or on origin
+- the version is not above the previous tag
+- the next version cannot be proposed
+
+If every one of those checks passes, it runs `go test ./...` with
+`GOWORK=off` in the module, and in `DIR/test` when that is a module of its
+own. `--no-test` skips the tests. It prints the next-version proposal and
+warns when `--version` differs from it. The Release workflow's own tests are
+still the final gate: a run on macOS cannot catch a failure that happens only
+on Linux.
+
+---
+
 ## File layout
 
 A quick map of the files and directories Endless manages.

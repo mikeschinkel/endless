@@ -28,6 +28,11 @@ const (
 	// StateReplaced: the requiring go.mod replaces it. That decides only how
 	// the requiring module builds itself; see Floor.Upstream.
 	StateReplaced State = "replaced"
+	// StatePlaceholder: the version is v0.0.0-00010101000000-000000000000, which
+	// the go command writes for a module that only a replace provides — a test
+	// module requiring the module beside it, say. It names no version and can
+	// never be published, so it is not a floor anyone can raise.
+	StatePlaceholder State = "placeholder"
 	// StateUnknown: the proxy does not resolve it and the repository could not
 	// be asked.
 	StateUnknown State = "unknown"
@@ -36,8 +41,11 @@ const (
 // Unpublished reports whether s is a version nobody else can build against.
 // StateReplaced is not an answer to that; ask Floor.Unpublished.
 func (s State) Unpublished() bool {
-	return s != StatePublished && s != StateReplaced
+	return s != StatePublished && s != StateReplaced && s != StatePlaceholder
 }
+
+// placeholderVersion is the zero pseudo-version; see StatePlaceholder.
+const placeholderVersion = "v0.0.0-00010101000000-000000000000"
 
 // resolve asks the go command which of mods the module proxy resolves. It is
 // one `go list -m -e` for all of them, run outside any module and with
