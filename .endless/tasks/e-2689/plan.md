@@ -7,7 +7,7 @@
 New Go package `internal/release` (the kind, the publisher and the validation) plus `internal/releasecmd` (CLI). It calls `internal/gomod` directly.
 
 **Project settings — no project release file.** Modules come from the repo's `go.mod` files and the kind is `go-module`. Tag prefixes follow `gomod`'s convention (`vX.Y.Z` at the root, `<dir>/vX.Y.Z` below it). The few real choices are scalar keys in project `.endless/config.json`, registered through an `internal/settings` provider:
-- the CI gate workflow (default `test.yml`; `off` disables it)
+- the test workflow (default `test.yml`); the gate has no off switch, since tests always run in the test workflow and never in the release workflow
 - the release workflow (default `release.yml`)
 - its version and description input names (default `version`, `description`)
 
@@ -25,7 +25,7 @@ New Go package `internal/release` (the kind, the publisher and the validation) p
 1. Reconcile first. If the tag exists on the remote, or a release run for this version is in flight, record or follow it instead of dispatching.
 2. Otherwise:
    - Run `gomod release-check --version … --no-test` and refuse on any failure.
-   - If the CI gate is on, require a successful run of the gate workflow for HEAD's commit.
+   - Require a successful test-workflow run on the newest commit at or before HEAD that touches anything outside `.endless/`. This is the same commit gomion's generated Release gate job (E-2695) checks, because Test skips pushes that change only `.endless/`.
    - Dispatch the release workflow with the version and description inputs.
    - Identify the run by workflow, event, head commit and creation time.
    - Follow the run to success or failure.
@@ -42,7 +42,7 @@ New Go package `internal/release` (the kind, the publisher and the validation) p
 5. Report ready, handing the user `endless project release E-NNNN` to run after the land.
 
 **Reference workflow.** Document a reference `release.yml` in the guide:
-- a first job that fails unless the gate workflow passed for the same commit
+- a gate job, as gomion's generated Release workflow has (E-2695), that fails unless the test workflow passed for that commit
 - the description passed through an environment variable, not pasted into `echo`
 
 **Credentials.** How `gh` gets its credentials is settled by E-2698, which blocks this task. The plan's credential handling follows that outcome.
