@@ -1,4 +1,1 @@
 2026-10-29 (from E-2490's planning): lefthook joins the tools this covers. E-2490 adds the Endless-Task trailer through a prepare-commit-msg Git hook and recommends lefthook as the hook manager when a repo has none; Mike asked that whatever installs tmux and the other prerequisites install lefthook too.
-
-
-2026-11-29 (from go-tealeaves E-2709): on Linux, one of `xclip`, `xsel` or `wl-clipboard` joins the tools this covers. E-2709 moves go-tealeaves' teatext to `github.com/atotto/clipboard`, which needs no cgo or X11 headers to build but shells out to one of those three to copy and paste. Endless uses teatext through E-1629's TextEditModel (first consumer: `endless notes edit`), so without one installed, copy and paste there fail on Linux. macOS needs nothing (pbcopy and pbpaste ship with it).
