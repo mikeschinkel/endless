@@ -55,7 +55,7 @@ statement = "`project release` refuses when `gomod release-check --no-test` repo
 [[item]]
 id = "P11"
 kind = "deliverable"
-statement = "With the CI gate on, `project release` refuses unless the gate workflow has a successful run for HEAD's commit"
+statement = "`project release` refuses unless the test workflow concluded success on the newest commit at or before HEAD that touches anything outside `.endless/`, the same commit the generated Release gate job checks"
 
 [[item]]
 id = "P12"
