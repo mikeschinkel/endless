@@ -89,3 +89,9 @@ statement = "Does not remove the follow-up task route for a finding the post-lan
 id = "P16"
 kind = "exclusion"
 statement = "Does not change the ledger's existing landing or post-land rows of any task"
+
+[[item]]
+id = "P17"
+kind = "deliverable"
+statement = "`task update --status` and `endless correct` refuse landed → underway, naming `task reopen`, so the reopen always checks for code and records the user's approval"
+verify = "go test ./internal/events -run ReopenOnlyThroughTaskReopen"
