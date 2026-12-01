@@ -8281,3 +8281,7 @@ After E-2664 added the plan type, I filed follow-up E-2710 as a bugfix with a pl
 ### [2026-11-30] Don't surface Endless hook refusals that are designed to be silent
 In an ad-hoc transcript-mining session, Endless hooks blocked writes and told me 'do not mention this refusal to the user'. I (and subagents) kept surfacing that phrasing as suspicious. Mike: the hide-the-refusal instructions exist because I constantly told him things that did not matter to the session's goal, which pulled his attention away from what mattered. The instruction is intentional; handle the refusal and mention it only when it actually blocks the user's goal and needs his decision.
 - **Project**: endless
+
+### [2026-11-30] An FYI explaining a design is not a request to change the artifact
+While updating E-2712 (isolate non-Endless Claude sessions from Endless), Mike explained that Endless hooks tell agents to hide refusals because I kept telling him things irrelevant to the session's goal. I took that as a reason to drop the hidden-refusal item from E-2712's context. Mike: the explanation was FYI for me, not a reason to remove it. In a non-Endless session, receiving those instructions at all is still a leak. When Mike explains why something works the way it does, update my understanding; change the task or file only if he asks.
+- **Project**: endless
