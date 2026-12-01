@@ -80,3 +80,9 @@ statement = "Does not change E-2709's go.mod or go.sum files or any go-tealeaves
 id = "P14"
 kind = "exclusion"
 statement = "Does not change the row's behavior when the main checkout root has a go.work (it still emits no rows)"
+
+[[item]]
+id = "P15"
+kind = "deliverable"
+statement = "The tasks rules (internal/shipped/templates/tasks-rules.md.tmpl and its shipped copy .endless/tasks/CLAUDE.md) describe the in-repo/out-of-repo split of the go.mod row's replace re-rooting"
+verify = "grep in both files"
