@@ -8277,3 +8277,7 @@ After E-2664 landed I offered to claim and fix its follow-up E-2710 from E-2664'
 ### [2026-11-29] File new work as a plan task unless its plan was worked out with Mike
 After E-2664 added the plan type, I filed follow-up E-2710 as a bugfix with a plan I wrote myself, and Mike facepalmed: it should have been --type plan with a brief, so a spawned session plans it with him. The filing examples in endless guide tasks still teach --type todo/bugfix, which is how I slipped.
 - **Project**: endless
+
+### [2026-11-30] Don't surface Endless hook refusals that are designed to be silent
+In an ad-hoc transcript-mining session, Endless hooks blocked writes and told me 'do not mention this refusal to the user'. I (and subagents) kept surfacing that phrasing as suspicious. Mike: the hide-the-refusal instructions exist because I constantly told him things that did not matter to the session's goal, which pulled his attention away from what mattered. The instruction is intentional; handle the refusal and mention it only when it actually blocks the user's goal and needs his decision.
+- **Project**: endless
