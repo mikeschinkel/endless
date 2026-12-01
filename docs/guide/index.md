@@ -230,7 +230,8 @@ When task A is blocked by task B (`endless task block A --by B`):
 - B in `confirmed`, `assumed` or `completed` → A is **unblocked**.
 - B in `declined` or `obsolete` → A is **unblocked**.
 
-In `task show`, blocking relations appear in the **This task:** section, where each row opens with a directional phrase that names what the current task does: a `Blocked by:` row points to a task that blocks this one, a `Blocks:` row points to a task this one blocks, each tagged with the related task's `[status]` — which tells you whether a blocker is still active (e.g. `unverified`, `unreviewed`) or resolved (`confirmed`/`assumed`/`completed`).
+{{if .releases}}A `release` task is gated the same way by every task that `ships_in` it: it cannot start until they are all finished. This project releases, so new `now` work joins the open release automatically; see **Release tasks** in `endless guide tasks`.
+{{end}}In `task show`, blocking relations appear in the **This task:** section, where each row opens with a directional phrase that names what the current task does: a `Blocked by:` row points to a task that blocks this one, a `Blocks:` row points to a task this one blocks, each tagged with the related task's `[status]` — which tells you whether a blocker is still active (e.g. `unverified`, `unreviewed`) or resolved (`confirmed`/`assumed`/`completed`).
 
 ## Common patterns
 
