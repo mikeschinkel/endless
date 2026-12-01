@@ -8301,3 +8301,7 @@ In E-2713's /whats-left I filed ED-1690 ('post-land code goes back onto the same
 ### [2026-12-01] Test a verify check's passing case before handing over the suite
 On E-2714 I wrote a verify.toml sh check 'git diff ... | grep -c tealeaves' with equals = "0" and handed the suite to Mike without running it. grep -c prints 0 but exits 1 on zero matches, so the check failed exactly when the branch was clean, and Mike's verify run failed. Before handing over the verify command, run each new sh check by hand once (sh -c '<cmd>'; echo $?) to confirm it passes on the good state, and use '! ... | grep pattern' for 'no match' checks.
 - **Project**: endless
+
+### [2026-12-01] Reconcile again after any code change made after handing over a verify
+Working E-2687, a land failed on a rebase conflict. I rebased, fixed it, committed, and handed Mike the verify command again without reconciling, so task verify refused: the code changed since the last reconciliation. Mike said I always forget this on a second verify. The reason: once the task sits at unverified (or the system resets it there from unlanded), my own status change never passes through the reconcile gate, so nothing stops me. Any commit after the reconciliation (a rebase, a conflict fix, a regenerated file) needs revisit -> reconcile (answer_holds with a reason for answered items) -> underway -> unverified before I hand over the verify command.
+- **Project**: endless
