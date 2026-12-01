@@ -1,0 +1,1 @@
+Raised by Mike on 2026-12-01 while reconciling E-2711, about EQ-373: the refusal in require_post_land_fingerprint (src/endless/plan_items.py) and 'Code means a follow-up task' in docs/guide/tasks/post-land.md.
