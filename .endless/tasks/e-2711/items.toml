@@ -128,4 +128,4 @@ statement = "Does not change the claim, spawn or approve gates"
 [[item]]
 id = "P24"
 kind = "deliverable"
-statement = "The post-land reconcile refusal in plan_items.py that tells an agent to file a follow-up shows task add with --plan-file and ratings"
+statement = "The post-land reconcile refusal in plan_items.py and the follow-up command in docs/guide/tasks/post-land.md show task add with --plan-file and ratings"
