@@ -8293,3 +8293,7 @@ While planning and doing E-2711 (steer unplanned work into plan tasks), I explai
 ### [2026-12-01] Show a concrete example, not a description, when a planning question rests on a scenario
 While planning E-2714 (gomodcheck re-rooting in-repo replace paths), I asked Mike a question about a hypothetical case (an in-repo replace target missing from the worktree) described only in prose. Mike could not picture it and said he needs to see an example, not a description of one. When a question or a bug depends on a scenario, show it: real file contents, the command, and its output, preferably from the actual repo. Also say plainly whether the fix is just for the task that hit it or general. Mike also said that for this kind of question (Go replace directives), Endless should steer users toward sensible replace use rather than accommodate odd setups.
 - **Project**: endless
+
+### [2026-12-01] A task's own brief is not a decision made this session
+In E-2713's /whats-left I filed ED-1690 ('post-land code goes back onto the same task through a user-approved reopen'), but E-2713's brief already specified reopening the same task. That fails the decision test 'did Mike make it this session, and not the task's own plan?' Mike asked whether it was architecture or documentation of E-2713; it was documentation. Before filing a decision at session end, check the claim against the task's brief and plan: if the task already specified the direction, it is implementation, not a decision.
+- **Project**: endless
