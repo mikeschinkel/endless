@@ -1,0 +1,3362 @@
+{
+  "reportFormat": "CTRF",
+  "specVersion": "0.2.0",
+  "results": {
+    "tool": {
+      "name": "endless"
+    },
+    "summary": {
+      "tests": 304,
+      "passed": 304,
+      "failed": 0,
+      "skipped": 0,
+      "pending": 0,
+      "other": 0,
+      "start": 1796090477808,
+      "stop": 1796090478972
+    },
+    "tests": [
+      {
+        "name": "go.mod is tidy without go.work",
+        "status": "passed",
+        "duration": 0,
+        "labels": {
+          "check": "go.mod is tidy without go.work"
+        }
+      },
+      {
+        "name": "TestParse_AcceptsKnownSlugs",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/tasktype"
+        ],
+        "labels": {
+          "check": "Go: every type has its own non-empty letter; plan shows as P; empty or unknown slug shows as T"
+        }
+      },
+      {
+        "name": "TestParse_AcceptsLegacyAliases",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/tasktype"
+        ],
+        "labels": {
+          "check": "Go: every type has its own non-empty letter; plan shows as P; empty or unknown slug shows as T"
+        }
+      },
+      {
+        "name": "TestParse_RejectsUnknown",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/tasktype"
+        ],
+        "labels": {
+          "check": "Go: every type has its own non-empty letter; plan shows as P; empty or unknown slug shows as T"
+        }
+      },
+      {
+        "name": "TestTaskType_StringRoundTrip",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/tasktype"
+        ],
+        "labels": {
+          "check": "Go: every type has its own non-empty letter; plan shows as P; empty or unknown slug shows as T"
+        }
+      },
+      {
+        "name": "TestAll_HasExpectedCount",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/tasktype"
+        ],
+        "labels": {
+          "check": "Go: every type has its own non-empty letter; plan shows as P; empty or unknown slug shows as T"
+        }
+      },
+      {
+        "name": "TestVerifyIntegrity_OK",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/tasktype"
+        ],
+        "labels": {
+          "check": "Go: every type has its own non-empty letter; plan shows as P; empty or unknown slug shows as T"
+        }
+      },
+      {
+        "name": "TestVerifyIntegrity_MissingEnumRow",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/tasktype"
+        ],
+        "labels": {
+          "check": "Go: every type has its own non-empty letter; plan shows as P; empty or unknown slug shows as T"
+        }
+      },
+      {
+        "name": "TestVerifyIntegrity_SlugMismatch",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/tasktype"
+        ],
+        "labels": {
+          "check": "Go: every type has its own non-empty letter; plan shows as P; empty or unknown slug shows as T"
+        }
+      },
+      {
+        "name": "TestVerifyIntegrity_LabelMismatch",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/tasktype"
+        ],
+        "labels": {
+          "check": "Go: every type has its own non-empty letter; plan shows as P; empty or unknown slug shows as T"
+        }
+      },
+      {
+        "name": "TestVerifyIntegrity_UnknownTableRow",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/tasktype"
+        ],
+        "labels": {
+          "check": "Go: every type has its own non-empty letter; plan shows as P; empty or unknown slug shows as T"
+        }
+      },
+      {
+        "name": "TestAutoSpawnable",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/tasktype"
+        ],
+        "labels": {
+          "check": "Go: every type has its own non-empty letter; plan shows as P; empty or unknown slug shows as T"
+        }
+      },
+      {
+        "name": "TestVerifyIntegrity_AutoSpawnableMismatch",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/tasktype"
+        ],
+        "labels": {
+          "check": "Go: every type has its own non-empty letter; plan shows as P; empty or unknown slug shows as T"
+        }
+      },
+      {
+        "name": "TestLandProperties",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/tasktype"
+        ],
+        "labels": {
+          "check": "Go: every type has its own non-empty letter; plan shows as P; empty or unknown slug shows as T"
+        }
+      },
+      {
+        "name": "TestVerifyIntegrity_LandPropertyMismatch/lands",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/tasktype"
+        ],
+        "labels": {
+          "check": "Go: every type has its own non-empty letter; plan shows as P; empty or unknown slug shows as T"
+        }
+      },
+      {
+        "name": "TestVerifyIntegrity_LandPropertyMismatch/requires_verify_suite",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/tasktype"
+        ],
+        "labels": {
+          "check": "Go: every type has its own non-empty letter; plan shows as P; empty or unknown slug shows as T"
+        }
+      },
+      {
+        "name": "TestVerifyIntegrity_LandPropertyMismatch/settles_on_land",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/tasktype"
+        ],
+        "labels": {
+          "check": "Go: every type has its own non-empty letter; plan shows as P; empty or unknown slug shows as T"
+        }
+      },
+      {
+        "name": "TestVerifyIntegrity_LandPropertyMismatch",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/tasktype"
+        ],
+        "labels": {
+          "check": "Go: every type has its own non-empty letter; plan shows as P; empty or unknown slug shows as T"
+        }
+      },
+      {
+        "name": "TestPlanTarget",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/tasktype"
+        ],
+        "labels": {
+          "check": "Go: every type has its own non-empty letter; plan shows as P; empty or unknown slug shows as T"
+        }
+      },
+      {
+        "name": "TestLetter_NonEmptyAndDistinct",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/tasktype"
+        ],
+        "labels": {
+          "check": "Go: every type has its own non-empty letter; plan shows as P; empty or unknown slug shows as T"
+        }
+      },
+      {
+        "name": "TestGlyphsAreSingleWidth",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/taskrow"
+        ],
+        "labels": {
+          "check": "Go: every type has its own non-empty letter; plan shows as P; empty or unknown slug shows as T"
+        }
+      },
+      {
+        "name": "TestGlyphsAreDistinct",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/taskrow"
+        ],
+        "labels": {
+          "check": "Go: every type has its own non-empty letter; plan shows as P; empty or unknown slug shows as T"
+        }
+      },
+      {
+        "name": "TestClassify",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/taskrow"
+        ],
+        "labels": {
+          "check": "Go: every type has its own non-empty letter; plan shows as P; empty or unknown slug shows as T"
+        }
+      },
+      {
+        "name": "TestPrefixIsFixedWidth",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/taskrow"
+        ],
+        "labels": {
+          "check": "Go: every type has its own non-empty letter; plan shows as P; empty or unknown slug shows as T"
+        }
+      },
+      {
+        "name": "TestFitLegend",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/taskrow"
+        ],
+        "labels": {
+          "check": "Go: every type has its own non-empty letter; plan shows as P; empty or unknown slug shows as T"
+        }
+      },
+      {
+        "name": "TestAnchorTrackerReresolvesUntilFocalAppears",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/sessionstatuscmd"
+        ],
+        "labels": {
+          "check": "Go: every type has its own non-empty letter; plan shows as P; empty or unknown slug shows as T"
+        }
+      },
+      {
+        "name": "TestAnchorTrackerFreezesAfterFirstHit",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/sessionstatuscmd"
+        ],
+        "labels": {
+          "check": "Go: every type has its own non-empty letter; plan shows as P; empty or unknown slug shows as T"
+        }
+      },
+      {
+        "name": "TestAnchorTrackerUpdatesWholeSetOnTheSameTick",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/sessionstatuscmd"
+        ],
+        "labels": {
+          "check": "Go: every type has its own non-empty letter; plan shows as P; empty or unknown slug shows as T"
+        }
+      },
+      {
+        "name": "TestAnchorTrackerKeepsResolvingEmittingSessionWhileUnanchored",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/sessionstatuscmd"
+        ],
+        "labels": {
+          "check": "Go: every type has its own non-empty letter; plan shows as P; empty or unknown slug shows as T"
+        }
+      },
+      {
+        "name": "TestAnchorTrackerResolverErrorIsNonFatal",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/sessionstatuscmd"
+        ],
+        "labels": {
+          "check": "Go: every type has its own non-empty letter; plan shows as P; empty or unknown slug shows as T"
+        }
+      },
+      {
+        "name": "TestAnchorTrackerStartsWithTheClaimBindHint",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/sessionstatuscmd"
+        ],
+        "labels": {
+          "check": "Go: every type has its own non-empty letter; plan shows as P; empty or unknown slug shows as T"
+        }
+      },
+      {
+        "name": "TestMonitorFrameRendersRowsOnceFocalAppears",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/sessionstatuscmd"
+        ],
+        "labels": {
+          "check": "Go: every type has its own non-empty letter; plan shows as P; empty or unknown slug shows as T"
+        }
+      },
+      {
+        "name": "TestColorize_DimsNonActionableRows/in-flight_row",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/sessionstatuscmd"
+        ],
+        "labels": {
+          "check": "Go: every type has its own non-empty letter; plan shows as P; empty or unknown slug shows as T"
+        }
+      },
+      {
+        "name": "TestColorize_DimsNonActionableRows/in-flight_urgent_row",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/sessionstatuscmd"
+        ],
+        "labels": {
+          "check": "Go: every type has its own non-empty letter; plan shows as P; empty or unknown slug shows as T"
+        }
+      },
+      {
+        "name": "TestColorize_DimsNonActionableRows/parent_row",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/sessionstatuscmd"
+        ],
+        "labels": {
+          "check": "Go: every type has its own non-empty letter; plan shows as P; empty or unknown slug shows as T"
+        }
+      },
+      {
+        "name": "TestColorize_DimsNonActionableRows/urgent_parent_row",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/sessionstatuscmd"
+        ],
+        "labels": {
+          "check": "Go: every type has its own non-empty letter; plan shows as P; empty or unknown slug shows as T"
+        }
+      },
+      {
+        "name": "TestColorize_DimsNonActionableRows/unsettled_in-flight_row_still_dims",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/sessionstatuscmd"
+        ],
+        "labels": {
+          "check": "Go: every type has its own non-empty letter; plan shows as P; empty or unknown slug shows as T"
+        }
+      },
+      {
+        "name": "TestColorize_DimsNonActionableRows/unsettled_parent_row_still_dims",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/sessionstatuscmd"
+        ],
+        "labels": {
+          "check": "Go: every type has its own non-empty letter; plan shows as P; empty or unknown slug shows as T"
+        }
+      },
+      {
+        "name": "TestColorize_DimsNonActionableRows/unsettled_later_row_keeps_E-1707's_veto",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/sessionstatuscmd"
+        ],
+        "labels": {
+          "check": "Go: every type has its own non-empty letter; plan shows as P; empty or unknown slug shows as T"
+        }
+      },
+      {
+        "name": "TestColorize_DimsNonActionableRows/verify_row_stays_bright",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/sessionstatuscmd"
+        ],
+        "labels": {
+          "check": "Go: every type has its own non-empty letter; plan shows as P; empty or unknown slug shows as T"
+        }
+      },
+      {
+        "name": "TestColorize_DimsNonActionableRows/board's_own_task",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/sessionstatuscmd"
+        ],
+        "labels": {
+          "check": "Go: every type has its own non-empty letter; plan shows as P; empty or unknown slug shows as T"
+        }
+      },
+      {
+        "name": "TestColorize_DimsNonActionableRows/urgent_board_task_stays_bold",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/sessionstatuscmd"
+        ],
+        "labels": {
+          "check": "Go: every type has its own non-empty letter; plan shows as P; empty or unknown slug shows as T"
+        }
+      },
+      {
+        "name": "TestColorize_DimsNonActionableRows/plain_urgent_row_stays_bold",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/sessionstatuscmd"
+        ],
+        "labels": {
+          "check": "Go: every type has its own non-empty letter; plan shows as P; empty or unknown slug shows as T"
+        }
+      },
+      {
+        "name": "TestColorize_DimsNonActionableRows",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/sessionstatuscmd"
+        ],
+        "labels": {
+          "check": "Go: every type has its own non-empty letter; plan shows as P; empty or unknown slug shows as T"
+        }
+      },
+      {
+        "name": "TestIDField_HighlightLiftsOutOfDim",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/sessionstatuscmd"
+        ],
+        "labels": {
+          "check": "Go: every type has its own non-empty letter; plan shows as P; empty or unknown slug shows as T"
+        }
+      },
+      {
+        "name": "TestIDField_Spawnable",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/sessionstatuscmd"
+        ],
+        "labels": {
+          "check": "Go: every type has its own non-empty letter; plan shows as P; empty or unknown slug shows as T"
+        }
+      },
+      {
+        "name": "TestHighlightPrecedence",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/sessionstatuscmd"
+        ],
+        "labels": {
+          "check": "Go: every type has its own non-empty letter; plan shows as P; empty or unknown slug shows as T"
+        }
+      },
+      {
+        "name": "TestRender_SpawnableLegend",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/sessionstatuscmd"
+        ],
+        "labels": {
+          "check": "Go: every type has its own non-empty letter; plan shows as P; empty or unknown slug shows as T"
+        }
+      },
+      {
+        "name": "TestDuplicatesNote_TerminalGate",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/sessionstatuscmd"
+        ],
+        "labels": {
+          "check": "Go: every type has its own non-empty letter; plan shows as P; empty or unknown slug shows as T"
+        }
+      },
+      {
+        "name": "TestDuplicatesNote_Formatting/none",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/sessionstatuscmd"
+        ],
+        "labels": {
+          "check": "Go: every type has its own non-empty letter; plan shows as P; empty or unknown slug shows as T"
+        }
+      },
+      {
+        "name": "TestDuplicatesNote_Formatting/one",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/sessionstatuscmd"
+        ],
+        "labels": {
+          "check": "Go: every type has its own non-empty letter; plan shows as P; empty or unknown slug shows as T"
+        }
+      },
+      {
+        "name": "TestDuplicatesNote_Formatting/two",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/sessionstatuscmd"
+        ],
+        "labels": {
+          "check": "Go: every type has its own non-empty letter; plan shows as P; empty or unknown slug shows as T"
+        }
+      },
+      {
+        "name": "TestDuplicatesNote_Formatting",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/sessionstatuscmd"
+        ],
+        "labels": {
+          "check": "Go: every type has its own non-empty letter; plan shows as P; empty or unknown slug shows as T"
+        }
+      },
+      {
+        "name": "TestStatusNotesCompose",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/sessionstatuscmd"
+        ],
+        "labels": {
+          "check": "Go: every type has its own non-empty letter; plan shows as P; empty or unknown slug shows as T"
+        }
+      },
+      {
+        "name": "TestRenderDuplicatesNote",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/sessionstatuscmd"
+        ],
+        "labels": {
+          "check": "Go: every type has its own non-empty letter; plan shows as P; empty or unknown slug shows as T"
+        }
+      },
+      {
+        "name": "TestJSONDuplicatesUngated",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/sessionstatuscmd"
+        ],
+        "labels": {
+          "check": "Go: every type has its own non-empty letter; plan shows as P; empty or unknown slug shows as T"
+        }
+      },
+      {
+        "name": "TestRenderFaultRow_AppearsWhenIncidentsAreOpen",
+        "status": "passed",
+        "duration": 50,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/sessionstatuscmd"
+        ],
+        "labels": {
+          "check": "Go: every type has its own non-empty letter; plan shows as P; empty or unknown slug shows as T"
+        }
+      },
+      {
+        "name": "TestRenderFaultRow_StaysMachineWide",
+        "status": "passed",
+        "duration": 50,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/sessionstatuscmd"
+        ],
+        "labels": {
+          "check": "Go: every type has its own non-empty letter; plan shows as P; empty or unknown slug shows as T"
+        }
+      },
+      {
+        "name": "TestRenderFaultRow_SilentWhenNothingIsOpen",
+        "status": "passed",
+        "duration": 40,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/sessionstatuscmd"
+        ],
+        "labels": {
+          "check": "Go: every type has its own non-empty letter; plan shows as P; empty or unknown slug shows as T"
+        }
+      },
+      {
+        "name": "TestRenderFaultRow_SilentWhenClearedEvenThoughHistoryRemains",
+        "status": "passed",
+        "duration": 40,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/sessionstatuscmd"
+        ],
+        "labels": {
+          "check": "Go: every type has its own non-empty letter; plan shows as P; empty or unknown slug shows as T"
+        }
+      },
+      {
+        "name": "TestRenderFaultRow_AppearsOnTheEmptyView",
+        "status": "passed",
+        "duration": 40,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/sessionstatuscmd"
+        ],
+        "labels": {
+          "check": "Go: every type has its own non-empty letter; plan shows as P; empty or unknown slug shows as T"
+        }
+      },
+      {
+        "name": "TestRenderFaultRow_ColorizesOnlyWhenColorIsEnabled",
+        "status": "passed",
+        "duration": 40,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/sessionstatuscmd"
+        ],
+        "labels": {
+          "check": "Go: every type has its own non-empty letter; plan shows as P; empty or unknown slug shows as T"
+        }
+      },
+      {
+        "name": "TestRenderFaultRow_SurvivesAnUnboundFaultStore",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/sessionstatuscmd"
+        ],
+        "labels": {
+          "check": "Go: every type has its own non-empty letter; plan shows as P; empty or unknown slug shows as T"
+        }
+      },
+      {
+        "name": "TestGraph_PlanExample",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/sessionstatuscmd"
+        ],
+        "labels": {
+          "check": "Go: every type has its own non-empty letter; plan shows as P; empty or unknown slug shows as T"
+        }
+      },
+      {
+        "name": "TestGraph_DiamondIsOneLine",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/sessionstatuscmd"
+        ],
+        "labels": {
+          "check": "Go: every type has its own non-empty letter; plan shows as P; empty or unknown slug shows as T"
+        }
+      },
+      {
+        "name": "TestGraph_GroupNeverOverstates",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/sessionstatuscmd"
+        ],
+        "labels": {
+          "check": "Go: every type has its own non-empty letter; plan shows as P; empty or unknown slug shows as T"
+        }
+      },
+      {
+        "name": "TestGraph_TwinBlockersShareALine",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/sessionstatuscmd"
+        ],
+        "labels": {
+          "check": "Go: every type has its own non-empty letter; plan shows as P; empty or unknown slug shows as T"
+        }
+      },
+      {
+        "name": "TestGraph_PrecedesRendersAdvisoryArrowAndOrdersFirst",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/sessionstatuscmd"
+        ],
+        "labels": {
+          "check": "Go: every type has its own non-empty letter; plan shows as P; empty or unknown slug shows as T"
+        }
+      },
+      {
+        "name": "TestGraph_BlocksWinsOverPrecedesOnOnePair",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/sessionstatuscmd"
+        ],
+        "labels": {
+          "check": "Go: every type has its own non-empty letter; plan shows as P; empty or unknown slug shows as T"
+        }
+      },
+      {
+        "name": "TestGraph_NoEdgesRendersNothing",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/sessionstatuscmd"
+        ],
+        "labels": {
+          "check": "Go: every type has its own non-empty letter; plan shows as P; empty or unknown slug shows as T"
+        }
+      },
+      {
+        "name": "TestGraph_TaskWithNoEdgeNeverAppears",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/sessionstatuscmd"
+        ],
+        "labels": {
+          "check": "Go: every type has its own non-empty letter; plan shows as P; empty or unknown slug shows as T"
+        }
+      },
+      {
+        "name": "TestGraph_ConflictOnlyTasksAppear",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/sessionstatuscmd"
+        ],
+        "labels": {
+          "check": "Go: every type has its own non-empty letter; plan shows as P; empty or unknown slug shows as T"
+        }
+      },
+      {
+        "name": "TestGraph_MutualConflictIsOneSetLine",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/sessionstatuscmd"
+        ],
+        "labels": {
+          "check": "Go: every type has its own non-empty letter; plan shows as P; empty or unknown slug shows as T"
+        }
+      },
+      {
+        "name": "TestGraph_ChainShapedConflictIsPairs",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/sessionstatuscmd"
+        ],
+        "labels": {
+          "check": "Go: every type has its own non-empty letter; plan shows as P; empty or unknown slug shows as T"
+        }
+      },
+      {
+        "name": "TestGraph_SetsOrderBySizeThenLowestIDThenPairs",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/sessionstatuscmd"
+        ],
+        "labels": {
+          "check": "Go: every type has its own non-empty letter; plan shows as P; empty or unknown slug shows as T"
+        }
+      },
+      {
+        "name": "TestGraph_CycleIsReportedNotTruncated",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/sessionstatuscmd"
+        ],
+        "labels": {
+          "check": "Go: every type has its own non-empty letter; plan shows as P; empty or unknown slug shows as T"
+        }
+      },
+      {
+        "name": "TestGraph_RepeatedIDDrawsAlikeInFlightBright",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/sessionstatuscmd"
+        ],
+        "labels": {
+          "check": "Go: every type has its own non-empty letter; plan shows as P; empty or unknown slug shows as T"
+        }
+      },
+      {
+        "name": "TestGraph_DimsLandedAndTerminalIDs/landed_todo_own_task",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/sessionstatuscmd"
+        ],
+        "labels": {
+          "check": "Go: every type has its own non-empty letter; plan shows as P; empty or unknown slug shows as T"
+        }
+      },
+      {
+        "name": "TestGraph_DimsLandedAndTerminalIDs/landed_but_still_open_(post-land_items)",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/sessionstatuscmd"
+        ],
+        "labels": {
+          "check": "Go: every type has its own non-empty letter; plan shows as P; empty or unknown slug shows as T"
+        }
+      },
+      {
+        "name": "TestGraph_DimsLandedAndTerminalIDs/completed_brainstorm_own_task,_never_lands",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/sessionstatuscmd"
+        ],
+        "labels": {
+          "check": "Go: every type has its own non-empty letter; plan shows as P; empty or unknown slug shows as T"
+        }
+      },
+      {
+        "name": "TestGraph_DimsLandedAndTerminalIDs/confirmed,_not_landed",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/sessionstatuscmd"
+        ],
+        "labels": {
+          "check": "Go: every type has its own non-empty letter; plan shows as P; empty or unknown slug shows as T"
+        }
+      },
+      {
+        "name": "TestGraph_DimsLandedAndTerminalIDs/declined",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/sessionstatuscmd"
+        ],
+        "labels": {
+          "check": "Go: every type has its own non-empty letter; plan shows as P; empty or unknown slug shows as T"
+        }
+      },
+      {
+        "name": "TestGraph_DimsLandedAndTerminalIDs/ready_own_task",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/sessionstatuscmd"
+        ],
+        "labels": {
+          "check": "Go: every type has its own non-empty letter; plan shows as P; empty or unknown slug shows as T"
+        }
+      },
+      {
+        "name": "TestGraph_DimsLandedAndTerminalIDs/unverified_still_needs_work",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/sessionstatuscmd"
+        ],
+        "labels": {
+          "check": "Go: every type has its own non-empty letter; plan shows as P; empty or unknown slug shows as T"
+        }
+      },
+      {
+        "name": "TestGraph_DimsLandedAndTerminalIDs/in_flight",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/sessionstatuscmd"
+        ],
+        "labels": {
+          "check": "Go: every type has its own non-empty letter; plan shows as P; empty or unknown slug shows as T"
+        }
+      },
+      {
+        "name": "TestGraph_DimsLandedAndTerminalIDs",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/sessionstatuscmd"
+        ],
+        "labels": {
+          "check": "Go: every type has its own non-empty letter; plan shows as P; empty or unknown slug shows as T"
+        }
+      },
+      {
+        "name": "TestGraph_WrapsAtArrowUnderFirstGroup",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/sessionstatuscmd"
+        ],
+        "labels": {
+          "check": "Go: every type has its own non-empty letter; plan shows as P; empty or unknown slug shows as T"
+        }
+      },
+      {
+        "name": "TestGraph_GroupIsNeverSplit",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/sessionstatuscmd"
+        ],
+        "labels": {
+          "check": "Go: every type has its own non-empty letter; plan shows as P; empty or unknown slug shows as T"
+        }
+      },
+      {
+        "name": "TestGraph_ByteStableAcrossRenders",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/sessionstatuscmd"
+        ],
+        "labels": {
+          "check": "Go: every type has its own non-empty letter; plan shows as P; empty or unknown slug shows as T"
+        }
+      },
+      {
+        "name": "TestGraphSeeds_BrightUnlandedRowsAndOwnTask",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/sessionstatuscmd"
+        ],
+        "labels": {
+          "check": "Go: every type has its own non-empty letter; plan shows as P; empty or unknown slug shows as T"
+        }
+      },
+      {
+        "name": "TestGraphSeeds_OwnTaskAlways",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/sessionstatuscmd"
+        ],
+        "labels": {
+          "check": "Go: every type has its own non-empty letter; plan shows as P; empty or unknown slug shows as T"
+        }
+      },
+      {
+        "name": "TestGatherGraph_OwnTaskSeedsAndIsPassedAsOwn",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/sessionstatuscmd"
+        ],
+        "labels": {
+          "check": "Go: every type has its own non-empty letter; plan shows as P; empty or unknown slug shows as T"
+        }
+      },
+      {
+        "name": "TestGatherGraph_StewardedElsewherePrecedesPredecessorDrawn",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/sessionstatuscmd"
+        ],
+        "labels": {
+          "check": "Go: every type has its own non-empty letter; plan shows as P; empty or unknown slug shows as T"
+        }
+      },
+      {
+        "name": "TestGatherGraph_DetectedAndDeclaredConflicts",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/sessionstatuscmd"
+        ],
+        "labels": {
+          "check": "Go: every type has its own non-empty letter; plan shows as P; empty or unknown slug shows as T"
+        }
+      },
+      {
+        "name": "TestGatherGraph_OffListBlockerAndJSONParity",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/sessionstatuscmd"
+        ],
+        "labels": {
+          "check": "Go: every type has its own non-empty letter; plan shows as P; empty or unknown slug shows as T"
+        }
+      },
+      {
+        "name": "TestRenderFrame_GraphAfterHiddenFooter",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/sessionstatuscmd"
+        ],
+        "labels": {
+          "check": "Go: every type has its own non-empty letter; plan shows as P; empty or unknown slug shows as T"
+        }
+      },
+      {
+        "name": "TestHiddenGlyphWidth",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/sessionstatuscmd"
+        ],
+        "labels": {
+          "check": "Go: every type has its own non-empty letter; plan shows as P; empty or unknown slug shows as T"
+        }
+      },
+      {
+        "name": "TestRenderHidden_DefaultOmitsWithFooter",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/sessionstatuscmd"
+        ],
+        "labels": {
+          "check": "Go: every type has its own non-empty letter; plan shows as P; empty or unknown slug shows as T"
+        }
+      },
+      {
+        "name": "TestRenderHidden_NoFooterWhenNothingHidden",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/sessionstatuscmd"
+        ],
+        "labels": {
+          "check": "Go: every type has its own non-empty letter; plan shows as P; empty or unknown slug shows as T"
+        }
+      },
+      {
+        "name": "TestRenderHidden_ShowHiddenMarksRows",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/sessionstatuscmd"
+        ],
+        "labels": {
+          "check": "Go: every type has its own non-empty letter; plan shows as P; empty or unknown slug shows as T"
+        }
+      },
+      {
+        "name": "TestRenderHidden_OnlyHidden",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/sessionstatuscmd"
+        ],
+        "labels": {
+          "check": "Go: every type has its own non-empty letter; plan shows as P; empty or unknown slug shows as T"
+        }
+      },
+      {
+        "name": "TestRenderHidden_OnlyHiddenEmpty",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/sessionstatuscmd"
+        ],
+        "labels": {
+          "check": "Go: every type has its own non-empty letter; plan shows as P; empty or unknown slug shows as T"
+        }
+      },
+      {
+        "name": "TestRenderHidden_AllRowsHiddenStillFooters",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/sessionstatuscmd"
+        ],
+        "labels": {
+          "check": "Go: every type has its own non-empty letter; plan shows as P; empty or unknown slug shows as T"
+        }
+      },
+      {
+        "name": "TestRenderHidden_ColumnAlignment",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/sessionstatuscmd"
+        ],
+        "labels": {
+          "check": "Go: every type has its own non-empty letter; plan shows as P; empty or unknown slug shows as T"
+        }
+      },
+      {
+        "name": "TestApplyHiddenMode",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/sessionstatuscmd"
+        ],
+        "labels": {
+          "check": "Go: every type has its own non-empty letter; plan shows as P; empty or unknown slug shows as T"
+        }
+      },
+      {
+        "name": "TestRenderJSON_CarriesHiddenState",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/sessionstatuscmd"
+        ],
+        "labels": {
+          "check": "Go: every type has its own non-empty letter; plan shows as P; empty or unknown slug shows as T"
+        }
+      },
+      {
+        "name": "TestFrameLines/empty_frame",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/sessionstatuscmd"
+        ],
+        "labels": {
+          "check": "Go: every type has its own non-empty letter; plan shows as P; empty or unknown slug shows as T"
+        }
+      },
+      {
+        "name": "TestFrameLines/hint_only",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/sessionstatuscmd"
+        ],
+        "labels": {
+          "check": "Go: every type has its own non-empty letter; plan shows as P; empty or unknown slug shows as T"
+        }
+      },
+      {
+        "name": "TestFrameLines/legend_+_3_rows",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/sessionstatuscmd"
+        ],
+        "labels": {
+          "check": "Go: every type has its own non-empty letter; plan shows as P; empty or unknown slug shows as T"
+        }
+      },
+      {
+        "name": "TestFrameLines",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/sessionstatuscmd"
+        ],
+        "labels": {
+          "check": "Go: every type has its own non-empty letter; plan shows as P; empty or unknown slug shows as T"
+        }
+      },
+      {
+        "name": "TestPaneHeightForFrame/legend_+_6_rows_in_a_tall_window",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/sessionstatuscmd"
+        ],
+        "labels": {
+          "check": "Go: every type has its own non-empty letter; plan shows as P; empty or unknown slug shows as T"
+        }
+      },
+      {
+        "name": "TestPaneHeightForFrame/one_legend_+_one_row_is_an_exact_fit",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/sessionstatuscmd"
+        ],
+        "labels": {
+          "check": "Go: every type has its own non-empty letter; plan shows as P; empty or unknown slug shows as T"
+        }
+      },
+      {
+        "name": "TestPaneHeightForFrame/unknown_window_height_applies_no_cap",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/sessionstatuscmd"
+        ],
+        "labels": {
+          "check": "Go: every type has its own non-empty letter; plan shows as P; empty or unknown slug shows as T"
+        }
+      },
+      {
+        "name": "TestPaneHeightForFrame/long_frame_capped_at_80%_of_the_window",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/sessionstatuscmd"
+        ],
+        "labels": {
+          "check": "Go: every type has its own non-empty letter; plan shows as P; empty or unknown slug shows as T"
+        }
+      },
+      {
+        "name": "TestPaneHeightForFrame/cap_binds_before_the_frame_is_huge",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/sessionstatuscmd"
+        ],
+        "labels": {
+          "check": "Go: every type has its own non-empty letter; plan shows as P; empty or unknown slug shows as T"
+        }
+      },
+      {
+        "name": "TestPaneHeightForFrame/cap_never_falls_below_the_minimum",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/sessionstatuscmd"
+        ],
+        "labels": {
+          "check": "Go: every type has its own non-empty letter; plan shows as P; empty or unknown slug shows as T"
+        }
+      },
+      {
+        "name": "TestPaneHeightForFrame/hint-only_frame_holds_the_empty_height",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/sessionstatuscmd"
+        ],
+        "labels": {
+          "check": "Go: every type has its own non-empty letter; plan shows as P; empty or unknown slug shows as T"
+        }
+      },
+      {
+        "name": "TestPaneHeightForFrame/hint_+_fault_row_still_holds_the_empty_height",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/sessionstatuscmd"
+        ],
+        "labels": {
+          "check": "Go: every type has its own non-empty letter; plan shows as P; empty or unknown slug shows as T"
+        }
+      },
+      {
+        "name": "TestPaneHeightForFrame/empty_frame_holds_the_empty_height",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/sessionstatuscmd"
+        ],
+        "labels": {
+          "check": "Go: every type has its own non-empty letter; plan shows as P; empty or unknown slug shows as T"
+        }
+      },
+      {
+        "name": "TestPaneHeightForFrame/empty_height_still_yields_to_the_window_cap",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/sessionstatuscmd"
+        ],
+        "labels": {
+          "check": "Go: every type has its own non-empty letter; plan shows as P; empty or unknown slug shows as T"
+        }
+      },
+      {
+        "name": "TestPaneHeightForFrame",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/sessionstatuscmd"
+        ],
+        "labels": {
+          "check": "Go: every type has its own non-empty letter; plan shows as P; empty or unknown slug shows as T"
+        }
+      },
+      {
+        "name": "TestFitPaneToFrame_NoTmux",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/sessionstatuscmd"
+        ],
+        "labels": {
+          "check": "Go: every type has its own non-empty letter; plan shows as P; empty or unknown slug shows as T"
+        }
+      },
+      {
+        "name": "TestRelationGlyphWidths",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/sessionstatuscmd"
+        ],
+        "labels": {
+          "check": "Go: every type has its own non-empty letter; plan shows as P; empty or unknown slug shows as T"
+        }
+      },
+      {
+        "name": "TestSortRows_ReferencedSinksBelowEverything",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/sessionstatuscmd"
+        ],
+        "labels": {
+          "check": "Go: every type has its own non-empty letter; plan shows as P; empty or unknown slug shows as T"
+        }
+      },
+      {
+        "name": "TestSortRows_ProminenceIsOnlyATiebreak",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/sessionstatuscmd"
+        ],
+        "labels": {
+          "check": "Go: every type has its own non-empty letter; plan shows as P; empty or unknown slug shows as T"
+        }
+      },
+      {
+        "name": "TestSortRows_UnclassifiedRowsRankWithIncidental",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/sessionstatuscmd"
+        ],
+        "labels": {
+          "check": "Go: every type has its own non-empty letter; plan shows as P; empty or unknown slug shows as T"
+        }
+      },
+      {
+        "name": "TestRelationColumn_WidthOnDemand",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/sessionstatuscmd"
+        ],
+        "labels": {
+          "check": "Go: every type has its own non-empty letter; plan shows as P; empty or unknown slug shows as T"
+        }
+      },
+      {
+        "name": "TestRelationColumn_MarksQueuedAndReferenced",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/sessionstatuscmd"
+        ],
+        "labels": {
+          "check": "Go: every type has its own non-empty letter; plan shows as P; empty or unknown slug shows as T"
+        }
+      },
+      {
+        "name": "TestRelationColumn_MarksSpawned",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/sessionstatuscmd"
+        ],
+        "labels": {
+          "check": "Go: every type has its own non-empty letter; plan shows as P; empty or unknown slug shows as T"
+        }
+      },
+      {
+        "name": "TestSortRows_SpawnedIsDecidedWork",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/sessionstatuscmd"
+        ],
+        "labels": {
+          "check": "Go: every type has its own non-empty letter; plan shows as P; empty or unknown slug shows as T"
+        }
+      },
+      {
+        "name": "TestColorize_ReferencedDims",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/sessionstatuscmd"
+        ],
+        "labels": {
+          "check": "Go: every type has its own non-empty letter; plan shows as P; empty or unknown slug shows as T"
+        }
+      },
+      {
+        "name": "TestRenderJSON_CarriesRelation",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/sessionstatuscmd"
+        ],
+        "labels": {
+          "check": "Go: every type has its own non-empty letter; plan shows as P; empty or unknown slug shows as T"
+        }
+      },
+      {
+        "name": "TestClassify/focal_wins_over_status",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/sessionstatuscmd"
+        ],
+        "labels": {
+          "check": "Go: every type has its own non-empty letter; plan shows as P; empty or unknown slug shows as T"
+        }
+      },
+      {
+        "name": "TestClassify/parent_wins_over_in_flight",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/sessionstatuscmd"
+        ],
+        "labels": {
+          "check": "Go: every type has its own non-empty letter; plan shows as P; empty or unknown slug shows as T"
+        }
+      },
+      {
+        "name": "TestClassify/parent_wins_over_from",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/sessionstatuscmd"
+        ],
+        "labels": {
+          "check": "Go: every type has its own non-empty letter; plan shows as P; empty or unknown slug shows as T"
+        }
+      },
+      {
+        "name": "TestClassify/from_wins_over_in_flight",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/sessionstatuscmd"
+        ],
+        "labels": {
+          "check": "Go: every type has its own non-empty letter; plan shows as P; empty or unknown slug shows as T"
+        }
+      },
+      {
+        "name": "TestClassify/in_flight_wins_over_status",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/sessionstatuscmd"
+        ],
+        "labels": {
+          "check": "Go: every type has its own non-empty letter; plan shows as P; empty or unknown slug shows as T"
+        }
+      },
+      {
+        "name": "TestClassify/ready_with_no_plan_still_do",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/sessionstatuscmd"
+        ],
+        "labels": {
+          "check": "Go: every type has its own non-empty letter; plan shows as P; empty or unknown slug shows as T"
+        }
+      },
+      {
+        "name": "TestClassify/unplanned_is_plan",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/sessionstatuscmd"
+        ],
+        "labels": {
+          "check": "Go: every type has its own non-empty letter; plan shows as P; empty or unknown slug shows as T"
+        }
+      },
+      {
+        "name": "TestClassify/retired_untriaged_is_unknown",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/sessionstatuscmd"
+        ],
+        "labels": {
+          "check": "Go: every type has its own non-empty letter; plan shows as P; empty or unknown slug shows as T"
+        }
+      },
+      {
+        "name": "TestClassify/submitted_is_review_not_do",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/sessionstatuscmd"
+        ],
+        "labels": {
+          "check": "Go: every type has its own non-empty letter; plan shows as P; empty or unknown slug shows as T"
+        }
+      },
+      {
+        "name": "TestClassify/needs_plan_is_plan",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/sessionstatuscmd"
+        ],
+        "labels": {
+          "check": "Go: every type has its own non-empty letter; plan shows as P; empty or unknown slug shows as T"
+        }
+      },
+      {
+        "name": "TestClassify/revisit_folds_into_plan",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/sessionstatuscmd"
+        ],
+        "labels": {
+          "check": "Go: every type has its own non-empty letter; plan shows as P; empty or unknown slug shows as T"
+        }
+      },
+      {
+        "name": "TestClassify/verify",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/sessionstatuscmd"
+        ],
+        "labels": {
+          "check": "Go: every type has its own non-empty letter; plan shows as P; empty or unknown slug shows as T"
+        }
+      },
+      {
+        "name": "TestClassify/unverified_is_verify",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/sessionstatuscmd"
+        ],
+        "labels": {
+          "check": "Go: every type has its own non-empty letter; plan shows as P; empty or unknown slug shows as T"
+        }
+      },
+      {
+        "name": "TestClassify/underway_is_orphan",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/sessionstatuscmd"
+        ],
+        "labels": {
+          "check": "Go: every type has its own non-empty letter; plan shows as P; empty or unknown slug shows as T"
+        }
+      },
+      {
+        "name": "TestClassify/unrecognized_status_is_unknown",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/sessionstatuscmd"
+        ],
+        "labels": {
+          "check": "Go: every type has its own non-empty letter; plan shows as P; empty or unknown slug shows as T"
+        }
+      },
+      {
+        "name": "TestClassify/landed_ready_is_landed",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/sessionstatuscmd"
+        ],
+        "labels": {
+          "check": "Go: every type has its own non-empty letter; plan shows as P; empty or unknown slug shows as T"
+        }
+      },
+      {
+        "name": "TestClassify/landed_unverified_is_landed",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/sessionstatuscmd"
+        ],
+        "labels": {
+          "check": "Go: every type has its own non-empty letter; plan shows as P; empty or unknown slug shows as T"
+        }
+      },
+      {
+        "name": "TestClassify/landed_unplanned_is_landed",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/sessionstatuscmd"
+        ],
+        "labels": {
+          "check": "Go: every type has its own non-empty letter; plan shows as P; empty or unknown slug shows as T"
+        }
+      },
+      {
+        "name": "TestClassify/non-landed_ready_still_do",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/sessionstatuscmd"
+        ],
+        "labels": {
+          "check": "Go: every type has its own non-empty letter; plan shows as P; empty or unknown slug shows as T"
+        }
+      },
+      {
+        "name": "TestClassify/non-landed_underway_still_orphan",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/sessionstatuscmd"
+        ],
+        "labels": {
+          "check": "Go: every type has its own non-empty letter; plan shows as P; empty or unknown slug shows as T"
+        }
+      },
+      {
+        "name": "TestClassify/landed_in-flight_still_doing",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/sessionstatuscmd"
+        ],
+        "labels": {
+          "check": "Go: every type has its own non-empty letter; plan shows as P; empty or unknown slug shows as T"
+        }
+      },
+      {
+        "name": "TestClassify/confirmed_is_closed",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/sessionstatuscmd"
+        ],
+        "labels": {
+          "check": "Go: every type has its own non-empty letter; plan shows as P; empty or unknown slug shows as T"
+        }
+      },
+      {
+        "name": "TestClassify/assumed_is_closed",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/sessionstatuscmd"
+        ],
+        "labels": {
+          "check": "Go: every type has its own non-empty letter; plan shows as P; empty or unknown slug shows as T"
+        }
+      },
+      {
+        "name": "TestClassify/declined_is_closed",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/sessionstatuscmd"
+        ],
+        "labels": {
+          "check": "Go: every type has its own non-empty letter; plan shows as P; empty or unknown slug shows as T"
+        }
+      },
+      {
+        "name": "TestClassify/obsolete_is_closed",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/sessionstatuscmd"
+        ],
+        "labels": {
+          "check": "Go: every type has its own non-empty letter; plan shows as P; empty or unknown slug shows as T"
+        }
+      },
+      {
+        "name": "TestClassify/completed_is_closed",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/sessionstatuscmd"
+        ],
+        "labels": {
+          "check": "Go: every type has its own non-empty letter; plan shows as P; empty or unknown slug shows as T"
+        }
+      },
+      {
+        "name": "TestClassify/landed_confirmed_is_landed_not_closed",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/sessionstatuscmd"
+        ],
+        "labels": {
+          "check": "Go: every type has its own non-empty letter; plan shows as P; empty or unknown slug shows as T"
+        }
+      },
+      {
+        "name": "TestClassify/landed_completed_is_landed_not_closed",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/sessionstatuscmd"
+        ],
+        "labels": {
+          "check": "Go: every type has its own non-empty letter; plan shows as P; empty or unknown slug shows as T"
+        }
+      },
+      {
+        "name": "TestClassify/completed_research_is_shipped",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/sessionstatuscmd"
+        ],
+        "labels": {
+          "check": "Go: every type has its own non-empty letter; plan shows as P; empty or unknown slug shows as T"
+        }
+      },
+      {
+        "name": "TestClassify/completed_brainstorm_is_shipped",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/sessionstatuscmd"
+        ],
+        "labels": {
+          "check": "Go: every type has its own non-empty letter; plan shows as P; empty or unknown slug shows as T"
+        }
+      },
+      {
+        "name": "TestClassify/assumed_todo_with_no_landing_is_closed",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/sessionstatuscmd"
+        ],
+        "labels": {
+          "check": "Go: every type has its own non-empty letter; plan shows as P; empty or unknown slug shows as T"
+        }
+      },
+      {
+        "name": "TestClassify/landed_status_is_post-land",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/sessionstatuscmd"
+        ],
+        "labels": {
+          "check": "Go: every type has its own non-empty letter; plan shows as P; empty or unknown slug shows as T"
+        }
+      },
+      {
+        "name": "TestClassify/focal_confirmed_is_this",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/sessionstatuscmd"
+        ],
+        "labels": {
+          "check": "Go: every type has its own non-empty letter; plan shows as P; empty or unknown slug shows as T"
+        }
+      },
+      {
+        "name": "TestClassify/parent_obsolete_is_parent",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/sessionstatuscmd"
+        ],
+        "labels": {
+          "check": "Go: every type has its own non-empty letter; plan shows as P; empty or unknown slug shows as T"
+        }
+      },
+      {
+        "name": "TestClassify/from_declined_is_from",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/sessionstatuscmd"
+        ],
+        "labels": {
+          "check": "Go: every type has its own non-empty letter; plan shows as P; empty or unknown slug shows as T"
+        }
+      },
+      {
+        "name": "TestClassify/in-flight_completed_is_doing",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/sessionstatuscmd"
+        ],
+        "labels": {
+          "check": "Go: every type has its own non-empty letter; plan shows as P; empty or unknown slug shows as T"
+        }
+      },
+      {
+        "name": "TestClassify",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/sessionstatuscmd"
+        ],
+        "labels": {
+          "check": "Go: every type has its own non-empty letter; plan shows as P; empty or unknown slug shows as T"
+        }
+      },
+      {
+        "name": "TestTerminalStatusNeverUnknown/confirmed",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/sessionstatuscmd"
+        ],
+        "labels": {
+          "check": "Go: every type has its own non-empty letter; plan shows as P; empty or unknown slug shows as T"
+        }
+      },
+      {
+        "name": "TestTerminalStatusNeverUnknown/assumed",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/sessionstatuscmd"
+        ],
+        "labels": {
+          "check": "Go: every type has its own non-empty letter; plan shows as P; empty or unknown slug shows as T"
+        }
+      },
+      {
+        "name": "TestTerminalStatusNeverUnknown/declined",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/sessionstatuscmd"
+        ],
+        "labels": {
+          "check": "Go: every type has its own non-empty letter; plan shows as P; empty or unknown slug shows as T"
+        }
+      },
+      {
+        "name": "TestTerminalStatusNeverUnknown/obsolete",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/sessionstatuscmd"
+        ],
+        "labels": {
+          "check": "Go: every type has its own non-empty letter; plan shows as P; empty or unknown slug shows as T"
+        }
+      },
+      {
+        "name": "TestTerminalStatusNeverUnknown/completed",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/sessionstatuscmd"
+        ],
+        "labels": {
+          "check": "Go: every type has its own non-empty letter; plan shows as P; empty or unknown slug shows as T"
+        }
+      },
+      {
+        "name": "TestTerminalStatusNeverUnknown",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/sessionstatuscmd"
+        ],
+        "labels": {
+          "check": "Go: every type has its own non-empty letter; plan shows as P; empty or unknown slug shows as T"
+        }
+      },
+      {
+        "name": "TestActionIcons",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/sessionstatuscmd"
+        ],
+        "labels": {
+          "check": "Go: every type has its own non-empty letter; plan shows as P; empty or unknown slug shows as T"
+        }
+      },
+      {
+        "name": "TestSortRows",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/sessionstatuscmd"
+        ],
+        "labels": {
+          "check": "Go: every type has its own non-empty letter; plan shows as P; empty or unknown slug shows as T"
+        }
+      },
+      {
+        "name": "TestPhaseChar/next",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/sessionstatuscmd"
+        ],
+        "labels": {
+          "check": "Go: every type has its own non-empty letter; plan shows as P; empty or unknown slug shows as T"
+        }
+      },
+      {
+        "name": "TestPhaseChar/later",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/sessionstatuscmd"
+        ],
+        "labels": {
+          "check": "Go: every type has its own non-empty letter; plan shows as P; empty or unknown slug shows as T"
+        }
+      },
+      {
+        "name": "TestPhaseChar/maybe",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/sessionstatuscmd"
+        ],
+        "labels": {
+          "check": "Go: every type has its own non-empty letter; plan shows as P; empty or unknown slug shows as T"
+        }
+      },
+      {
+        "name": "TestPhaseChar/unknownphase",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/sessionstatuscmd"
+        ],
+        "labels": {
+          "check": "Go: every type has its own non-empty letter; plan shows as P; empty or unknown slug shows as T"
+        }
+      },
+      {
+        "name": "TestPhaseChar/terminal",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/sessionstatuscmd"
+        ],
+        "labels": {
+          "check": "Go: every type has its own non-empty letter; plan shows as P; empty or unknown slug shows as T"
+        }
+      },
+      {
+        "name": "TestPhaseChar/urgent",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/sessionstatuscmd"
+        ],
+        "labels": {
+          "check": "Go: every type has its own non-empty letter; plan shows as P; empty or unknown slug shows as T"
+        }
+      },
+      {
+        "name": "TestPhaseChar/now",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/sessionstatuscmd"
+        ],
+        "labels": {
+          "check": "Go: every type has its own non-empty letter; plan shows as P; empty or unknown slug shows as T"
+        }
+      },
+      {
+        "name": "TestPhaseChar",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/sessionstatuscmd"
+        ],
+        "labels": {
+          "check": "Go: every type has its own non-empty letter; plan shows as P; empty or unknown slug shows as T"
+        }
+      },
+      {
+        "name": "TestBlockField",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/sessionstatuscmd"
+        ],
+        "labels": {
+          "check": "Go: every type has its own non-empty letter; plan shows as P; empty or unknown slug shows as T"
+        }
+      },
+      {
+        "name": "TestUnsettledMark/unsettled_beats_everything",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/sessionstatuscmd"
+        ],
+        "labels": {
+          "check": "Go: every type has its own non-empty letter; plan shows as P; empty or unknown slug shows as T"
+        }
+      },
+      {
+        "name": "TestUnsettledMark/unsettled_outranks_a_landing",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/sessionstatuscmd"
+        ],
+        "labels": {
+          "check": "Go: every type has its own non-empty letter; plan shows as P; empty or unknown slug shows as T"
+        }
+      },
+      {
+        "name": "TestUnsettledMark/never_spawned",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/sessionstatuscmd"
+        ],
+        "labels": {
+          "check": "Go: every type has its own non-empty letter; plan shows as P; empty or unknown slug shows as T"
+        }
+      },
+      {
+        "name": "TestUnsettledMark/unplanned",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/sessionstatuscmd"
+        ],
+        "labels": {
+          "check": "Go: every type has its own non-empty letter; plan shows as P; empty or unknown slug shows as T"
+        }
+      },
+      {
+        "name": "TestUnsettledMark/claimed_but_empty",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/sessionstatuscmd"
+        ],
+        "labels": {
+          "check": "Go: every type has its own non-empty letter; plan shows as P; empty or unknown slug shows as T"
+        }
+      },
+      {
+        "name": "TestUnsettledMark/landed_mid-flight_and_still_underway",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/sessionstatuscmd"
+        ],
+        "labels": {
+          "check": "Go: every type has its own non-empty letter; plan shows as P; empty or unknown slug shows as T"
+        }
+      },
+      {
+        "name": "TestUnsettledMark/landed_bugfix_still_underway",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/sessionstatuscmd"
+        ],
+        "labels": {
+          "check": "Go: every type has its own non-empty letter; plan shows as P; empty or unknown slug shows as T"
+        }
+      },
+      {
+        "name": "TestUnsettledMark/revisit_after_a_land",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/sessionstatuscmd"
+        ],
+        "labels": {
+          "check": "Go: every type has its own non-empty letter; plan shows as P; empty or unknown slug shows as T"
+        }
+      },
+      {
+        "name": "TestUnsettledMark/revisit,_never_landed",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/sessionstatuscmd"
+        ],
+        "labels": {
+          "check": "Go: every type has its own non-empty letter; plan shows as P; empty or unknown slug shows as T"
+        }
+      },
+      {
+        "name": "TestUnsettledMark/declined",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/sessionstatuscmd"
+        ],
+        "labels": {
+          "check": "Go: every type has its own non-empty letter; plan shows as P; empty or unknown slug shows as T"
+        }
+      },
+      {
+        "name": "TestUnsettledMark/obsolete",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/sessionstatuscmd"
+        ],
+        "labels": {
+          "check": "Go: every type has its own non-empty letter; plan shows as P; empty or unknown slug shows as T"
+        }
+      },
+      {
+        "name": "TestUnsettledMark/unverified_and_landed",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/sessionstatuscmd"
+        ],
+        "labels": {
+          "check": "Go: every type has its own non-empty letter; plan shows as P; empty or unknown slug shows as T"
+        }
+      },
+      {
+        "name": "TestUnsettledMark/confirmed_and_landed",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/sessionstatuscmd"
+        ],
+        "labels": {
+          "check": "Go: every type has its own non-empty letter; plan shows as P; empty or unknown slug shows as T"
+        }
+      },
+      {
+        "name": "TestUnsettledMark/confirmed_with_no_landing_row",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/sessionstatuscmd"
+        ],
+        "labels": {
+          "check": "Go: every type has its own non-empty letter; plan shows as P; empty or unknown slug shows as T"
+        }
+      },
+      {
+        "name": "TestUnsettledMark/untyped_row_reads_as_code-bearing",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/sessionstatuscmd"
+        ],
+        "labels": {
+          "check": "Go: every type has its own non-empty letter; plan shows as P; empty or unknown slug shows as T"
+        }
+      },
+      {
+        "name": "TestUnsettledMark/research_unreviewed",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/sessionstatuscmd"
+        ],
+        "labels": {
+          "check": "Go: every type has its own non-empty letter; plan shows as P; empty or unknown slug shows as T"
+        }
+      },
+      {
+        "name": "TestUnsettledMark/research_completed",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/sessionstatuscmd"
+        ],
+        "labels": {
+          "check": "Go: every type has its own non-empty letter; plan shows as P; empty or unknown slug shows as T"
+        }
+      },
+      {
+        "name": "TestUnsettledMark/brainstorm_completed",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/sessionstatuscmd"
+        ],
+        "labels": {
+          "check": "Go: every type has its own non-empty letter; plan shows as P; empty or unknown slug shows as T"
+        }
+      },
+      {
+        "name": "TestUnsettledMark/research_underway",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/sessionstatuscmd"
+        ],
+        "labels": {
+          "check": "Go: every type has its own non-empty letter; plan shows as P; empty or unknown slug shows as T"
+        }
+      },
+      {
+        "name": "TestUnsettledMark/not_yet_computed",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/sessionstatuscmd"
+        ],
+        "labels": {
+          "check": "Go: every type has its own non-empty letter; plan shows as P; empty or unknown slug shows as T"
+        }
+      },
+      {
+        "name": "TestUnsettledMark/not_yet_computed_outranks_a_landing",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/sessionstatuscmd"
+        ],
+        "labels": {
+          "check": "Go: every type has its own non-empty letter; plan shows as P; empty or unknown slug shows as T"
+        }
+      },
+      {
+        "name": "TestUnsettledMark/not_yet_computed_outranks_the_unsettled_flag",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/sessionstatuscmd"
+        ],
+        "labels": {
+          "check": "Go: every type has its own non-empty letter; plan shows as P; empty or unknown slug shows as T"
+        }
+      },
+      {
+        "name": "TestUnsettledMark",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/sessionstatuscmd"
+        ],
+        "labels": {
+          "check": "Go: every type has its own non-empty letter; plan shows as P; empty or unknown slug shows as T"
+        }
+      },
+      {
+        "name": "TestUnsettledMarkOnEpicRows/children_reported,_nothing_outstanding",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/sessionstatuscmd"
+        ],
+        "labels": {
+          "check": "Go: every type has its own non-empty letter; plan shows as P; empty or unknown slug shows as T"
+        }
+      },
+      {
+        "name": "TestUnsettledMarkOnEpicRows/any_child_unsettled",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/sessionstatuscmd"
+        ],
+        "labels": {
+          "check": "Go: every type has its own non-empty letter; plan shows as P; empty or unknown slug shows as T"
+        }
+      },
+      {
+        "name": "TestUnsettledMarkOnEpicRows/no_child_reported",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/sessionstatuscmd"
+        ],
+        "labels": {
+          "check": "Go: every type has its own non-empty letter; plan shows as P; empty or unknown slug shows as T"
+        }
+      },
+      {
+        "name": "TestUnsettledMarkOnEpicRows/children's_verdicts_not_yet_known",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/sessionstatuscmd"
+        ],
+        "labels": {
+          "check": "Go: every type has its own non-empty letter; plan shows as P; empty or unknown slug shows as T"
+        }
+      },
+      {
+        "name": "TestUnsettledMarkOnEpicRows/an_epic's_own_completed_status_is_not_reported_work",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/sessionstatuscmd"
+        ],
+        "labels": {
+          "check": "Go: every type has its own non-empty letter; plan shows as P; empty or unknown slug shows as T"
+        }
+      },
+      {
+        "name": "TestUnsettledMarkOnEpicRows/a_todo_reads_its_own_landing,_not_descendants",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/sessionstatuscmd"
+        ],
+        "labels": {
+          "check": "Go: every type has its own non-empty letter; plan shows as P; empty or unknown slug shows as T"
+        }
+      },
+      {
+        "name": "TestUnsettledMarkOnEpicRows/an_epic's_own_landing_row_is_not_its_children's_work",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/sessionstatuscmd"
+        ],
+        "labels": {
+          "check": "Go: every type has its own non-empty letter; plan shows as P; empty or unknown slug shows as T"
+        }
+      },
+      {
+        "name": "TestUnsettledMarkOnEpicRows",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/sessionstatuscmd"
+        ],
+        "labels": {
+          "check": "Go: every type has its own non-empty letter; plan shows as P; empty or unknown slug shows as T"
+        }
+      },
+      {
+        "name": "TestUnsettledMarkGlyphWidths",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/sessionstatuscmd"
+        ],
+        "labels": {
+          "check": "Go: every type has its own non-empty letter; plan shows as P; empty or unknown slug shows as T"
+        }
+      },
+      {
+        "name": "TestNotStartedDoesNotVetoDim",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/sessionstatuscmd"
+        ],
+        "labels": {
+          "check": "Go: every type has its own non-empty letter; plan shows as P; empty or unknown slug shows as T"
+        }
+      },
+      {
+        "name": "TestRenderUnsettledIndicator",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/sessionstatuscmd"
+        ],
+        "labels": {
+          "check": "Go: every type has its own non-empty letter; plan shows as P; empty or unknown slug shows as T"
+        }
+      },
+      {
+        "name": "TestRenderFourStateColumn",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/sessionstatuscmd"
+        ],
+        "labels": {
+          "check": "Go: every type has its own non-empty letter; plan shows as P; empty or unknown slug shows as T"
+        }
+      },
+      {
+        "name": "TestRenderEmptyFocal",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/sessionstatuscmd"
+        ],
+        "labels": {
+          "check": "Go: every type has its own non-empty letter; plan shows as P; empty or unknown slug shows as T"
+        }
+      },
+      {
+        "name": "TestRenderNoGoalSurfacesRows",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/sessionstatuscmd"
+        ],
+        "labels": {
+          "check": "Go: every type has its own non-empty letter; plan shows as P; empty or unknown slug shows as T"
+        }
+      },
+      {
+        "name": "TestBuildLegend/do_and_plan_only",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/sessionstatuscmd"
+        ],
+        "labels": {
+          "check": "Go: every type has its own non-empty letter; plan shows as P; empty or unknown slug shows as T"
+        }
+      },
+      {
+        "name": "TestBuildLegend/undecorated_completed_research_row_surfaces_⏚_shipped_and_✓_done,_never_⁇",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/sessionstatuscmd"
+        ],
+        "labels": {
+          "check": "Go: every type has its own non-empty letter; plan shows as P; empty or unknown slug shows as T"
+        }
+      },
+      {
+        "name": "TestBuildLegend/declined_and_obsolete_—_which_never_land_—_also_read_⇥_closed",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/sessionstatuscmd"
+        ],
+        "labels": {
+          "check": "Go: every type has its own non-empty letter; plan shows as P; empty or unknown slug shows as T"
+        }
+      },
+      {
+        "name": "TestBuildLegend/landed_terminal_row_surfaces_⏚_shipped_and_✓_done,_not_⇥_closed",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/sessionstatuscmd"
+        ],
+        "labels": {
+          "check": "Go: every type has its own non-empty letter; plan shows as P; empty or unknown slug shows as T"
+        }
+      },
+      {
+        "name": "TestBuildLegend/terminal_row_surfaces_✓_done",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/sessionstatuscmd"
+        ],
+        "labels": {
+          "check": "Go: every type has its own non-empty letter; plan shows as P; empty or unknown slug shows as T"
+        }
+      },
+      {
+        "name": "TestBuildLegend/no_✓_done_when_no_terminal_row",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/sessionstatuscmd"
+        ],
+        "labels": {
+          "check": "Go: every type has its own non-empty letter; plan shows as P; empty or unknown slug shows as T"
+        }
+      },
+      {
+        "name": "TestBuildLegend/submitted_row_surfaces_⚑_approve",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/sessionstatuscmd"
+        ],
+        "labels": {
+          "check": "Go: every type has its own non-empty letter; plan shows as P; empty or unknown slug shows as T"
+        }
+      },
+      {
+        "name": "TestBuildLegend/do_and_review_render_in_enum_order",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/sessionstatuscmd"
+        ],
+        "labels": {
+          "check": "Go: every type has its own non-empty letter; plan shows as P; empty or unknown slug shows as T"
+        }
+      },
+      {
+        "name": "TestBuildLegend/landed_row_surfaces_⏚_shipped",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/sessionstatuscmd"
+        ],
+        "labels": {
+          "check": "Go: every type has its own non-empty letter; plan shows as P; empty or unknown slug shows as T"
+        }
+      },
+      {
+        "name": "TestBuildLegend/landed-status_row_surfaces_⊡_post-land_(E-2444)",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/sessionstatuscmd"
+        ],
+        "labels": {
+          "check": "Go: every type has its own non-empty letter; plan shows as P; empty or unknown slug shows as T"
+        }
+      },
+      {
+        "name": "TestBuildLegend/unrecognized_status_surfaces_⁇_unknown",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/sessionstatuscmd"
+        ],
+        "labels": {
+          "check": "Go: every type has its own non-empty letter; plan shows as P; empty or unknown slug shows as T"
+        }
+      },
+      {
+        "name": "TestBuildLegend/⇥_closed_follows_⁇_unknown_in_legend_order",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/sessionstatuscmd"
+        ],
+        "labels": {
+          "check": "Go: every type has its own non-empty letter; plan shows as P; empty or unknown slug shows as T"
+        }
+      },
+      {
+        "name": "TestBuildLegend/blocked_decoration",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/sessionstatuscmd"
+        ],
+        "labels": {
+          "check": "Go: every type has its own non-empty letter; plan shows as P; empty or unknown slug shows as T"
+        }
+      },
+      {
+        "name": "TestBuildLegend/blocks_decoration",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/sessionstatuscmd"
+        ],
+        "labels": {
+          "check": "Go: every type has its own non-empty letter; plan shows as P; empty or unknown slug shows as T"
+        }
+      },
+      {
+        "name": "TestBuildLegend/unsettled_decoration",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/sessionstatuscmd"
+        ],
+        "labels": {
+          "check": "Go: every type has its own non-empty letter; plan shows as P; empty or unknown slug shows as T"
+        }
+      },
+      {
+        "name": "TestBuildLegend/not-started_decoration",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/sessionstatuscmd"
+        ],
+        "labels": {
+          "check": "Go: every type has its own non-empty letter; plan shows as P; empty or unknown slug shows as T"
+        }
+      },
+      {
+        "name": "TestBuildLegend/no_⊙_when_every_row_has_landed_and_settled",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/sessionstatuscmd"
+        ],
+        "labels": {
+          "check": "Go: every type has its own non-empty letter; plan shows as P; empty or unknown slug shows as T"
+        }
+      },
+      {
+        "name": "TestBuildLegend/actions_in_enum_order_then_decorations",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/sessionstatuscmd"
+        ],
+        "labels": {
+          "check": "Go: every type has its own non-empty letter; plan shows as P; empty or unknown slug shows as T"
+        }
+      },
+      {
+        "name": "TestBuildLegend/no_rows_yields_empty_legend",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/sessionstatuscmd"
+        ],
+        "labels": {
+          "check": "Go: every type has its own non-empty letter; plan shows as P; empty or unknown slug shows as T"
+        }
+      },
+      {
+        "name": "TestBuildLegend",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/sessionstatuscmd"
+        ],
+        "labels": {
+          "check": "Go: every type has its own non-empty letter; plan shows as P; empty or unknown slug shows as T"
+        }
+      },
+      {
+        "name": "TestRenderColumnsAndTruncation",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/sessionstatuscmd"
+        ],
+        "labels": {
+          "check": "Go: every type has its own non-empty letter; plan shows as P; empty or unknown slug shows as T"
+        }
+      },
+      {
+        "name": "TestEraseEachLineToEOL/two_trailing-newline_rows",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/sessionstatuscmd"
+        ],
+        "labels": {
+          "check": "Go: every type has its own non-empty letter; plan shows as P; empty or unknown slug shows as T"
+        }
+      },
+      {
+        "name": "TestEraseEachLineToEOL/no_trailing_newline",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/sessionstatuscmd"
+        ],
+        "labels": {
+          "check": "Go: every type has its own non-empty letter; plan shows as P; empty or unknown slug shows as T"
+        }
+      },
+      {
+        "name": "TestEraseEachLineToEOL/single_line",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/sessionstatuscmd"
+        ],
+        "labels": {
+          "check": "Go: every type has its own non-empty letter; plan shows as P; empty or unknown slug shows as T"
+        }
+      },
+      {
+        "name": "TestEraseEachLineToEOL/empty_frame",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/sessionstatuscmd"
+        ],
+        "labels": {
+          "check": "Go: every type has its own non-empty letter; plan shows as P; empty or unknown slug shows as T"
+        }
+      },
+      {
+        "name": "TestEraseEachLineToEOL",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/sessionstatuscmd"
+        ],
+        "labels": {
+          "check": "Go: every type has its own non-empty letter; plan shows as P; empty or unknown slug shows as T"
+        }
+      },
+      {
+        "name": "TestColorize/terminal_settled_dims",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/sessionstatuscmd"
+        ],
+        "labels": {
+          "check": "Go: every type has its own non-empty letter; plan shows as P; empty or unknown slug shows as T"
+        }
+      },
+      {
+        "name": "TestColorize/later_settled_dims",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/sessionstatuscmd"
+        ],
+        "labels": {
+          "check": "Go: every type has its own non-empty letter; plan shows as P; empty or unknown slug shows as T"
+        }
+      },
+      {
+        "name": "TestColorize/maybe_settled_dims",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/sessionstatuscmd"
+        ],
+        "labels": {
+          "check": "Go: every type has its own non-empty letter; plan shows as P; empty or unknown slug shows as T"
+        }
+      },
+      {
+        "name": "TestColorize/urgent_settled_bolds",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/sessionstatuscmd"
+        ],
+        "labels": {
+          "check": "Go: every type has its own non-empty letter; plan shows as P; empty or unknown slug shows as T"
+        }
+      },
+      {
+        "name": "TestColorize/terminal_outranks_urgent",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/sessionstatuscmd"
+        ],
+        "labels": {
+          "check": "Go: every type has its own non-empty letter; plan shows as P; empty or unknown slug shows as T"
+        }
+      },
+      {
+        "name": "TestColorize/now_settled_is_normal",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/sessionstatuscmd"
+        ],
+        "labels": {
+          "check": "Go: every type has its own non-empty letter; plan shows as P; empty or unknown slug shows as T"
+        }
+      },
+      {
+        "name": "TestColorize/terminal_unsettled_is_NOT_dim",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/sessionstatuscmd"
+        ],
+        "labels": {
+          "check": "Go: every type has its own non-empty letter; plan shows as P; empty or unknown slug shows as T"
+        }
+      },
+      {
+        "name": "TestColorize/later_unsettled_is_NOT_dim",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/sessionstatuscmd"
+        ],
+        "labels": {
+          "check": "Go: every type has its own non-empty letter; plan shows as P; empty or unknown slug shows as T"
+        }
+      },
+      {
+        "name": "TestColorize/maybe_unsettled_is_NOT_dim",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/sessionstatuscmd"
+        ],
+        "labels": {
+          "check": "Go: every type has its own non-empty letter; plan shows as P; empty or unknown slug shows as T"
+        }
+      },
+      {
+        "name": "TestColorize/now_unsettled_stays_normal",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/sessionstatuscmd"
+        ],
+        "labels": {
+          "check": "Go: every type has its own non-empty letter; plan shows as P; empty or unknown slug shows as T"
+        }
+      },
+      {
+        "name": "TestColorize/urgent_unsettled_stays_bold",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/sessionstatuscmd"
+        ],
+        "labels": {
+          "check": "Go: every type has its own non-empty letter; plan shows as P; empty or unknown slug shows as T"
+        }
+      },
+      {
+        "name": "TestColorize/color_disabled_is_untouched",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/sessionstatuscmd"
+        ],
+        "labels": {
+          "check": "Go: every type has its own non-empty letter; plan shows as P; empty or unknown slug shows as T"
+        }
+      },
+      {
+        "name": "TestColorize",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/sessionstatuscmd"
+        ],
+        "labels": {
+          "check": "Go: every type has its own non-empty letter; plan shows as P; empty or unknown slug shows as T"
+        }
+      },
+      {
+        "name": "TestRenderUnsettledRowNotDimmed",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/sessionstatuscmd"
+        ],
+        "labels": {
+          "check": "Go: every type has its own non-empty letter; plan shows as P; empty or unknown slug shows as T"
+        }
+      },
+      {
+        "name": "TestTypeLetter",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/sessionstatuscmd"
+        ],
+        "labels": {
+          "check": "Go: every type has its own non-empty letter; plan shows as P; empty or unknown slug shows as T"
+        }
+      },
+      {
+        "name": "TestFocalExpansionSuppressesUncommitted",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/sessionstatuscmd"
+        ],
+        "labels": {
+          "check": "Go: every type has its own non-empty letter; plan shows as P; empty or unknown slug shows as T"
+        }
+      },
+      {
+        "name": "TestFocalExpansionUncommittedOnlyIsSilent",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/sessionstatuscmd"
+        ],
+        "labels": {
+          "check": "Go: every type has its own non-empty letter; plan shows as P; empty or unknown slug shows as T"
+        }
+      },
+      {
+        "name": "TestLegendGlyphsAreUnique",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/sessionstatuscmd"
+        ],
+        "labels": {
+          "check": "Go: every type has its own non-empty letter; plan shows as P; empty or unknown slug shows as T"
+        }
+      },
+      {
+        "name": "TestColumnFourMarkWidths",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/sessionstatuscmd"
+        ],
+        "labels": {
+          "check": "Go: every type has its own non-empty letter; plan shows as P; empty or unknown slug shows as T"
+        }
+      },
+      {
+        "name": "TestColumnFourMark/plain_row_keeps_unsettled",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/sessionstatuscmd"
+        ],
+        "labels": {
+          "check": "Go: every type has its own non-empty letter; plan shows as P; empty or unknown slug shows as T"
+        }
+      },
+      {
+        "name": "TestColumnFourMark/focused_row",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/sessionstatuscmd"
+        ],
+        "labels": {
+          "check": "Go: every type has its own non-empty letter; plan shows as P; empty or unknown slug shows as T"
+        }
+      },
+      {
+        "name": "TestColumnFourMark/duplicate_row",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/sessionstatuscmd"
+        ],
+        "labels": {
+          "check": "Go: every type has its own non-empty letter; plan shows as P; empty or unknown slug shows as T"
+        }
+      },
+      {
+        "name": "TestColumnFourMark/duplicate_outranks_focus",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/sessionstatuscmd"
+        ],
+        "labels": {
+          "check": "Go: every type has its own non-empty letter; plan shows as P; empty or unknown slug shows as T"
+        }
+      },
+      {
+        "name": "TestColumnFourMark/focused_claimed_task_keeps_unsettled",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/sessionstatuscmd"
+        ],
+        "labels": {
+          "check": "Go: every type has its own non-empty letter; plan shows as P; empty or unknown slug shows as T"
+        }
+      },
+      {
+        "name": "TestColumnFourMark",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/sessionstatuscmd"
+        ],
+        "labels": {
+          "check": "Go: every type has its own non-empty letter; plan shows as P; empty or unknown slug shows as T"
+        }
+      },
+      {
+        "name": "TestIDField",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/sessionstatuscmd"
+        ],
+        "labels": {
+          "check": "Go: every type has its own non-empty letter; plan shows as P; empty or unknown slug shows as T"
+        }
+      },
+      {
+        "name": "TestRender_FocusAndDuplicate",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/sessionstatuscmd"
+        ],
+        "labels": {
+          "check": "Go: every type has its own non-empty letter; plan shows as P; empty or unknown slug shows as T"
+        }
+      },
+      {
+        "name": "TestRender_ClaimedTaskFocusIsColourOnly",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/sessionstatuscmd"
+        ],
+        "labels": {
+          "check": "Go: every type has its own non-empty letter; plan shows as P; empty or unknown slug shows as T"
+        }
+      },
+      {
+        "name": "TestApplyHiddenMode_FocusAndStewardship",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/sessionstatuscmd"
+        ],
+        "labels": {
+          "check": "Go: every type has its own non-empty letter; plan shows as P; empty or unknown slug shows as T"
+        }
+      },
+      {
+        "name": "TestRender_SuppressedFooterAndGlyph",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/sessionstatuscmd"
+        ],
+        "labels": {
+          "check": "Go: every type has its own non-empty letter; plan shows as P; empty or unknown slug shows as T"
+        }
+      },
+      {
+        "name": "TestSuppressedGlyphWidth",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/sessionstatuscmd"
+        ],
+        "labels": {
+          "check": "Go: every type has its own non-empty letter; plan shows as P; empty or unknown slug shows as T"
+        }
+      },
+      {
+        "name": "TestBuildLegend_Fit",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/sessionstatuscmd"
+        ],
+        "labels": {
+          "check": "Go: every type has its own non-empty letter; plan shows as P; empty or unknown slug shows as T"
+        }
+      },
+      {
+        "name": "TestRenderJSON_CarriesFocus",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/sessionstatuscmd"
+        ],
+        "labels": {
+          "check": "Go: every type has its own non-empty letter; plan shows as P; empty or unknown slug shows as T"
+        }
+      },
+      {
+        "name": "TestSupersededByNote_TerminalGate",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/sessionstatuscmd"
+        ],
+        "labels": {
+          "check": "Go: every type has its own non-empty letter; plan shows as P; empty or unknown slug shows as T"
+        }
+      },
+      {
+        "name": "TestSupersededByNote_Formatting/none",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/sessionstatuscmd"
+        ],
+        "labels": {
+          "check": "Go: every type has its own non-empty letter; plan shows as P; empty or unknown slug shows as T"
+        }
+      },
+      {
+        "name": "TestSupersededByNote_Formatting/one",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/sessionstatuscmd"
+        ],
+        "labels": {
+          "check": "Go: every type has its own non-empty letter; plan shows as P; empty or unknown slug shows as T"
+        }
+      },
+      {
+        "name": "TestSupersededByNote_Formatting/two",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/sessionstatuscmd"
+        ],
+        "labels": {
+          "check": "Go: every type has its own non-empty letter; plan shows as P; empty or unknown slug shows as T"
+        }
+      },
+      {
+        "name": "TestSupersededByNote_Formatting",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/sessionstatuscmd"
+        ],
+        "labels": {
+          "check": "Go: every type has its own non-empty letter; plan shows as P; empty or unknown slug shows as T"
+        }
+      },
+      {
+        "name": "TestRenderSupersededByNote",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/sessionstatuscmd"
+        ],
+        "labels": {
+          "check": "Go: every type has its own non-empty letter; plan shows as P; empty or unknown slug shows as T"
+        }
+      },
+      {
+        "name": "TestRenderSupersededByNoteRespectsWidth",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/sessionstatuscmd"
+        ],
+        "labels": {
+          "check": "Go: every type has its own non-empty letter; plan shows as P; empty or unknown slug shows as T"
+        }
+      },
+      {
+        "name": "TestJSONSupersededByUngated",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/sessionstatuscmd"
+        ],
+        "labels": {
+          "check": "Go: every type has its own non-empty letter; plan shows as P; empty or unknown slug shows as T"
+        }
+      },
+      {
+        "name": "TestDoPlanIDsExcludesClosed",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/sessionstatuscmd"
+        ],
+        "labels": {
+          "check": "Go: every type has its own non-empty letter; plan shows as P; empty or unknown slug shows as T"
+        }
+      },
+      {
+        "name": "TestBuildForest/chain_plus_independent_root",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/sessionstatuscmd"
+        ],
+        "labels": {
+          "check": "Go: every type has its own non-empty letter; plan shows as P; empty or unknown slug shows as T"
+        }
+      },
+      {
+        "name": "TestBuildForest/parallel_siblings_at_equal_depth",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/sessionstatuscmd"
+        ],
+        "labels": {
+          "check": "Go: every type has its own non-empty letter; plan shows as P; empty or unknown slug shows as T"
+        }
+      },
+      {
+        "name": "TestBuildForest/diamond_attaches_to_lowest-id_max-depth_blocker",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/sessionstatuscmd"
+        ],
+        "labels": {
+          "check": "Go: every type has its own non-empty letter; plan shows as P; empty or unknown slug shows as T"
+        }
+      },
+      {
+        "name": "TestBuildForest/all_independent_render_as_flush-left_roots",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/sessionstatuscmd"
+        ],
+        "labels": {
+          "check": "Go: every type has its own non-empty letter; plan shows as P; empty or unknown slug shows as T"
+        }
+      },
+      {
+        "name": "TestBuildForest",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/sessionstatuscmd"
+        ],
+        "labels": {
+          "check": "Go: every type has its own non-empty letter; plan shows as P; empty or unknown slug shows as T"
+        }
+      },
+      {
+        "name": "TestBuildSpine/no_parent:_focal_is_root,_marked,_backlog_nested",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/sessionstatuscmd"
+        ],
+        "labels": {
+          "check": "Go: every type has its own non-empty letter; plan shows as P; empty or unknown slug shows as T"
+        }
+      },
+      {
+        "name": "TestBuildSpine/parent_root,_focal_nested_+_marked,_backlog_under_focal",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/sessionstatuscmd"
+        ],
+        "labels": {
+          "check": "Go: every type has its own non-empty letter; plan shows as P; empty or unknown slug shows as T"
+        }
+      },
+      {
+        "name": "TestBuildSpine/parent_+_focal_with_empty_backlog",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/sessionstatuscmd"
+        ],
+        "labels": {
+          "check": "Go: every type has its own non-empty letter; plan shows as P; empty or unknown slug shows as T"
+        }
+      },
+      {
+        "name": "TestBuildSpine/no_parent,_empty_backlog:_lone_marked_focal",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/sessionstatuscmd"
+        ],
+        "labels": {
+          "check": "Go: every type has its own non-empty letter; plan shows as P; empty or unknown slug shows as T"
+        }
+      },
+      {
+        "name": "TestBuildSpine/spawner_annotated_inline_on_focal_under_real_parent",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/sessionstatuscmd"
+        ],
+        "labels": {
+          "check": "Go: every type has its own non-empty letter; plan shows as P; empty or unknown slug shows as T"
+        }
+      },
+      {
+        "name": "TestBuildSpine/spawner_annotation_on_lone_focal_(no_parent)",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/sessionstatuscmd"
+        ],
+        "labels": {
+          "check": "Go: every type has its own non-empty letter; plan shows as P; empty or unknown slug shows as T"
+        }
+      },
+      {
+        "name": "TestBuildSpine/parallel_backlog_siblings_nest_under_focal",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/sessionstatuscmd"
+        ],
+        "labels": {
+          "check": "Go: every type has its own non-empty letter; plan shows as P; empty or unknown slug shows as T"
+        }
+      },
+      {
+        "name": "TestBuildSpine",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/sessionstatuscmd"
+        ],
+        "labels": {
+          "check": "Go: every type has its own non-empty letter; plan shows as P; empty or unknown slug shows as T"
+        }
+      }
+    ]
+  }
+}
