@@ -59,7 +59,7 @@ func TestRun_UnderstatedRequirementFailsWithDiff(t *testing.T) {
 	write(t, dir, "go.mod", mainModfile("v0.0.0"))
 	write(t, dir, "m.go", "package m\n\nimport _ \"example.com/a\"\n")
 
-	res, err := Run(dt.DirPath(dir), dt.DirPath(dir), env)
+	res, err := Run(dt.DirPath(dir), dt.DirPath(dir), ".", env)
 	if err != nil {
 		t.Fatalf("Run: %v", err)
 	}
@@ -69,8 +69,8 @@ func TestRun_UnderstatedRequirementFailsWithDiff(t *testing.T) {
 	if !strings.Contains(res.Diff, "-require example.com/b v0.0.0") || !strings.Contains(res.Diff, "+require example.com/b v0.0.1") {
 		t.Errorf("Diff does not name the version change:\n%s\nstderr:\n%s", res.Diff, res.Detail)
 	}
-	if want := []string{"./a", "./b"}; strings.Join(res.Rerooted, ",") != strings.Join(want, ",") {
-		t.Errorf("Rerooted = %v, want %v", res.Rerooted, want)
+	if len(res.Rerooted) != 0 {
+		t.Errorf("Rerooted = %v, want none: ./a and ./b stay in the repository", res.Rerooted)
 	}
 }
 
@@ -82,7 +82,7 @@ func TestRun_TidyModulePasses(t *testing.T) {
 	write(t, dir, "go.mod", mainModfile("v0.0.1"))
 	write(t, dir, "m.go", "package m\n\nimport _ \"example.com/a\"\n")
 
-	res, err := Run(dt.DirPath(dir), dt.DirPath(dir), env)
+	res, err := Run(dt.DirPath(dir), dt.DirPath(dir), ".", env)
 	if err != nil {
 		t.Fatalf("Run: %v", err)
 	}
@@ -107,7 +107,7 @@ func TestRun_RerootsRelativeReplaceToMainCheckout(t *testing.T) {
 		write(t, root, "m.go", "package m\n\nimport _ \"example.com/dep\"\n")
 	}
 
-	res, err := Run(dt.DirPath(worktree), dt.DirPath(main), env)
+	res, err := Run(dt.DirPath(worktree), dt.DirPath(main), ".", env)
 	if err != nil {
 		t.Fatalf("Run (re-rooted): %v", err)
 	}
@@ -118,7 +118,7 @@ func TestRun_RerootsRelativeReplaceToMainCheckout(t *testing.T) {
 		t.Errorf("Rerooted = %v, want [../dep]", res.Rerooted)
 	}
 
-	res, err = Run(dt.DirPath(worktree), dt.DirPath(worktree), env)
+	res, err = Run(dt.DirPath(worktree), dt.DirPath(worktree), ".", env)
 	if err != nil {
 		t.Fatalf("Run (unre-rooted): %v", err)
 	}
@@ -135,7 +135,7 @@ func TestRun_ToleratesReplaceOfUnrequiredModule(t *testing.T) {
 	write(t, dir, "go.mod", "module example.com/m\n\ngo 1.21\n\nreplace example.com/ghost => ../../../../nowhere/ghost\n")
 	write(t, dir, "m.go", "package m\n")
 
-	res, err := Run(dt.DirPath(dir), dt.DirPath(dir), env)
+	res, err := Run(dt.DirPath(dir), dt.DirPath(dir), ".", env)
 	if err != nil {
 		t.Fatalf("Run: %v", err)
 	}
@@ -234,7 +234,7 @@ func TestRun_OldGoFailsNamingVersion(t *testing.T) {
 	dir := t.TempDir()
 	write(t, dir, "go.mod", "module example.com/m\n\ngo 1.21\n")
 
-	res, err := Run(dt.DirPath(dir), dt.DirPath(dir), os.Environ())
+	res, err := Run(dt.DirPath(dir), dt.DirPath(dir), ".", os.Environ())
 	if err != nil {
 		t.Fatalf("Run: %v", err)
 	}
@@ -272,19 +272,23 @@ func TestRerootReplaces(t *testing.T) {
 		"",
 		"require example.com/a v0.0.0 // ../not-a-path",
 		"",
-		"replace example.com/a => ../a // local",
+		"replace example.com/a => ../../a // local",
 		"replace example.com/v v1.0.0 => ./v",
-		"replace example.com/q => \"../with space\"",
+		"replace example.com/q => \"../../with space\"",
+		"replace example.com/iq => \"../in repo\"",
+		"replace example.com/up => ../",
 		"replace example.com/abs => /already/abs",
 		"replace example.com/mod => example.com/fork v1.2.3",
 		"",
 		"replace (",
-		"\texample.com/b => ../../b",
+		"\texample.com/b => ../../../b",
 		"\texample.com/c => ./c",
+		"\texample.com/s => ../sib",
 		")",
 		"",
 	}, "\n")
-	out, rerooted := rerootReplaces([]byte(in), "/repo/main")
+	roots := Roots{Main: "/repo/main", Worktree: "/repo/main/.endless/worktrees/e-1"}
+	out, rerooted := rerootReplaces([]byte(in), roots, "/repo/main/sub")
 	want := strings.Join([]string{
 		"module example.com/m",
 		"",
@@ -293,21 +297,149 @@ func TestRerootReplaces(t *testing.T) {
 		"require example.com/a v0.0.0 // ../not-a-path",
 		"",
 		"replace example.com/a => /repo/a // local",
-		"replace example.com/v v1.0.0 => /repo/main/v",
+		"replace example.com/v v1.0.0 => /repo/main/.endless/worktrees/e-1/sub/v",
 		"replace example.com/q => \"/repo/with space\"",
+		"replace example.com/iq => \"/repo/main/.endless/worktrees/e-1/in repo\"",
+		"replace example.com/up => /repo/main/.endless/worktrees/e-1",
 		"replace example.com/abs => /already/abs",
 		"replace example.com/mod => example.com/fork v1.2.3",
 		"",
 		"replace (",
 		"\texample.com/b => /b",
-		"\texample.com/c => /repo/main/c",
+		"\texample.com/c => /repo/main/.endless/worktrees/e-1/sub/c",
+		"\texample.com/s => /repo/main/.endless/worktrees/e-1/sib",
 		")",
 		"",
 	}, "\n")
 	if string(out) != want {
 		t.Errorf("rerootReplaces:\n--- got\n%s\n--- want\n%s", out, want)
 	}
-	if got := strings.Join(rerooted, ","); got != "../a,./v,../with space,../../b,./c" {
-		t.Errorf("rerooted = %v", rerooted)
+	if got := strings.Join(rerooted, ","); got != "../../a,../../with space,../../../b" {
+		t.Errorf("rerooted = %v, want only the out-of-repo paths", rerooted)
+	}
+}
+
+// A path is in the repository when it is the root or lies under it; a sibling
+// whose name merely starts with the root's is outside.
+func TestRepoRelative(t *testing.T) {
+	for _, tc := range []struct{ abs, want string }{
+		{"/repo/main", "."},
+		{"/repo/main/x/y", "x/y"},
+		{"/repo/mainline", ""},
+		{"/repo", ""},
+		{"/other", ""},
+	} {
+		if got := repoRelative("/repo/main", tc.abs); got != tc.want {
+			t.Errorf("repoRelative(%q) = %q, want %q", tc.abs, got, tc.want)
+		}
+	}
+}
+
+// gitRepo runs git in dir with a pinned, config-free identity, failing the
+// test on error.
+func gitRepo(t *testing.T, dir string, args ...string) {
+	t.Helper()
+	cmd := exec.Command("git", append([]string{"-C", dir}, args...)...)
+	cmd.Env = append(os.Environ(),
+		"GIT_AUTHOR_NAME=t", "GIT_AUTHOR_EMAIL=t@t", "GIT_COMMITTER_NAME=t", "GIT_COMMITTER_EMAIL=t@t",
+		"GIT_CONFIG_GLOBAL=/dev/null", "GIT_CONFIG_NOSYSTEM=1")
+	if out, err := cmd.CombinedOutput(); err != nil {
+		t.Fatalf("git %v: %v\n%s", args, err, out)
+	}
+}
+
+// inRepoFixture commits, in a new repository at main, three local modules —
+// dep, lib requiring dep, and app requiring lib — where app replaces lib and
+// dep with in-repo relative paths, then adds a linked worktree on a branch and
+// returns both roots. On main every go.mod is tidy.
+func inRepoFixture(t *testing.T) (main, worktree string) {
+	t.Helper()
+	if _, err := exec.LookPath("git"); err != nil {
+		t.Skip("git not on PATH")
+	}
+	main = filepath.Join(t.TempDir(), "main")
+	worktree = filepath.Join(main, ".endless", "worktrees", "e-1")
+	write(t, main, ".gitignore", ".endless/\n")
+	write(t, main, "dep/go.mod", "module example.com/dep\n\ngo 1.21\n")
+	write(t, main, "dep/dep.go", "package dep\n")
+	write(t, main, "lib/go.mod", "module example.com/lib\n\ngo 1.21\n\nrequire example.com/dep v0.0.0\n\nreplace example.com/dep => ../dep\n")
+	write(t, main, "lib/lib.go", "package lib\n\nimport _ \"example.com/dep\"\n")
+	write(t, main, "app/go.mod", inRepoAppModfile(true))
+	write(t, main, "app/app.go", "package app\n\nimport _ \"example.com/lib\"\n")
+	gitRepo(t, main, "init", "-q", "-b", "main")
+	gitRepo(t, main, "add", ".")
+	gitRepo(t, main, "commit", "-q", "-m", "init")
+	gitRepo(t, main, "worktree", "add", "-q", "-b", "task", worktree)
+	return main, worktree
+}
+
+// inRepoAppModfile is app's go.mod, listing dep as an indirect requirement
+// when withDep is true. The replaces share one block, since tidy collapses a
+// block of one into the one-line form.
+func inRepoAppModfile(withDep bool) string {
+	s := "module example.com/app\n\ngo 1.21\n\nrequire example.com/lib v0.0.0\n\n"
+	if withDep {
+		s += "require example.com/dep v0.0.0 // indirect\n\n"
+	}
+	return s + "replace (\n\texample.com/dep => ../dep\n\texample.com/lib => ../lib\n)\n"
+}
+
+// runInRepo runs the check on the worktree's app module the way verify does:
+// the main checkout found from the worktree by git, both roots passed in.
+func runInRepo(t *testing.T, worktree string) (res Result) {
+	t.Helper()
+	main, err := MainCheckout(dt.DirPath(worktree))
+	if err != nil {
+		t.Fatalf("MainCheckout: %v", err)
+	}
+	res, err = Run(dt.DirPath(worktree), main, "app", goEnv(t))
+	if err != nil {
+		t.Fatalf("Run: %v", err)
+	}
+	return res
+}
+
+// A branch that drops a requirement from an in-repo module (lib no longer
+// needs dep) and re-tidies the module that replaces it (app) is tidy: app's
+// replace of lib resolves to the branch's lib, not main's.
+func TestRun_InRepoReplaceResolvesToWorktree(t *testing.T) {
+	_, worktree := inRepoFixture(t)
+	write(t, worktree, "lib/go.mod", "module example.com/lib\n\ngo 1.21\n")
+	write(t, worktree, "lib/lib.go", "package lib\n")
+	write(t, worktree, "app/go.mod", inRepoAppModfile(false))
+
+	res := runInRepo(t, worktree)
+	if !res.Tidy {
+		t.Errorf("Tidy = false, want true; diff:\n%s\nstderr:\n%s", res.Diff, res.Detail)
+	}
+	if len(res.Rerooted) != 0 {
+		t.Errorf("Rerooted = %v, want none: every replace stays in the repository", res.Rerooted)
+	}
+}
+
+// The same branch with app's go.mod left untidy — still listing dep — fails.
+func TestRun_InRepoReplaceStillCatchesUntidy(t *testing.T) {
+	_, worktree := inRepoFixture(t)
+	write(t, worktree, "lib/go.mod", "module example.com/lib\n\ngo 1.21\n")
+	write(t, worktree, "lib/lib.go", "package lib\n")
+
+	res := runInRepo(t, worktree)
+	if res.Tidy || !strings.Contains(res.Diff, "example.com/dep") {
+		t.Errorf("Tidy = %v, Diff = %q; want false and a diff dropping example.com/dep", res.Tidy, res.Diff)
+	}
+}
+
+// An in-repo replace target that the branch removed fails with tidy's
+// replacement-directory error even though main still has it: there is no
+// fallback to the main checkout.
+func TestRun_InRepoReplaceMissingFromWorktreeFails(t *testing.T) {
+	_, worktree := inRepoFixture(t)
+	if err := os.RemoveAll(filepath.Join(worktree, "lib")); err != nil {
+		t.Fatalf("RemoveAll: %v", err)
+	}
+
+	res := runInRepo(t, worktree)
+	if res.Tidy || !strings.Contains(res.Detail, "replacement directory") {
+		t.Errorf("Tidy = %v, Detail = %q; want false and a replacement-directory error", res.Tidy, res.Detail)
 	}
 }

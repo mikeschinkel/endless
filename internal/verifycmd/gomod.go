@@ -19,9 +19,11 @@ const goModCheckTool = "go mod tidy"
 
 // runGoModChecks is the built-in first check of every run in a worktree that
 // holds a Go module: one row per module found, each `go mod tidy -diff` under
-// GOWORK=off on a copy of its go.mod re-rooted to the main checkout, so an
-// untidy go.mod fails here, in the worktree, and not main's build after the
-// land. It returns no rows for a worktree with no Go module, and none when the
+// GOWORK=off on a copy of its go.mod whose relative replace paths are
+// re-rooted (gomodcheck.RerootModfile): a path that leaves the repository to
+// where the main checkout resolves it, an in-repo one to the worktree's own
+// copy. So an untidy go.mod fails here, in the worktree, and not main's build
+// after the land, and a branch is checked against its own in-repo modules. It returns no rows for a worktree with no Go module, and none when the
 // main checkout root has a go.work of its own: main then builds in workspace
 // mode too, so nothing is masked relative to it, and a strict check would
 // refuse a go.mod main accepts.
@@ -53,7 +55,7 @@ func runGoModChecks(root dt.DirPath, env []string) (results []checkResult, err e
 		if mod != "." {
 			label = fmt.Sprintf("%s (%s)", goModCheckLabel, mod)
 		}
-		res, err = gomodcheck.Run(root.Join(mod), main.Join(mod), env)
+		res, err = gomodcheck.Run(root, main, mod, env)
 		if err != nil {
 			err = NewErr(err, "check", label)
 			goto end
@@ -97,8 +99,10 @@ func goModOldGo(found string) (message string) {
 
 // goModFailure is the failing row's message: why, what tidy said, and the
 // remedy. The remedy names the module's directory, and when relative replace
-// paths were re-rooted for the run it says so, because a plain `go mod tidy`
-// in the worktree would stop at those paths before it reached the drift.
+// paths that leave the repository were re-rooted to the main checkout's
+// location it names them, because a plain `go mod tidy` in the worktree would
+// stop at those paths before it reached the drift. In-repo paths resolve the
+// same from the worktree, so they are not named.
 func goModFailure(mod string, res gomodcheck.Result) (message string) {
 	var b strings.Builder
 	var where string

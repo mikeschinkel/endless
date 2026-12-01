@@ -16,11 +16,22 @@
 // "replacement directory does not exist" before it can say anything about
 // drift. The check therefore does not run on the worktree's go.mod directly: it
 // copies the file to a temporary directory with every relative replace path
-// rewritten to the absolute path it resolves to from the module's counterpart
-// directory in the main checkout, copies go.sum beside it (tidy reads the
-// go.sum next to the modfile), and passes the copy with -modfile, with the
-// module's own directory as the working directory. A replace for a module that
-// is not in the require list is left to Go, which tolerates it.
+// rewritten to an absolute one, copies go.sum beside it (tidy reads the go.sum
+// next to the modfile), and passes the copy with -modfile, with the module's
+// own directory as the working directory. A replace for a module that is not
+// in the require list is left to Go, which tolerates it.
+//
+// Each relative path is first resolved from the module's counterpart directory
+// in the main checkout, where its `..` segments mean what they will mean on
+// main after the land, and then sorted by where it lands (E-2714):
+//
+//   - outside the main checkout root, it keeps that absolute path: the target
+//     is a sibling of the repository, which a worktree's own depth would miss;
+//   - at or under the main checkout root, it moves to the same relative
+//     location under the worktree root, so the check reads the branch's copy
+//     of an in-repo module, not main's pre-land copy. A target missing from the
+//     worktree fails the check, as it would fail main after the land: nothing
+//     falls back to main's working tree.
 package gomodcheck
 
 import (
@@ -144,15 +155,26 @@ end:
 	return main, err
 }
 
+// Roots names the two trees a relative replace path can resolve into: Main,
+// the main checkout's root, and Worktree, the root of the tree being checked.
+// They are the same directory when the check runs in the main checkout.
+type Roots struct {
+	Main     dt.DirPath
+	Worktree dt.DirPath
+}
+
 // RerootModfile writes a copy of the go.mod at src into dstDir with every
-// relative replace path rewritten to the absolute path it resolves to from
-// mainModuleDir, and copies the go.sum beside src, when there is one, beside
-// the copy. It returns the copy's path and the relative paths it rewrote, in
-// file order, so a caller can say when re-rooting was in play.
+// relative replace path rewritten to an absolute one, and copies the go.sum
+// beside src, when there is one, beside the copy. Each path is resolved from
+// mainModuleDir, the module's counterpart directory under roots.Main; one that
+// lands outside roots.Main keeps that path, and one that lands inside it moves
+// to the same relative location under roots.Worktree. It returns the copy's
+// path and, in file order, the relative paths that resolve outside the
+// repository, which a plain `go mod tidy` in a worktree would not find.
 //
 // The rewrite is line-based and otherwise byte-preserving, so the diff tidy
 // prints against the copy reads exactly as it would against the original.
-func RerootModfile(src dt.Filepath, mainModuleDir, dstDir dt.DirPath) (modfile dt.Filepath, rerooted []string, err error) {
+func RerootModfile(src dt.Filepath, roots Roots, mainModuleDir, dstDir dt.DirPath) (modfile dt.Filepath, rerooted []string, err error) {
 	var raw, sum []byte
 	var sumSrc dt.Filepath
 	var exists bool
@@ -162,7 +184,7 @@ func RerootModfile(src dt.Filepath, mainModuleDir, dstDir dt.DirPath) (modfile d
 		err = NewErr(ErrReadingModfile, err, "filepath", src)
 		goto end
 	}
-	raw, rerooted = rerootReplaces(raw, string(mainModuleDir))
+	raw, rerooted = rerootReplaces(raw, roots, string(mainModuleDir))
 
 	modfile = dt.FilepathJoin(dstDir, GoModFile)
 	err = modfile.WriteFile(raw, 0o644)
@@ -200,8 +222,8 @@ end:
 
 // rerootReplaces rewrites the relative replace paths in a go.mod's bytes, in
 // both the one-line form (`replace a => ../b`) and the block form, and returns
-// the result with the original relative paths it rewrote.
-func rerootReplaces(raw []byte, mainModuleDir string) (out []byte, rerooted []string) {
+// the result with the original relative paths that resolve outside roots.Main.
+func rerootReplaces(raw []byte, roots Roots, mainModuleDir string) (out []byte, rerooted []string) {
 	var lines []string
 	var inBlock bool
 	var trimmed, rel string
@@ -222,7 +244,7 @@ func rerootReplaces(raw []byte, mainModuleDir string) (out []byte, rerooted []st
 		default:
 			continue
 		}
-		lines[i], rel = rerootReplaceLine(line, mainModuleDir)
+		lines[i], rel = rerootReplaceLine(line, roots, mainModuleDir)
 		if rel != "" {
 			rerooted = append(rerooted, rel)
 		}
@@ -232,11 +254,12 @@ func rerootReplaces(raw []byte, mainModuleDir string) (out []byte, rerooted []st
 }
 
 // rerootReplaceLine rewrites one replace spec's path when it is relative
-// (`./x` or `../x`, bare or quoted), returning the line and the relative path
-// it replaced, or the line unchanged and "".
-func rerootReplaceLine(line, mainModuleDir string) (out, rel string) {
+// (`./x` or `../x`, bare or quoted), returning the line and, when the path
+// resolves outside roots.Main, the relative path it replaced. An in-repo path
+// is rewritten too, but returns "", as does a line left unchanged.
+func rerootReplaceLine(line string, roots Roots, mainModuleDir string) (out, rel string) {
 	var idx, start, stop int
-	var after, token, path, abs string
+	var after, token, path, abs, inRepo string
 	var quoted bool
 	var uerr error
 
@@ -264,13 +287,31 @@ func rerootReplaceLine(line, mainModuleDir string) (out, rel string) {
 		goto end
 	}
 	abs = filepath.Clean(filepath.Join(mainModuleDir, filepath.FromSlash(path)))
+	inRepo = repoRelative(string(roots.Main), abs)
+	if inRepo != "" {
+		abs = filepath.Join(string(roots.Worktree), inRepo)
+	}
 	if quoted || strings.ContainsAny(abs, " \t\"") {
 		abs = strconv.Quote(abs)
 	}
 	out = line[:idx+2] + after[:start] + abs + after[stop:]
-	rel = path
+	if inRepo == "" {
+		rel = path
+	}
 end:
 	return out, rel
+}
+
+// repoRelative returns abs relative to root when abs is root or lies under it
+// ("." for root itself), and "" when it lies outside.
+func repoRelative(root, abs string) (rel string) {
+	var err error
+
+	rel, err = filepath.Rel(filepath.Clean(root), abs)
+	if err != nil || rel == ".." || strings.HasPrefix(rel, ".."+string(filepath.Separator)) {
+		rel = ""
+	}
+	return rel
 }
 
 // tokenLen is the length of the go.mod token at the start of s: a quoted
@@ -299,8 +340,9 @@ end:
 // not change. Otherwise Diff holds the unified diff tidy printed (empty when
 // tidy failed before it could compare, as with a replacement directory that
 // does not exist) and Detail holds its stderr. Rerooted names the relative
-// replace paths that were rewritten for the run, so a reader can be told that
-// a plain `go mod tidy` in the worktree would not resolve them. OldGo, when
+// replace paths that resolve outside the repository and were rewritten to the
+// main checkout's location, so a reader can be told that a plain `go mod tidy`
+// in the worktree would not resolve them; in-repo paths are not listed. OldGo, when
 // set, is the GOVERSION of a `go` too old for -diff, and the only thing the
 // verdict says: tidy was not run.
 type Result struct {
@@ -311,19 +353,23 @@ type Result struct {
 	OldGo    string
 }
 
-// Run checks the module at moduleDir: it re-roots a copy of its go.mod against
-// mainModuleDir, the module's counterpart directory in the main checkout, into
-// a temporary directory and runs `go mod tidy -diff -modfile=<copy>` there with
-// GOWORK=off and moduleDir as the working directory, under env. A `go` older
-// than 1.23 is a failing verdict carrying the version found in OldGo. An error
-// is infrastructure: go could not be run, or the copy could not be written.
-func Run(moduleDir, mainModuleDir dt.DirPath, env []string) (res Result, err error) {
+// Run checks the module at mod, a slash-separated path relative to root (as
+// Modules returns it): it re-roots a copy of its go.mod against root and main,
+// the main checkout's root (see RerootModfile), into a temporary directory and
+// runs `go mod tidy -diff -modfile=<copy>` there with GOWORK=off and the
+// module's directory as the working directory, under env. A `go` older than
+// 1.23 is a failing verdict carrying the version found in OldGo. An error is
+// infrastructure: go could not be run, or the copy could not be written.
+func Run(root, main dt.DirPath, mod string, env []string) (res Result, err error) {
+	var moduleDir, mainModuleDir dt.DirPath
 	var tmp string
 	var modfile dt.Filepath
 	var cmd *exec.Cmd
 	var stdout, stderr bytes.Buffer
 	var ee *exec.ExitError
 
+	moduleDir = root.Join(mod)
+	mainModuleDir = main.Join(mod)
 	res.OldGo, err = oldGoVersion(moduleDir, env)
 	if err != nil || res.OldGo != "" {
 		goto end
@@ -336,7 +382,7 @@ func Run(moduleDir, mainModuleDir dt.DirPath, env []string) (res Result, err err
 	}
 	defer func() { _ = os.RemoveAll(tmp) }()
 
-	modfile, res.Rerooted, err = RerootModfile(dt.FilepathJoin(moduleDir, GoModFile), mainModuleDir, dt.DirPath(tmp))
+	modfile, res.Rerooted, err = RerootModfile(dt.FilepathJoin(moduleDir, GoModFile), Roots{Main: main, Worktree: root}, mainModuleDir, dt.DirPath(tmp))
 	if err != nil {
 		goto end
 	}

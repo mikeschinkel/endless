@@ -6,6 +6,7 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/mikeschinkel/endless/internal/gomodcheck"
 	"github.com/mikeschinkel/endless/internal/verify"
 )
 
@@ -115,11 +116,14 @@ func TestRun_UntidyGoModFailsRunWithDiffAndRemedy(t *testing.T) {
 		"-require example.com/b v0.0.0",
 		"+require example.com/b v0.0.1",
 		"run `go mod tidy` in the worktree root, then commit go.mod and go.sum",
-		"relative replace paths (./a, ./b)",
 	} {
 		if !strings.Contains(row.Message, want) {
 			t.Errorf("row message lacks %q:\n%s", want, row.Message)
 		}
+	}
+	// ./a and ./b stay in the repository, so nothing needs main's depth.
+	if strings.Contains(row.Message, "relative replace paths") {
+		t.Errorf("row message names in-repo replace paths:\n%s", row.Message)
 	}
 	if last := tests[len(tests)-1]; last.Name != "the suite's own check" || last.Status != verify.StatusPassed {
 		t.Errorf("the suite's own check = %+v, want it run and passed after the rows", last)
@@ -189,4 +193,19 @@ func TestRun_OldGoFailsGoModRow(t *testing.T) {
 		}
 	}
 	_ = root
+}
+
+// The failing row names the relative replace paths that leave the repository,
+// which resolve only from the main checkout's depth, and says nothing about
+// replace paths when there are none.
+func TestGoModFailure_NamesOnlyOutOfRepoReplaces(t *testing.T) {
+	const note = "relative replace paths (../sib, ../../other) resolve from the main checkout's location"
+	msg := goModFailure("sub", gomodcheck.Result{Diff: "d", Rerooted: []string{"../sib", "../../other"}})
+	if !strings.Contains(msg, note) {
+		t.Errorf("message lacks %q:\n%s", note, msg)
+	}
+	msg = goModFailure("sub", gomodcheck.Result{Diff: "d"})
+	if strings.Contains(msg, "relative replace paths") {
+		t.Errorf("message names replace paths when none leave the repository:\n%s", msg)
+	}
 }

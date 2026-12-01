@@ -1,0 +1,68 @@
+# ── DO NOT EDIT ─────────────────────────────────────────────────────
+# This suite belongs to E-2714 and records what was true when E-2714
+# landed. Edit it only if you ARE E-2714. If your change breaks a check
+# here, leave it alone — see .endless/tasks/CLAUDE.md.
+#
+# E-2714: the built-in `go.mod is tidy without go.work` row re-roots a
+# relative replace path that stays inside the repository to the worktree's
+# own copy, and keeps re-rooting one that leaves the repository to the main
+# checkout's location, so a branch that changes an in-repo module's
+# requirements is checked against its own code.
+
+schema = 1
+task   = "E-2714"
+
+# Native tests first, fail-fast.
+[[check]]
+name   = "gomodcheck, verifycmd and shipped unit tests"
+runner = "gotest"
+paths  = ["./internal/gomodcheck/", "./internal/verifycmd/", "./internal/shipped/"]
+
+# Each contract test by name, so deleting one cannot turn the suite green by
+# absence.
+[[check]]
+name     = "P1/P2/P3: in-repo paths move to the worktree, out-of-repo paths keep main's, one-line and block, bare and quoted"
+sh       = "go test ./internal/gomodcheck/ -run '^(TestRerootReplaces|TestRepoRelative)$' -v 2>&1"
+contains = "--- PASS: TestRerootReplaces"
+
+[[check]]
+name     = "P2: an out-of-repo replace still resolves from the main checkout"
+sh       = "go test ./internal/gomodcheck/ -run '^TestRun_RerootsRelativeReplaceToMainCheckout$' -v 2>&1"
+contains = "--- PASS: TestRun_RerootsRelativeReplaceToMainCheckout"
+
+[[check]]
+name     = "P4: a branch that drops an in-repo module's requirement and re-tidies its replacer is tidy"
+sh       = "go test ./internal/gomodcheck/ -run '^TestRun_InRepoReplaceResolvesToWorktree$' -v 2>&1"
+contains = "--- PASS: TestRun_InRepoReplaceResolvesToWorktree"
+
+[[check]]
+name     = "P5: the same branch with an untidy replacer fails"
+sh       = "go test ./internal/gomodcheck/ -run '^TestRun_InRepoReplaceStillCatchesUntidy$' -v 2>&1"
+contains = "--- PASS: TestRun_InRepoReplaceStillCatchesUntidy"
+
+[[check]]
+name     = "P6: an in-repo target missing from the worktree fails, with no fallback to main"
+sh       = "go test ./internal/gomodcheck/ -run '^TestRun_InRepoReplaceMissingFromWorktreeFails$' -v 2>&1"
+contains = "--- PASS: TestRun_InRepoReplaceMissingFromWorktreeFails"
+
+[[check]]
+name     = "P7/P8: the row's replace note names only out-of-repo paths, and none when there are none"
+sh       = "go test ./internal/verifycmd/ -run '^(TestGoModFailure_NamesOnlyOutOfRepoReplaces|TestRun_UntidyGoModFailsRunWithDiffAndRemedy)$' -v 2>&1"
+contains = "--- PASS: TestGoModFailure_NamesOnlyOutOfRepoReplaces"
+
+[[check]]
+name = "P9: runGoModChecks passes both roots and the module to gomodcheck.Run"
+sh   = "grep -q 'gomodcheck.Run(root, main, mod, env)' internal/verifycmd/gomod.go"
+
+[[check]]
+name = "P10: the package doc describes the split"
+sh   = "grep -q 'at or under the main checkout root, it moves to the same relative' internal/gomodcheck/gomodcheck.go"
+
+[[check]]
+name = "P15: the tasks rules and their shipped copy describe the split"
+sh   = "grep -q 'stays inside the' internal/shipped/templates/tasks-rules.md.tmpl && grep -q 'stays inside the' .endless/tasks/CLAUDE.md"
+
+[[check]]
+name = "P13: no go-tealeaves file is touched by this branch"
+sh   = "git diff --name-only $(git merge-base HEAD main) HEAD | grep -c tealeaves"
+equals = "0"
