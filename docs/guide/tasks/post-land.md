@@ -2,7 +2,7 @@
 
 Some plan items can only be done after the land: the work needs the landed, migrated, locally installed result. Writing a row into a table the task's own migration creates is the usual case — the main database gets the migration only when the work lands and is installed. A **post-land item** is such an item that **produces no code**. It stays in the task's plan rather than becoming a follow-up task, because it needs none of a task's lifecycle: no worktree, no verify, no land.
 
-**Code means a follow-up task.** If doing the item would change code, it is not a post-land item: file a follow-up with `endless task add "<title>" --cleans-up <id> --description "..."`. Code needs its own verify and land.
+**Code means a follow-up task.** If doing the item would change code, it is not a post-land item: file a follow-up with `endless task add "<title>" --cleans-up <id> --description "..." --plan-file <path> --complexity <c> --risk <r>`. Code needs its own verify and land.
 
 ---
 
