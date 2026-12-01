@@ -8297,3 +8297,7 @@ While planning E-2714 (gomodcheck re-rooting in-repo replace paths), I asked Mik
 ### [2026-12-01] A task's own brief is not a decision made this session
 In E-2713's /whats-left I filed ED-1690 ('post-land code goes back onto the same task through a user-approved reopen'), but E-2713's brief already specified reopening the same task. That fails the decision test 'did Mike make it this session, and not the task's own plan?' Mike asked whether it was architecture or documentation of E-2713; it was documentation. Before filing a decision at session end, check the claim against the task's brief and plan: if the task already specified the direction, it is implementation, not a decision.
 - **Project**: endless
+
+### [2026-12-01] Test a verify check's passing case before handing over the suite
+On E-2714 I wrote a verify.toml sh check 'git diff ... | grep -c tealeaves' with equals = "0" and handed the suite to Mike without running it. grep -c prints 0 but exits 1 on zero matches, so the check failed exactly when the branch was clean, and Mike's verify run failed. Before handing over the verify command, run each new sh check by hand once (sh -c '<cmd>'; echo $?) to confirm it passes on the good state, and use '! ... | grep pattern' for 'no match' checks.
+- **Project**: endless
