@@ -25,7 +25,8 @@ A release is FROZEN once it is claimed: an open release whose status is in the
 `active` group (`underway` and later). Nothing joins a frozen release
 automatically; the work goes to the next release instead, and each frozen
 release that is still `underway` gets an exclusion plan item "Excludes E-NNNN"
-saying so (one further along has frozen items; it is skipped all the same). Withdrawing
+saying so (one further along has frozen items; it is skipped all the same), and
+its live session, if any, is told through the `claude -p` relay. Withdrawing
 that item includes the task after all: its `ships_in` link moves to the frozen
 release, and a release that auto-join created and that move left empty is
 removed. Frozen is derived from status, never stored.
@@ -251,11 +252,13 @@ def apply(task_id: int, plan: Join, project_name: str) -> None:
     click.echo(click.style("•", fg="cyan")
                + f" {_tid(task_id)} ships in {_tid(release_id)} ({how})")
     for frozen_id in plan.frozen:
-        _record_exclusion(frozen_id, task_id)
+        item = _record_exclusion(frozen_id, task_id)
+        _notify_frozen(frozen_id, task_id, release_id, item)
 
 
-def _record_exclusion(release_id: int, task_id: int) -> None:
+def _record_exclusion(release_id: int, task_id: int) -> str | None:
     """A frozen release did not get this task: say so on the release (P17).
+    Returns the recorded item's label (`P<n>`), or None when none was.
 
     Only an `underway` release takes the item. From `unverified` on, plan items
     and reconciliations are frozen, and an added item would fail the release's
@@ -270,7 +273,7 @@ def _record_exclusion(release_id: int, task_id: int) -> None:
         click.echo(click.style("•", fg="cyan")
                    + f" {_tid(release_id)} is frozen ({status}) and past taking "
                      f"plan items, so no exclusion was recorded for {_tid(task_id)}")
-        return
+        return None
     plan_items.emit_ops(release_id, [{
         "op": "add", "kind": "exclusion",
         "statement": exclusion_statement(task_id),
@@ -279,6 +282,52 @@ def _record_exclusion(release_id: int, task_id: int) -> None:
                + f" {_tid(release_id)} is frozen (claimed), so it records "
                  f"\"{exclusion_statement(task_id)}\"; withdraw that item to "
                  f"ship {_tid(task_id)} in {_tid(release_id)} instead")
+    seqs = [it["seq"] for it in plan_items.items(release_id)
+            if it["statement"] == exclusion_statement(task_id)]
+    return plan_items.label(max(seqs)) if seqs else None
+
+
+def exclusion_message(release_id: int, task_id: int, joined_id: int,
+                      item: str | None) -> str:
+    """What a frozen release's live session is told about a skipped task (P20)."""
+    r, t, j = _tid(release_id), _tid(task_id), _tid(joined_id)
+    head = (f"**{t} was filed while {r} is frozen, so it ships in {j}, "
+            f"not in {r}.** Nothing changes in {r}'s work unless you want {t} in it.\n\n")
+    if item:
+        return head + (
+            f"{r} records it as plan item {item}, \"{exclusion_statement(task_id)}\". "
+            f"To ship {t} in {r} after all, withdraw that item: "
+            f"`endless task plan withdraw {r} {item} --db main`. The withdrawal "
+            f"moves {t}'s link to {r}.\n")
+    return head + (
+        f"{r} is past taking plan items, so no exclusion was recorded. To ship "
+        f"{t} in {r} after all, run `endless task update {t} --release {r} --db main`.\n")
+
+
+def _notify_frozen(release_id: int, task_id: int, joined_id: int,
+                   item: str | None) -> None:
+    """Tell a frozen release's live session that a new task skipped it (P20).
+
+    Sent through the `claude -p` relay without asking: the filing already
+    happened, and the message only reports it. No live session means nobody to
+    tell, and a failed send says so in one line; neither refuses the filing.
+    """
+    from endless.task_cmd import (
+        _planning_session, send_to_session, session_id_display)
+    session_id = _planning_session(release_id)
+    if session_id is None:
+        return
+    sid = session_id_display(session_id)
+    sent, queued, reason = send_to_session(
+        session_id, exclusion_message(release_id, task_id, joined_id, item),
+        "endless-release")
+    if sent:
+        note = " (queued until it is free)" if queued else ""
+        click.echo(click.style("•", fg="cyan")
+                   + f" Told {sid}, which holds {_tid(release_id)}{note}")
+        return
+    click.echo(click.style("•", fg="cyan")
+               + f" Could not tell {sid}, which holds {_tid(release_id)}: {reason}")
 
 
 def on_items_withdrawn(release_id: int, statements: list[str]) -> None:

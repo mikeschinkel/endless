@@ -423,3 +423,80 @@ def test_spawn_handoff_carries_releases_from_the_tasks_project(seeded_project_at
     assert task_cmd._releases_on_for_task(tid) is False
     _releases_on(seeded_project_at_cwd)
     assert task_cmd._releases_on_for_task(tid) is True
+
+
+# ---------------------------------------------------------------------------
+# Telling a frozen release's live session (P20)
+# ---------------------------------------------------------------------------
+
+@pytest.fixture
+def sends(monkeypatch):
+    """Record session-send calls instead of starting a `claude -p` relay; the
+    frozen release's holder is ES-77 unless a test says otherwise."""
+    sent = []
+    monkeypatch.setattr(task_cmd, "_planning_session", lambda item_id: 77)
+
+    def send(session_id, message, sender):
+        sent.append((session_id, message, sender))
+        return True, False, ""
+    monkeypatch.setattr(task_cmd, "send_to_session", send)
+    return sent
+
+
+def test_a_frozen_release_s_live_session_is_told_which_item_to_withdraw(
+        seeded_project_at_cwd, sends):
+    from endless import plan_items
+    _releases_on(seeded_project_at_cwd)
+    frozen = _release()
+    _set_status(frozen, "underway")
+    out = _invoke("task", "add", "Fix the widget", "--description", "Fix the widget").output
+    tid = _added(out, "Fix the widget")
+    (created,) = [r for r in _release_ids() if r != frozen]
+    (item,) = [it for it in plan_items.items(frozen) if it["kind"] == "exclusion"]
+    ((session_id, message, sender),) = sends
+    assert (session_id, sender) == (77, "endless-release")
+    assert f"E-{tid} was filed while E-{frozen} is frozen, so it ships in E-{created}" in message
+    assert f"endless task plan withdraw E-{frozen} {item['label']} --db main" in message
+    assert f"Told ES-77, which holds E-{frozen}" in out
+
+
+def test_a_release_past_underway_is_told_how_to_include_the_task(
+        seeded_project_at_cwd, sends):
+    _releases_on(seeded_project_at_cwd)
+    frozen = _release()
+    _set_status(frozen, "unverified")
+    tid = _add()
+    ((_, message, _),) = sends
+    assert "no exclusion was recorded" in message
+    assert f"endless task update E-{tid} --release E-{frozen} --db main" in message
+
+
+def test_no_live_session_means_no_message(seeded_project_at_cwd, sends, monkeypatch):
+    monkeypatch.setattr(task_cmd, "_planning_session", lambda item_id: None)
+    _releases_on(seeded_project_at_cwd)
+    frozen = _release()
+    _set_status(frozen, "underway")
+    out = _invoke("task", "add", "Fix the widget", "--description", "Fix the widget").output
+    assert sends == []
+    assert "Told ES-" not in out
+
+
+def test_an_unfrozen_join_messages_nobody(seeded_project_at_cwd, sends):
+    _releases_on(seeded_project_at_cwd)
+    _release()
+    _add()
+    assert sends == []
+
+
+def test_a_failed_send_says_so_and_keeps_the_filing(seeded_project_at_cwd, monkeypatch):
+    monkeypatch.setattr(task_cmd, "_planning_session", lambda item_id: 77)
+    monkeypatch.setattr(task_cmd, "send_to_session",
+                        lambda *a: (False, False, "no running agent was found in ES-77's pane"))
+    _releases_on(seeded_project_at_cwd)
+    frozen = _release()
+    _set_status(frozen, "underway")
+    out = _invoke("task", "add", "Fix the widget", "--description", "Fix the widget").output
+    tid = _added(out, "Fix the widget")
+    assert _ships_in(tid) and frozen not in _ships_in(tid)
+    assert (f"Could not tell ES-77, which holds E-{frozen}: "
+            "no running agent was found in ES-77's pane") in out

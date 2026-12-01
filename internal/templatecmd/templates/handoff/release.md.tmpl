@@ -3,7 +3,7 @@ You're a worktree-bound Claude Code session spawned to prepare this release end 
 - {{.label_prefix}}: {{.title}}.
 {{template "handoff_worktree" .}}
 
-A release task groups the work that ships together. The tasks that ship in it are the `Ships:` rows of `task show`; each links to it with `ships_in`, which gates it exactly as `blocked_by` does, so it was not startable until every one of them finished. It froze when it was claimed: new work no longer joins it automatically, and any `Excludes E-NNNN` item on it names work that went to the next release instead. Withdraw such an item (`endless task plan withdraw E-{{.spawned_id}} <P-label> --db main`) to ship that task here after all.
+A release task groups the work that ships together. The tasks that ship in it are the `Ships:` rows of `task show`; each links to it with `ships_in`, which gates it exactly as `blocked_by` does, so it was not startable until every one of them finished. It froze when it was claimed: new work no longer joins it automatically, and any `Excludes E-NNNN` item on it names work that went to the next release instead. Withdraw such an item (`endless task plan withdraw E-{{.spawned_id}} <P-label> --db main`) to ship that task here after all. When a task skips this release while you hold it, Endless sends you a message saying which item to withdraw.
 
 1. Run `endless guide` to learn the Endless workflow.
 2. Run `endless task show E-{{.spawned_id}} --all-fields --db main` to read the plan and the tasks that ship in this release.

@@ -4416,7 +4416,10 @@ def _require_plan_target(item_id: int, current: str, becomes: str | None) -> str
 
 
 def _planning_session(item_id: int) -> int | None:
-    """The live session holding plan task `item_id`, most recent first."""
+    """The live session holding task `item_id`, most recent first.
+
+    Named for E-2664's plan task; releases (E-2687) ask the same of a release.
+    """
     rows = db.query(
         "SELECT id FROM sessions WHERE task_id = ? AND state != 'ended' "
         "ORDER BY id DESC LIMIT 1",
@@ -4445,6 +4448,43 @@ def _do_handoff_message(item_id: int, title: str, target_type: str) -> str:
     )
 
 
+def send_to_session(session_id: int, message: str,
+                    sender: str) -> tuple[bool, bool, str]:
+    """Send live session `session_id` a message through the `claude -p` relay
+    (`endless-go session-send`, internal/sessionmsg; E-2664).
+
+    Returns (sent, queued, reason): `sent` when it was delivered or queued for
+    delivery, `queued` when it waits for the session to be free, and `reason`
+    in one line when it was not sent. Never raises on a failed send — every
+    caller has already done the work the message reports.
+    """
+    import subprocess
+    import tempfile
+    from endless.event_bridge import _resolve_endless_go
+
+    with tempfile.NamedTemporaryFile(
+        mode="w", suffix=".md", prefix="endless-message-", delete=False,
+    ) as f:
+        f.write(message)
+        path = f.name
+    try:
+        result = subprocess.run(
+            [_resolve_endless_go(), *config.go_db_context_args(), "session-send",
+             "--session", str(session_id), "--message-file", path,
+             "--from", sender],
+            capture_output=True, text=True,
+        )
+    finally:
+        os.unlink(path)
+    verdict = (result.stdout.strip().splitlines() or ["FAILED"])[-1]
+    if result.returncode == 0:
+        return True, verdict == "HELD", ""
+    sid = session_id_display(session_id)
+    reason = {"NOT_FOUND": f"no running agent was found in {sid}'s pane"}.get(
+        verdict, (result.stderr.strip() or "the sender failed").splitlines()[-1])
+    return False, False, reason
+
+
 def _offer_do_handoff(item_id: int, title: str, target_type: str,
                       assume_yes: bool) -> None:
     """Send a converted plan task's session its new type's handoff (E-2664).
@@ -4456,10 +4496,6 @@ def _offer_do_handoff(item_id: int, title: str, target_type: str,
     gets the session going — telling it to claim, which prints the same
     handoff to it.
     """
-    import subprocess
-    import tempfile
-    from endless.event_bridge import _resolve_endless_go
-
     tid = task_id_display(item_id)
     fallback = (f"  Tell its session to run `endless task claim {tid} --db main`; "
                 f"the claim prints the {target_type} handoff to it.")
@@ -4477,29 +4513,15 @@ def _offer_do_handoff(item_id: int, title: str, target_type: str,
         click.echo("Not sent.")
         click.echo(fallback)
         return
-    with tempfile.NamedTemporaryFile(
-        mode="w", suffix=".md", prefix="endless-handoff-", delete=False,
-    ) as f:
-        f.write(_do_handoff_message(item_id, title, target_type))
-        path = f.name
     click.echo(f"Sending the {target_type} handoff to {sid}…")
-    try:
-        result = subprocess.run(
-            [_resolve_endless_go(), *config.go_db_context_args(), "session-send",
-             "--session", str(session_id), "--message-file", path,
-             "--from", "endless-approve"],
-            capture_output=True, text=True,
-        )
-    finally:
-        os.unlink(path)
-    verdict = (result.stdout.strip().splitlines() or ["FAILED"])[-1]
-    if result.returncode == 0:
-        queued = " (queued; it arrives when the session is free)" if verdict == "HELD" else ""
+    sent, queued, reason = send_to_session(
+        session_id, _do_handoff_message(item_id, title, target_type),
+        "endless-approve")
+    if sent:
+        note = " (queued; it arrives when the session is free)" if queued else ""
         click.echo(click.style("•", fg="cyan")
-                   + f" Sent the {target_type} handoff to {sid}{queued}.")
+                   + f" Sent the {target_type} handoff to {sid}{note}.")
         return
-    reason = {"NOT_FOUND": f"no running agent was found in {sid}'s pane"}.get(
-        verdict, (result.stderr.strip() or "the sender failed").splitlines()[-1])
     agent_help.warn.no_report(
         f"The {target_type} handoff was not sent to {sid}: {reason}.",
         f"Tell the session to run endless task claim {tid} --db main",
