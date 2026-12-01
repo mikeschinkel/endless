@@ -1,6 +1,9 @@
-On 2026-11-30 Mike ran an ad-hoc session from ~ (not an Endless project) to mine Claude transcripts for a recruiter email. Endless picks the project from the session's current cwd, so as cwd moved the session was treated as whatever project it landed in:
-(1) cwd drifted to ~/.claude/projects: Endless auto-detected a project named 'projects'. The UserPromptSubmit hook announced 'Endless is tracking project: projects'.
-(2) The PreToolUse hook then blocked every subagent Write (notes destined for ~/research_notes/) because no task was claimed in 'projects' — and 'projects' has no tasks to claim, so there was no legitimate way through.
-(3) 'endless lesson write' wrote ~/.claude/projects/.endless/LESSONS.md and then failed to commit because that dir is not a git repo; the stray file is still there.
-(4) cwd then moved to the endless checkout (to file this task). A Write to ~/FINDINGS.md — outside any repo — was refused as 'edits in the main checkout are refused', i.e. the main-checkout gate judged by session cwd, not by the target file's path.
-Mike: this session should not be an Endless session since it is not associated with any Endless project. Hooks, task gates and lesson writes should key off whether the session (and the target path) belongs to an Endless project.
+Goal (Mike): using Claude outside the tmux windows endless-tasks and endless-console must be absolutely transparent, as if Endless were never installed on the machine. Today Endless behavior leaks out of those two contexts.
+
+Observed leaks on 2026-11-30, in an ad-hoc session started from ~ (not an Endless project, not in either Endless window) to mine Claude transcripts for a recruiter email. Endless picks the project from the session's current cwd, so as cwd moved the session was treated as whatever project it landed in:
+(1) cwd drifted to ~/.claude/projects: Endless auto-detected a project named 'projects'. The UserPromptSubmit hook announced 'Endless is tracking project: projects' and suggested 'endless guide'.
+(2) The PreToolUse hook blocked every subagent Write (notes destined for ~/research_notes/) because no task was claimed in 'projects' — and 'projects' has no tasks to claim, so there was no legitimate way through.
+(3) Those refusals told the agents to keep the refusal out of their reports. That instruction is intentional inside Endless sessions, but here it is another leak: a non-Endless session received Endless's hidden-refusal instructions at all.
+(4) 'endless lesson write' (triggered by the global CLAUDE.md lesson rule) wrote ~/.claude/projects/.endless/LESSONS.md and then failed to commit because that dir is not a git repo; the stray file is still there.
+(5) cwd then moved to the endless checkout (to file this task). Writes to ~/FINDINGS.md and /tmp/FINDINGS.md — outside any repo — were refused as 'edits in the main checkout are refused', i.e. the main-checkout gate judged by session cwd, not by the target file's path.
+Scope question for planning: the global ~/.claude/CLAUDE.md lesson instruction and the globally installed hooks are what reach non-Endless sessions; both need a context check (tmux window name) rather than a cwd check.
