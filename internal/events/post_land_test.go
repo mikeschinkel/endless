@@ -92,7 +92,7 @@ func TestPostLand_RefusesWhenNotLandedOrBranchHasCode(t *testing.T) {
 	}
 	h.setStatus("landed")
 	p := TaskPostLandReconciledPayload{Fingerprint: "abc123", Entries: []ReconciliationEntry{entry(1, "as_planned", "")}}
-	if err := PreparePostLandReconciled(h.db, questionTask, &p); err == nil || !strings.Contains(err.Error(), "--cleans-up") {
+	if err := PreparePostLandReconciled(h.db, questionTask, &p); err == nil || !strings.Contains(err.Error(), "task reopen") {
 		t.Fatalf("post-land reconcile with code on the branch: err = %v", err)
 	}
 }
@@ -184,6 +184,49 @@ func TestPostLand_OnlyTheUserWithdrawsAPostLandItem(t *testing.T) {
 	p = withdraw(2)
 	if err := PreparePlanItemsChangedBy(h.db, questionTask, &p, false); err != nil {
 		t.Fatalf("user withdrawal: %v", err)
+	}
+}
+
+// TestPostLand_ReopenOnlyThroughTaskReopen pins E-2713: `landed → underway` is
+// an edge of the lifecycle, but `task update --status` (and a correction) may
+// not take it — only `task reopen`, which records the user's approval and the
+// code that prompted it.
+func TestPostLand_ReopenOnlyThroughTaskReopen(t *testing.T) {
+	err := ValidateLandedReopen("landed", "underway", 7)
+	if err == nil || !strings.Contains(err.Error(), "task reopen E-7") {
+		t.Errorf("task update landed → underway: err = %v", err)
+	}
+	if err := ValidateLandedReopen("revisit", "underway", 7); err != nil {
+		t.Errorf("revisit → underway refused: %v", err)
+	}
+	db := newDerivationDB(t)
+	seedTask(t, db, 2711, nil, 1, "landed")
+	_, err = execTaskFieldsUpdated(db, fieldsUpdate(t, 2711, map[string]any{"status": "underway"},
+		Actor{Kind: ActorCLI, ID: "tester"}), nil)
+	if err == nil || !strings.Contains(err.Error(), "task reopen") {
+		t.Fatalf("a person's task update landed → underway: err = %v", err)
+	}
+	if got, _ := taskStatus(t, db, 2711); got != "landed" {
+		t.Errorf("status = %q after a refused reopen; want landed", got)
+	}
+}
+
+// TestPostLand_SecondLandNumbersItsOwnAttempts pins E-2713's relanding on the
+// write side: after a reopen and a new pre-land reconciliation, post-land rows
+// are keyed to the new reconciliation and numbered from 1 again. The read side
+// is monitor's TestPostLand_SecondLandReadsItsOwnReconciliation.
+func TestPostLand_SecondLandNumbersItsOwnAttempts(t *testing.T) {
+	h := landedWithDeferred(t)
+	first := h.mustPostLand(entry(2, "as_planned", "done after the first land"))
+	h.setStatus("underway")
+	h.mustReconcile(entry(1, "as_planned", ""), entry(2, "deferred", "needs the new code installed"))
+	h.setStatus("landed")
+	p := h.mustPostLand(entry(2, "as_planned", "done after the second land"))
+	if p.ReconciliationSeq == first.ReconciliationSeq {
+		t.Errorf("second land's post-land rows keyed to R%d, the first land's reconciliation", p.ReconciliationSeq)
+	}
+	if p.Attempt != 1 {
+		t.Errorf("first post-land attempt against the new reconciliation numbered %d; want 1", p.Attempt)
 	}
 }
 

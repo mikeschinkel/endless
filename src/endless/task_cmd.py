@@ -6464,7 +6464,7 @@ def continue_item() -> None:
     )
 
 
-def _reopen_task_core(item_id: int) -> tuple[str, str, bool]:
+def _reopen_task_core(item_id: int, by: str | None = None) -> tuple[str, str, bool]:
     """Reopen a terminal-status task back to `revisit`.
 
     Validates eligibility and emits `task.status_changed`. Caller renders the
@@ -6493,6 +6493,14 @@ def _reopen_task_core(item_id: int) -> tuple[str, str, bool]:
         )
 
     current_status = row[0]["status"]
+
+    if current_status == "landed":
+        return _reopen_landed(item_id, row[0]["title"], by)
+    if by is not None:
+        raise agent_help.no_report(
+            f"--by applies only to reopening a `landed` task; E-{item_id} is "
+            f"'{current_status}'. {NOTHING_CHANGED}",
+            f"Retry without --by")
 
     if current_status in ("declined", "obsolete"):
         # REPORT: `declined` and `obsolete` record a decision not to do the
@@ -6568,7 +6576,49 @@ def _reopen_task_core(item_id: int) -> tuple[str, str, bool]:
     return current_status, new_status, plan_present
 
 
-def reopen_item(item_id: int) -> None:
+def _reopen_landed(item_id: int, title: str, by: str | None) -> tuple[str, str, bool]:
+    """Reopen a `landed` task in place for code its post-land work needs
+    (E-2713): `landed → underway`, keeping its worktree, its session binding
+    and its approved plan items, so it reconciles, verifies and lands again.
+
+    plan_items.reopen_landed refuses unless the branch has code since the land
+    and, from an agent, `--by user` says the user approved. The event records
+    that approval and the files that prompted it. The task's type is untouched:
+    a reopened bugfix is still a bugfix.
+    """
+    from endless import plan_items
+    from endless.event_bridge import emit_event
+
+    files = plan_items.reopen_landed(item_id, by)
+    _, proj_name = _resolve_project(None)
+    emit_event(
+        kind="task.status_changed",
+        project=proj_name,
+        entity_type="task",
+        entity_id=str(item_id),
+        payload={
+            "old_status": "landed",
+            "new_status": "underway",
+            "cascade": False,
+            "approved_by": "user",
+            "changed_files": files,
+        },
+    )
+    _emit_field_changes(
+        item_id, title, [("status", "landed", "underway")],
+        suffix="(reopened for code its post-land work needs, approved by the user)",
+    )
+    click.echo(
+        f"Continue the work in this task's worktree, then reconcile "
+        f"(`endless task reconcile E-{item_id}`), set it `unverified`, and the "
+        f"user verifies and lands it again. Reconcile its open post-land items "
+        f"`deferred` again: they are done after that land "
+        f"(`endless guide tasks/post-land`)."
+    )
+    return "landed", "underway", True
+
+
+def reopen_item(item_id: int, by: str | None = None) -> None:
     """Flip a terminal-status task back to `revisit`.
 
     Task state only: it changes the status and nothing else. No worktree is
@@ -6576,7 +6626,7 @@ def reopen_item(item_id: int) -> None:
     as it was — the session that worked the task stays reachable by
     `endless session goto E-<id> --resume` afterwards (E-1968).
     """
-    _reopen_task_core(item_id)
+    _reopen_task_core(item_id, by)
 
 
 def _prime_draft_window_task() -> str | None:

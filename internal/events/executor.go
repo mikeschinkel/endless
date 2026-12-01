@@ -650,6 +650,9 @@ func execTaskFieldsUpdated(db dbQuerier, evt *Event, emit DerivedEmitter) (*Exec
 		if err := ValidateLandedSettle(currentStatus, newStatus, mustParseInt64(taskID)); err != nil {
 			return nil, err
 		}
+		if err := ValidateLandedReopen(currentStatus, newStatus, mustParseInt64(taskID)); err != nil {
+			return nil, err
+		}
 		if err := ValidateStatusActor(db, mustParseInt64(taskID), newStatus, evt.Actor); err != nil {
 			return nil, err
 		}

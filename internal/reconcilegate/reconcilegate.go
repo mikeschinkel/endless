@@ -67,6 +67,32 @@ func Fingerprint(ctx context.Context, repo string) (fingerprint, head string, er
 	return fields[0], head, nil
 }
 
+// ChangedFiles lists the files the branch changes outside `.endless/`: the
+// same diff Fingerprint identifies, by name. A landed task's branch lists
+// nothing until code is committed after the land (E-2713).
+func ChangedFiles(ctx context.Context, repo string) ([]string, error) {
+	base, err := monitor.DefaultBranch(ctx, repo)
+	if err != nil {
+		return nil, fmt.Errorf("resolve base branch: %w", err)
+	}
+	mb, err := git(ctx, repo, nil, "merge-base", base, "HEAD")
+	if err != nil {
+		return nil, fmt.Errorf("merge-base of %s and HEAD: %w", base, err)
+	}
+	out, err := git(ctx, repo, nil, "diff", "--name-only", "--no-renames", mb, "HEAD",
+		"--", ".", ":(exclude).endless")
+	if err != nil {
+		return nil, err
+	}
+	files := []string{}
+	for _, f := range strings.Split(out, "\n") {
+		if f = strings.TrimSpace(f); f != "" {
+			files = append(files, f)
+		}
+	}
+	return files, nil
+}
+
 func git(ctx context.Context, repo string, stdin []byte, args ...string) (string, error) {
 	cmd := exec.CommandContext(ctx, "git", append([]string{"-C", repo}, args...)...)
 	if stdin != nil {

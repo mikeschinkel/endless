@@ -93,6 +93,22 @@ func ValidateLandedSettle(from, to taskstatus.Status, taskID int64) error {
 		fmt.Sprintf("Record the post-land verdicts with `endless task reconcile E-%d` (see `endless guide tasks/post-land`)", taskID))
 }
 
+// ValidateLandedReopen refuses `landed → underway` through `task update`, from
+// anyone (E-2713). The edge reopens a landed task for code its post-land work
+// needs, and it is taken only by `endless task reopen`, which checks the branch
+// has code since the land and records the user's approval with the files that
+// prompted it. A bare status change would carry neither.
+func ValidateLandedReopen(from, to taskstatus.Status, taskID int64) error {
+	if from != taskstatus.Landed || to != taskstatus.Underway {
+		return nil
+	}
+	return refusal.NoReport(
+		fmt.Sprintf(
+			"events: task %d is landed; it goes back to %q only through `endless task reopen E-%d`, which records the user's approval and the code that prompted it",
+			taskID, to, taskID),
+		fmt.Sprintf("Ask the user to approve the reopen, then run `endless task reopen E-%d --by user` (see `endless guide tasks/post-land`)", taskID))
+}
+
 // ValidateStatusActor refuses a work-progress status the acting agent has no
 // standing to set.
 //

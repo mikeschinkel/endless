@@ -639,3 +639,24 @@ def test_hand_in_refuses_items_never_approved(seeded_project_at_cwd):
     reconcile_as_planned(tid)
     task_cmd.update_plan(item_id=tid, status="unverified")
     assert _status(tid) == "unverified"
+
+
+# --- E-2713: code after the land reopens the task, not a follow-up -----------
+
+def test_post_land_reconcile_with_code_asks_to_reopen(seams, monkeypatch):
+    """A post-land reconcile on a branch with code since the land records
+    nothing, lists the files, and names the user-approved reopen — never a
+    follow-up task."""
+    emitted, _ = seams
+    monkeypatch.setattr(plan_items, "branch_code", lambda task_id: {
+        "fingerprint": "fp1", "head": "abc", "files": ["src/x.py", "internal/y.go"]})
+    for call in (lambda: plan_items.reconcile_post_land(7, [{"item": "P2"}]),
+                 lambda: plan_items.show_post_land_context(7)):
+        with pytest.raises(ClickException) as exc:
+            call()
+        err = exc.value
+        assert "endless task reopen E-7 --by user" in str(err)
+        assert "src/x.py" in err.detail and "internal/y.go" in err.detail
+        assert "follow-up" not in str(err) and "cleans-up" not in str(err)
+        assert err.cls == "report"
+    assert emitted == []

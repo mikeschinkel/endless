@@ -76,3 +76,36 @@ func TestPostLand_OpenItemsHoldTheTask(t *testing.T) {
 		t.Errorf("headline %q does not name the open item", line)
 	}
 }
+
+// TestPostLand_SecondLandReadsItsOwnReconciliation pins E-2713: a task reopened
+// for code reconciles again before its second land, and a post-land verdict
+// recorded against the first land's reconciliation no longer counts. P2 was
+// done after the first land; the new reconciliation defers it again, so it is
+// open, and the task holds at `landed` on it.
+func TestPostLand_SecondLandReadsItsOwnReconciliation(t *testing.T) {
+	seedPostLandTask(t)
+	db, err := DB()
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, q := range []string{
+		`INSERT INTO task_reconciliations (id, task_id, seq, fingerprint, plan_digest, created_at)
+		 VALUES (41, 7, 2, 'fp2', 'd', 'y')`,
+		`INSERT INTO task_reconciliation_entries (reconciliation_id, item_seq, verdict)
+		 VALUES (41, 1, 'as_planned'), (41, 2, 'deferred'), (41, 3, 'as_planned')`,
+	} {
+		if _, err := db.Exec(q); err != nil {
+			t.Fatalf("seed: %v\n%s", err, q)
+		}
+	}
+	st, err := ReadPostLandState(7)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(st.Open) != 1 || st.Open[0].Label != "P2" {
+		t.Fatalf("open post-land items = %+v; want only P2, deferred by the newest reconciliation", st.Open)
+	}
+	if st.Open[0].PostLandAttempt != nil {
+		t.Errorf("P2 reads post-land attempt %d from the first land's reconciliation", *st.Open[0].PostLandAttempt)
+	}
+}

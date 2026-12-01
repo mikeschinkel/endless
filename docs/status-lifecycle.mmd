@@ -58,6 +58,7 @@ stateDiagram-v2
     %% Post-land — a land with post-land items open holds the task until they settle
     unlanded --> landed: user lands the work with post-land items open (todo/bugfix)
     landed --> assumed: system settles when no post-land item is open (todo/bugfix)
+    landed --> underway: user approves a reopen for code the post-land work needs (todo/bugfix)
 
     %% Findings lane — work whose deliverable IS the outcome text
     underway --> unreviewed: agent delivers the findings as an outcome (research/brainstorm)

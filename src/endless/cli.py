@@ -4445,12 +4445,22 @@ def task_prime(item_id, permission_mode, model, auto, placement,
 
 @task_cmd.command("reopen")
 @click.argument("item_id", type=TASK_ID)
-def task_reopen(item_id):
-    """Reopen a terminal-status task back to `revisit`.
+@click.option("--by", "by", default=None,
+              help="On a `landed` task: 'user', recording that the user approved "
+                   "the reopen. Required when an agent runs it.")
+def task_reopen(item_id, by):
+    """Reopen a terminal-status task back to `revisit`, or a landed task to
+    `underway` for code its post-land work needs.
 
     Flips assumed/confirmed/completed → revisit — the status for work
     whose prior judgment no longer holds, whether that is a stale plan or
     something that shipped and turned out wrong.
+
+    On a `landed` task whose branch has code since the land, flips landed →
+    underway in place: same worktree, same session, same approved
+    plan, to reconcile, verify and land again. The user approves it; an agent
+    relaying that approval passes --by user. See `endless guide
+    tasks/post-land`.
 
     Task state only. It creates no worktree, and it LEAVES ANY EXISTING
     session→task binding INTACT: the session that worked the task is still
@@ -4458,7 +4468,7 @@ def task_reopen(item_id):
     work back up with that (add --revisit to reopen and continue in one step).
     """
     from endless.task_cmd import reopen_item
-    reopen_item(item_id)
+    reopen_item(item_id, by)
 
 
 @task_cmd.command("link")

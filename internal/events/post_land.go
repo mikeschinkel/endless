@@ -70,7 +70,7 @@ func latestPostLandEntries(db dbQuerier, reconciliationID int64) (map[int64]earl
 
 // PreparePostLandReconciled validates a post-land reconcile and decides its
 // questions. It refuses a task that is not `landed`, a branch with changes of
-// its own since the land (code is a follow-up task's, not a post-land item's),
+// its own since the land (code reopens the task, E-2713; it is never a post-land item's),
 // an entry for an item that is not an active post-land item, and a verdict that
 // does not fit. Entries may name any subset of the post-land items, but at
 // least one: an item it leaves out keeps the verdict it had.
@@ -87,7 +87,7 @@ func PreparePostLandReconciled(db dbQuerier, taskID int64, p *TaskPostLandReconc
 	}
 	if p.Fingerprint != reconcilegate.EmptyFingerprint {
 		return fmt.Errorf("E-%d's branch has changes outside .endless/ since the land; a post-land item produces no code, "+
-			"so that work belongs in a follow-up task (`endless task add ... --cleans-up E-%d`)", taskID, taskID)
+			"so the task goes back to underway for it once the user approves (`endless task reopen E-%d --by user`)", taskID, taskID)
 	}
 	if len(p.Entries) == 0 {
 		return errors.New("a post-land reconcile needs at least one entry")

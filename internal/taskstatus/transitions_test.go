@@ -499,11 +499,12 @@ func TestTransitionsReturnsDefensiveCopy(t *testing.T) {
 
 // TestLandedEdges pins the post-land status's lifecycle (E-2444, ED-1636): the
 // land enters it from `unlanded`, Endless alone moves it to `assumed`, the user
-// may reopen or abandon it, and nothing reaches `confirmed` from it.
+// may reopen or abandon it, and nothing reaches `confirmed` from it. E-2713
+// adds the user's reopen to `underway` for code the post-land work needs.
 func TestLandedEdges(t *testing.T) {
 	todo := tasktype.TaskTypeTask
 	for _, to := range []string{taskstatus.Assumed, taskstatus.Revisit, taskstatus.Declined,
-		taskstatus.Obsolete, taskstatus.Superseded} {
+		taskstatus.Obsolete, taskstatus.Superseded, taskstatus.Underway} {
 		if !taskstatus.TransitionAllowed(taskstatus.Landed, to, todo) {
 			t.Errorf("landed → %s should be allowed", to)
 		}
@@ -511,7 +512,12 @@ func TestLandedEdges(t *testing.T) {
 	if !taskstatus.TransitionAllowed(taskstatus.Unlanded, taskstatus.Landed, todo) {
 		t.Error("unlanded → landed should be allowed")
 	}
-	for _, to := range []string{taskstatus.Confirmed, taskstatus.Unverified, taskstatus.Underway, taskstatus.Unlanded} {
+	for _, tt := range []tasktype.TaskType{tasktype.TaskTypeTask, tasktype.TaskTypeBug} {
+		if !taskstatus.TransitionAllowed(taskstatus.Landed, taskstatus.Underway, tt) {
+			t.Errorf("landed → underway should be allowed for a %s", tt)
+		}
+	}
+	for _, to := range []string{taskstatus.Confirmed, taskstatus.Unverified, taskstatus.Unlanded} {
 		if taskstatus.TransitionAllowed(taskstatus.Landed, to, todo) {
 			t.Errorf("landed → %s should be refused", to)
 		}
@@ -522,6 +528,9 @@ func TestLandedEdges(t *testing.T) {
 	for _, tr := range taskstatus.Transitions() {
 		if tr.From == taskstatus.Landed && tr.To == taskstatus.Assumed && tr.Actor != taskstatus.ActorSystem {
 			t.Errorf("landed → assumed is taken by %s; it must be the system's", tr.Actor)
+		}
+		if tr.From == taskstatus.Landed && tr.To == taskstatus.Underway && tr.Actor != taskstatus.ActorUser {
+			t.Errorf("landed → underway is taken by %s; the user approves that reopen", tr.Actor)
 		}
 		if tr.To == taskstatus.Landed && tr.Actor == taskstatus.ActorAgent {
 			t.Errorf("%s → landed is an agent's edge; only the land sets landed", tr.From)

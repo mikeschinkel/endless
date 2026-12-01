@@ -601,7 +601,7 @@ A task with plan items — every `todo` and `bugfix` must have them — can be s
 | deliverable | `as_planned`, `differently`, `not_done`, `blocked`, `deferred` (post-land items only) |
 | exclusion | `kept`, `not_kept` (the work did what it rules out) |
 
-**Work that can only happen after the land** — it needs the landed, migrated, installed result and produces no code — is a **post-land item**: marked on the item, reconciled `deferred`, landed to the `landed` status, and settled by a post-land reconcile on the landed task. The rules, including the code-means-follow-up-task rule: `endless guide tasks/post-land`.
+**Work that can only happen after the land** — it needs the landed, migrated, installed result and produces no code — is a **post-land item**: marked on the item, reconciled `deferred`, landed to the `landed` status, and settled by a post-land reconcile on the landed task. The rules, including reopening the landed task when the post-land work needs code: `endless guide tasks/post-land`.
 
 `endless task reconcile <id> --file <path>` records it. Every **discrepancy** — any verdict other than `as_planned`, `kept` or `deferred`, and any grown item the user has not approved — is filed as an open question tagged with its **kind**, ranked most to least concerning: `excluded`, `less` (not done), `blocked`, `different`, `more` (grown). `question list` sorts by that rank. "No discrepancies" is recorded affirmatively, by giving every item a verdict; it is never inferred from silence.
 

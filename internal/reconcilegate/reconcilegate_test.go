@@ -287,6 +287,43 @@ func TestFingerprint_OwnChangesOnly(t *testing.T) {
 	}
 }
 
+// TestChangedFiles_SinceTheLand pins E-2713: after a land the branch lists no
+// files, and a commit after the land lists exactly the code it changed, never
+// .endless/.
+func TestChangedFiles_SinceTheLand(t *testing.T) {
+	dir := t.TempDir()
+	gitRun(t, dir, "init", "-q", "-b", "main")
+	write(t, dir, "a.go", "package a\n")
+	commit(t, dir, "base")
+	gitRun(t, dir, "checkout", "-q", "-b", "task/1")
+	write(t, dir, "a.go", "package a\n\nfunc A() {}\n")
+	commit(t, dir, "work")
+	// The land: main takes the branch.
+	gitRun(t, dir, "checkout", "-q", "main")
+	gitRun(t, dir, "merge", "-q", "--ff-only", "task/1")
+	gitRun(t, dir, "checkout", "-q", "task/1")
+
+	ctx := context.Background()
+	files, err := ChangedFiles(ctx, dir)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(files) != 0 {
+		t.Errorf("files right after the land = %v; want none", files)
+	}
+
+	write(t, dir, "b/b.go", "package b\n")
+	write(t, dir, ".endless/db-ledger/x.jsonl", "{}\n")
+	commit(t, dir, "post-land code")
+	files, err = ChangedFiles(ctx, dir)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(files) != 1 || files[0] != "b/b.go" {
+		t.Errorf("files after a post-land commit = %v; want [b/b.go]", files)
+	}
+}
+
 // The gate stands aside for a move the lifecycle refuses outright, so the
 // lifecycle's refusal — which names the reachable statuses — is what is shown.
 func TestGate_StandsAsideForAnIllegalMove(t *testing.T) {

@@ -962,6 +962,9 @@ func taskStatusGate(db dbQuerier, row, values map[string]any, status string) []s
 	if err := ValidateLandedSettle(current, status, taskID); err != nil {
 		problems = append(problems, "landed → assumed is set by the post-land reconcile, not by hand")
 	}
+	if err := ValidateLandedReopen(current, status, taskID); err != nil {
+		problems = append(problems, "landed → underway is taken by `endless task reopen`, not by hand")
+	}
 	if contains(planitem.ReportedStatuses, status) {
 		if msg := planApprovalProblem(db, taskID, tt); msg != "" {
 			problems = append(problems, msg)

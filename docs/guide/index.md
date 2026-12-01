@@ -100,6 +100,7 @@ stateDiagram-v2
     %% Post-land — a land with post-land items open holds the task until they settle
     unlanded --> landed: user lands the work with post-land items open (todo/bugfix)
     landed --> assumed: system settles when no post-land item is open (todo/bugfix)
+    landed --> underway: user approves a reopen for code the post-land work needs (todo/bugfix)
 
     %% Findings lane — work whose deliverable IS the outcome text
     underway --> unreviewed: agent delivers the findings as an outcome (research/brainstorm)
@@ -184,7 +185,7 @@ stateDiagram-v2
 | `underway` | A session has claimed the task and is working on it. Set automatically by `task claim`.                        |
 | `unverified`      | Implementation done, awaiting verification. **Still blocks dependents.**                                       |
 | `unlanded`    | The user's own `endless task verify` passed at a recorded commit; only the land is left. Set only by that command, run by the user — never by an agent, and never by an agent's own verify run. `worktree land` lands a `todo`/`bugfix` task only from here, and settles it as `assumed`. Any commit to the branch after the pass (other than Endless's own ledger files) returns it to `unverified`. **Still blocks dependents** — the work is not merged yet. |
-| `landed`      | The work landed with **post-land** plan items still open — work that needs the landed, installed result and produces no code. Set only by `worktree land`, in place of `assumed`. Frozen apart from those items: a post-land reconcile (`endless task reconcile <id>` on the landed task) records their verdicts, and the one that leaves none open moves it to `assumed` by itself — never by hand, and never to `confirmed`. **Still blocks dependents** — the work is not finished. See `endless guide tasks/post-land`. |
+| `landed`      | The work landed with **post-land** plan items still open — work that needs the landed, installed result and produces no code. Set only by `worktree land`, in place of `assumed`. Frozen apart from those items: a post-land reconcile (`endless task reconcile <id>` on the landed task) records their verdicts, and the one that leaves none open moves it to `assumed` by itself — never by hand, and never to `confirmed`. When the post-land work needs code, the user approves reopening it in place (`endless task reopen <id> --by user`, back to `underway`) to verify and land again. **Still blocks dependents** — the work is not finished. See `endless guide tasks/post-land`. |
 | `unreviewed`  | Research/brainstorm outcome written, awaiting the user's read — the review lane's counterpart to `unverified`. Those two types reach `completed` only through it, so a session cannot declare its own findings finished. **Still blocks dependents**, and more sharply than `unverified`: the deliverable is information other tasks consume. Refused on `todo`/`bugfix`, which are gated by `unverified` instead. |
 | `confirmed`   | Verified and done. **Unblocks dependents.** Only the user confirms.                                            |
 | `assumed`     | Believed complete, will verify when used naturally. **Unblocks dependents.**                                   |
@@ -318,6 +319,7 @@ listed separately. (Generated — do not hand-edit; run `/regenerate-guide`.)
 | `task plan` | tasks | Plan items — one-line, independently checkable statements of what will be true; adding, editing, withdrawing, reordering and listing them, and loading a whole set with --items-file. |
 | `task reconcile` | tasks | Reconciling finished work against the plan items before a verify — verdicts, discrepancy questions and their kinds, earlier answers, and the gate on unverified, assumed and verify. |
 | `task release` | orchestration | Why releasing a task is disabled — a session claims one task for its lifetime. |
+| `task reopen` | tasks/post-land | Reopening a task — a finished task back to revisit, or a landed task back to underway, with the user's approval (--by user), for code its post-land work needs. |
 {{if .report_gate}}| `task report` | tasks | The minimizer — write your whole draft, send its output verbatim, and the Stop hook that enforces both halves. |
 {{end}}| `task spawn` | orchestration | Spawning a session on a task: foreground/background, attach verbs, coordinator pattern. |
 | `task unlanded` | tasks | Which finished tasks claim to be done while their work has not reached the base branch. |

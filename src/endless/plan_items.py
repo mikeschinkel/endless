@@ -26,7 +26,7 @@ from shutil import get_terminal_size
 import click
 import tabulate as tabulate_mod
 
-from endless import agent_help, config, doc_mirror, provenance
+from endless import agent_env, agent_help, config, doc_mirror, provenance
 from endless.event_bridge import emit_event
 
 KINDS = ("deliverable", "exclusion")
@@ -939,20 +939,87 @@ def show_post_land_context(task_id: int) -> None:
                    f'verdict = "as_planned"\nnote = ""\n')
 
 
+def branch_code(task_id: int) -> dict:
+    """{fingerprint, head, files} for the task's branch: what it changes
+    outside .endless/. On a landed task that is code committed since the land."""
+    return _go(["fingerprint", "--repo", str(task_repo(task_id))])
+
+
+def _file_list(files: list[str]) -> str:
+    return "\n".join(f"  - {f}" for f in files) or "  (the file list is empty)"
+
+
 def require_post_land_fingerprint(task_id: int) -> dict:
     """Refuse a post-land reconcile on a branch with code of its own since the
-    land: a post-land item produces no code, so code is a follow-up task's."""
-    fp = _go(["fingerprint", "--repo", str(task_repo(task_id))])
+    land: a post-land item produces no code. The code goes back onto this same
+    task (E-2713) — `task reopen --by user`, once the user approves — rather
+    than onto a follow-up task."""
+    fp = branch_code(task_id)
     if fp["fingerprint"] != "empty":
-        raise agent_help.no_report(
+        raise agent_help.report(
             f"E-{task_id} is landed, but its branch has changes outside .endless/ "
-            "since the land. A post-land item produces no code, so nothing was "
-            "recorded: code that the post-land work needs is a follow-up task's.",
-            f"File it with `endless task add \"<title>\" --cleans-up E-{task_id} "
-            f"--description \"...\" --plan-file <path> --complexity <c> --risk <r>`, "
-            f"move the change there, and reconcile again "
-            "(`endless guide tasks/post-land`)")
+            "since the land. A post-land reconcile records no code, so nothing "
+            "was recorded.",
+            f"whether to reopen E-{task_id} for this code — tell the user which "
+            "files changed and why the post-land work needs them; on a yes, run "
+            f"`endless task reopen E-{task_id} --by user`, and on a no, move the "
+            "change to a follow-up plan task",
+            text=(
+                f"E-{task_id} is landed, but its branch has changes outside .endless/ "
+                "since the land. A post-land reconcile records no code, so nothing "
+                f"was recorded. With the user's approval, reopen E-{task_id} for "
+                f"it: `endless task reopen E-{task_id} --by user` moves it back to "
+                "`underway` in this worktree, to reconcile, verify and land again "
+                "(`endless guide tasks/post-land`)."
+            ),
+            detail="Changed since the land:\n" + _file_list(fp.get("files") or []),
+            human_remedy=f"Run `endless task reopen E-{task_id}` to reopen it.",
+        )
     return fp
+
+
+def reopen_landed(task_id: int, by: str | None) -> list[str]:
+    """Validate reopening a `landed` task for code its post-land work needs
+    (E-2713), and return the changed files the reopen records.
+
+    The branch must have code since the land — otherwise there is nothing to
+    reopen for, and landed work found wrong is the user's `--status revisit`.
+    An agent must pass `--by user`: the reopen is the user's to approve, and
+    the flag records that they did, as `question answer --by user` does."""
+    if by is not None and by.strip() != "user":
+        raise agent_help.no_report(
+            f"--by takes only `user` here: reopening landed E-{task_id} is the "
+            "user's to approve. Nothing changed.",
+            f"Ask the user; on their yes, retry with `--by user`")
+    fp = branch_code(task_id)
+    if fp["fingerprint"] == "empty":
+        raise agent_help.report(
+            f"E-{task_id} is landed and its branch has no changes outside "
+            ".endless/ since the land, so there is no code to reopen it for. "
+            "Nothing changed.",
+            f"whether the landed work of E-{task_id} is wrong — if so, the user "
+            f"reopens it with `endless task update E-{task_id} --status revisit`",
+            text=(
+                f"E-{task_id} is landed and its branch has no changes outside "
+                ".endless/ since the land, so there is no code to reopen it for. "
+                "Nothing changed. If the landed work is wrong, the user reopens it "
+                f"with `endless task update E-{task_id} --status revisit`."
+            ),
+        )
+    if by is None and agent_env.present():
+        raise agent_help.no_report(
+            f"Reopening landed E-{task_id} is the user's to approve, and an agent "
+            "must say it has their approval. Nothing changed.",
+            f"Tell the user which files changed since the land and ask whether to "
+            f"reopen E-{task_id}; on a yes, retry with `--by user`",
+            text=(
+                f"Reopening landed E-{task_id} is the user's to approve, and an "
+                "agent must say it has their approval. Nothing changed. Ask the "
+                f"user; on a yes, run `endless task reopen E-{task_id} --by user`."
+            ),
+            detail="Changed since the land:\n" + _file_list(fp.get("files") or []),
+        )
+    return list(fp.get("files") or [])
 
 
 def reconcile_post_land(task_id: int, entries: list[dict]) -> None:

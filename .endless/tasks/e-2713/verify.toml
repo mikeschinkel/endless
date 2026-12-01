@@ -1,0 +1,49 @@
+# ── DO NOT EDIT ─────────────────────────────────────────────────────
+# This suite belongs to E-2713 and records what was true when E-2713
+# landed. Edit it only if you ARE E-2713. If your change breaks a check
+# here, leave it alone — see .endless/tasks/CLAUDE.md.
+schema = 1
+task   = "E-2713"
+
+[[check]]
+name   = "Python: task reopen on a landed task (--by user, files, type kept, no-code refusal) and the post-land reconcile refusal"
+runner = "pytest/uv"
+paths  = ["tests/test_task_reopen.py", "tests/test_plan_items.py"]
+
+[[check]]
+name   = "Go: landed → underway edge, the task-update guard, second land, current verdict after relanding, changed files"
+runner = "gotest"
+paths  = ["./internal/taskstatus/...", "./internal/events/...", "./internal/monitor/...", "./internal/reconcilegate/..."]
+
+[[check]]
+name = "the lifecycle diagram and its embedded copies match the transition table"
+sh   = "just lifecycle-check"
+
+[[check]]
+name     = "the lifecycle diagram draws landed → underway"
+sh       = "grep -c 'landed --> underway' docs/status-lifecycle.mmd README.md docs/guide/index.md"
+contains = "docs/guide/index.md:1"
+
+[[check]]
+name = "the guide map resolves every command"
+sh   = "just guide-check"
+
+[[check]]
+name     = "task reopen --help documents --by on a landed task"
+sh       = "uv run endless task reopen --help | tr -s ' \\n' ' '"
+contains = "On a `landed` task: 'user', recording that the user approved the reopen"
+
+[[check]]
+name         = "the post-land guide no longer sends code to a follow-up task"
+sh           = "cat docs/guide/tasks/post-land.md"
+not_contains = "Code means a follow-up task"
+
+[[check]]
+name     = "the post-land guide describes the approved reopen"
+sh       = "cat docs/guide/tasks/post-land.md"
+contains = "## Code after the land: reopen the task"
+
+[[check]]
+name     = "the guide cross-reference maps task reopen to the post-land guide"
+sh       = "grep '^| .task reopen. |' docs/guide/index.md"
+contains = "tasks/post-land"

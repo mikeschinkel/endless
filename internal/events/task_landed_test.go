@@ -229,3 +229,60 @@ func TestTaskLandedKind_IsValid(t *testing.T) {
 		t.Fatalf("KindTaskLanded missing from ValidKinds map")
 	}
 }
+
+// TestLandReopenLandAgain pins E-2713's relanding: a landed task reopened for
+// post-land code (`landed → underway`, carrying the user's approval and the
+// changed files) lands a second time, and the second land appends a
+// task_landings row while the first stays as it was.
+func TestLandReopenLandAgain(t *testing.T) {
+	db := newLandingTestDB(t)
+	status := func(from, to string, extra map[string]any) {
+		t.Helper()
+		p := map[string]any{"old_status": from, "new_status": to}
+		for k, v := range extra {
+			p[k] = v
+		}
+		raw, err := json.Marshal(p)
+		if err != nil {
+			t.Fatal(err)
+		}
+		evt := landedEvent(t, 1337, "")
+		evt.Kind, evt.Payload = KindTaskStatusChanged, raw
+		if _, err := execTaskStatusChanged(db, evt, nil); err != nil {
+			t.Fatalf("%s → %s: %v", from, to, err)
+		}
+	}
+	if _, err := execTaskLanded(db, landedEvent(t, 1337, "")); err != nil {
+		t.Fatalf("first land: %v", err)
+	}
+	status("underway", "landed", nil)
+	var first string
+	if err := db.QueryRow(`SELECT merge_commit_sha || '@' || landed_at FROM task_landings WHERE task_id = 1337`).Scan(&first); err != nil {
+		t.Fatal(err)
+	}
+
+	status("landed", "underway", map[string]any{"approved_by": "user", "changed_files": []string{"src/x.py"}})
+
+	second := landedEvent(t, 1337, "")
+	second.Payload = json.RawMessage(`{"merge_commit_sha":"cafef00d"}`)
+	second.TS = kairosTS(time.Date(2026, 5, 21, 12, 0, 0, 0, time.UTC))
+	if _, err := execTaskLanded(db, second); err != nil {
+		t.Fatalf("second land: %v", err)
+	}
+	rows, err := db.Query(`SELECT merge_commit_sha || '@' || landed_at FROM task_landings WHERE task_id = 1337 ORDER BY landed_at`)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer rows.Close()
+	var got []string
+	for rows.Next() {
+		var s string
+		if err := rows.Scan(&s); err != nil {
+			t.Fatal(err)
+		}
+		got = append(got, s)
+	}
+	if len(got) != 2 || got[0] != first || got[1] != "cafef00d@2026-05-21T12:00:00" {
+		t.Errorf("landings = %v; want the first (%s) kept and the second appended", got, first)
+	}
+}

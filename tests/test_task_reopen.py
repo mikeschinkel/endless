@@ -408,3 +408,119 @@ def test_spawn_force_still_demotes_but_warns(project_at_cwd, monkeypatch, capsys
     assert db.query(
         "SELECT status FROM tasks WHERE id = 1611"
     )[0]["status"] == "underway"
+
+
+# ---------- reopening a landed task for post-land code (E-2713) ----------
+
+CODE = {"fingerprint": "fp1", "head": "abc", "files": ["src/x.py", "internal/y.go"]}
+NO_CODE = {"fingerprint": "empty", "head": "abc", "files": []}
+
+
+@pytest.fixture
+def branch(monkeypatch):
+    """Stub the task branch's code since the land; default: two files."""
+    from endless import plan_items
+    state = {"fp": CODE}
+    monkeypatch.setattr(plan_items, "branch_code", lambda task_id: state["fp"])
+    return state
+
+
+@pytest.fixture
+def as_agent(monkeypatch):
+    from endless import agent_env
+    monkeypatch.setattr(agent_env, "present", lambda env=None: True)
+
+
+def _landed(project_at_cwd, pk=1500, type_slug="todo"):
+    _insert_task(pk=pk, project_id=project_at_cwd["project_id"],
+                 status="landed", plan="# plan\n")
+    db.execute(
+        "UPDATE tasks SET type_id = (SELECT id FROM task_types WHERE slug = ?) "
+        "WHERE id = ?", (type_slug, pk))
+    return pk
+
+
+def _ledger_payloads(kind):
+    import json
+    from pathlib import Path
+    out = []
+    for f in Path(".endless/db-ledger").glob("*.jsonl"):
+        for line in f.read_text().splitlines():
+            evt = json.loads(line)
+            if evt.get("kind") == kind:
+                out.append(evt["payload"])
+    return out
+
+
+def test_reopen_landed_with_code_goes_to_underway_keeping_binding(
+        project_at_cwd, branch, capsys):
+    from endless.task_cmd import reopen_item
+    tid = _landed(project_at_cwd)
+    _insert_session(pk=500, session_id="s-500",
+                    project_id=project_at_cwd["project_id"], task_id=tid)
+
+    reopen_item(tid)
+
+    assert db.query("SELECT status FROM tasks WHERE id = ?", (tid,))[0]["status"] == "underway"
+    assert db.query("SELECT task_id FROM sessions WHERE id = 500")[0]["task_id"] == tid
+    out = capsys.readouterr().out
+    assert "landed -> underway" in out
+    assert "lands it again" in out
+
+
+def test_reopen_landed_records_the_approval_and_the_files(project_at_cwd, branch):
+    from endless.task_cmd import reopen_item
+    tid = _landed(project_at_cwd)
+    reopen_item(tid, "user")
+    rows = [p for p in _ledger_payloads("task.status_changed")
+            if p.get("new_status") == "underway"]
+    assert rows, "no landed → underway event in the ledger"
+    assert rows[-1]["approved_by"] == "user"
+    assert rows[-1]["changed_files"] == ["src/x.py", "internal/y.go"]
+
+
+def test_reopen_landed_keeps_a_bugfix_a_bugfix(project_at_cwd, branch):
+    from endless.task_cmd import reopen_item
+    tid = _landed(project_at_cwd, type_slug="bugfix")
+    reopen_item(tid)
+    row = db.query(
+        "SELECT t.status, tt.slug FROM tasks t JOIN task_types tt ON tt.id = t.type_id "
+        "WHERE t.id = ?", (tid,))[0]
+    assert (row["status"], row["slug"]) == ("underway", "bugfix")
+
+
+def test_agent_reopen_of_landed_needs_by_user(project_at_cwd, branch, as_agent):
+    from endless.task_cmd import reopen_item
+    tid = _landed(project_at_cwd)
+    with pytest.raises(click.ClickException) as exc:
+        reopen_item(tid)
+    msg = str(exc.value)
+    assert "--by user" in msg and "src/x.py" in exc.value.detail
+    assert db.query("SELECT status FROM tasks WHERE id = ?", (tid,))[0]["status"] == "landed"
+
+    with pytest.raises(click.ClickException):
+        reopen_item(tid, "ES-12")
+    assert db.query("SELECT status FROM tasks WHERE id = ?", (tid,))[0]["status"] == "landed"
+
+    reopen_item(tid, "user")
+    assert db.query("SELECT status FROM tasks WHERE id = ?", (tid,))[0]["status"] == "underway"
+
+
+def test_reopen_landed_without_code_is_refused(project_at_cwd, branch):
+    from endless.task_cmd import reopen_item
+    branch["fp"] = NO_CODE
+    tid = _landed(project_at_cwd)
+    with pytest.raises(click.ClickException) as exc:
+        reopen_item(tid, "user")
+    assert "--status revisit" in str(exc.value)
+    assert db.query("SELECT status FROM tasks WHERE id = ?", (tid,))[0]["status"] == "landed"
+
+
+def test_by_is_refused_off_a_landed_task(project_at_cwd):
+    from endless.task_cmd import reopen_item
+    _insert_task(pk=1600, project_id=project_at_cwd["project_id"],
+                 status="assumed", plan="plan")
+    with pytest.raises(click.ClickException) as exc:
+        reopen_item(1600, "user")
+    assert "only to reopening a `landed` task" in str(exc.value)
+    assert db.query("SELECT status FROM tasks WHERE id = 1600")[0]["status"] == "assumed"

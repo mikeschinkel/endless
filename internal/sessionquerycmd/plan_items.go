@@ -50,7 +50,8 @@ func runMootQuestions(args []string) error {
 	return dbprovenance.Encode(os.Stdout, qs)
 }
 
-// runFingerprint prints {fingerprint, head} for the branch checked out at --repo.
+// runFingerprint prints {fingerprint, head, files} for the branch checked out
+// at --repo: files lists what the branch changes outside .endless/ (E-2713).
 func runFingerprint(args []string) error {
 	fs := refusal.NewFlags("fingerprint")
 	repo := fs.String("repo", "", "the task's worktree (or checkout)")
@@ -60,11 +61,18 @@ func runFingerprint(args []string) error {
 	if *repo == "" {
 		return refusal.NoReport("--repo is required", "Pass --repo <worktree> and retry")
 	}
-	fp, head, err := reconcilegate.Fingerprint(context.Background(), *repo)
+	ctx := context.Background()
+	fp, head, err := reconcilegate.Fingerprint(ctx, *repo)
 	if err != nil {
 		return err
 	}
-	return dbprovenance.Encode(os.Stdout, map[string]string{"fingerprint": fp, "head": head})
+	files := []string{}
+	if fp != reconcilegate.EmptyFingerprint {
+		if files, err = reconcilegate.ChangedFiles(ctx, *repo); err != nil {
+			return err
+		}
+	}
+	return dbprovenance.Encode(os.Stdout, map[string]any{"fingerprint": fp, "head": head, "files": files})
 }
 
 // runReconcileGate prints the gate's verdict on one task against the branch at

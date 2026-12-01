@@ -253,10 +253,17 @@ var transitionGroups = []transitionGroup{
 		// reconcile (or the user's withdrawal) that leaves none open moves it on.
 		// There is no edge to `confirmed`, and none an agent takes: the move to
 		// `assumed` is Endless's, made when the items settle.
+		//
+		// E-2713: when the post-land work needs code, the task goes back to
+		// `underway` in place — same worktree, same session, same approved plan —
+		// and lands again, rather than handing the code to a follow-up task.
+		// The user approves that reopen; `task reopen --by user` records it, and
+		// `task update --status` is refused the edge (ValidateLandedReopen).
 		Name: "Post-land — a land with post-land items open holds the task until they settle",
 		Transitions: []Transition{
 			{From: Unlanded, To: Landed, Actor: ActorUser, Types: implementation, Label: "lands the work with post-land items open"},
 			{From: Landed, To: Assumed, Actor: ActorSystem, Types: implementation, Label: "settles when no post-land item is open"},
+			{From: Landed, To: Underway, Actor: ActorUser, Types: implementation, Label: "approves a reopen for code the post-land work needs"},
 		},
 	},
 	{

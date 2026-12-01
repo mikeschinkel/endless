@@ -155,6 +155,13 @@ type TaskStatusChangedPayload struct {
 	// carried only on the move to `unlanded` (E-2262) and projected into
 	// tasks.verified_sha. Every other status change clears that column.
 	VerifiedSHA string `json:"verified_sha,omitempty"`
+
+	// ApprovedBy and ChangedFiles ride only on `landed → underway` (E-2713):
+	// who approved reopening the landed task, and the files outside .endless/
+	// its branch changed since the land, which prompted the reopen. Record
+	// only; nothing projects them.
+	ApprovedBy   string   `json:"approved_by,omitempty"`
+	ChangedFiles []string `json:"changed_files,omitempty"`
 }
 
 // verifiedSHA is the value tasks.verified_sha takes after this change: the
