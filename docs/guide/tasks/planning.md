@@ -4,17 +4,18 @@ These are the rules for working out a task's plan with your user: a session spaw
 
 ## Filing a plan task
 
-When your user says "file a plan task to do X", file it with only what is already known and spawn a session to plan it. Do none of the planning yourself — that is what the spawned session is for, in the task's own project, with the task's own context.
+When your user says "file a plan task to do X", file it with only what is already known, and ask whether to spawn the session that plans it now. Do none of the planning yourself — that is what the spawned session is for, in the task's own project, with the task's own context.
 
 ```bash
 endless task add "<title>" --type plan --description "<one line: what>" \
-    --brief "<the brief>" [--context ...] [--analysis ...] [--becomes todo|bugfix] [--no-spawn]
+    --brief "<the brief>" [--context ...] [--analysis ...] [--becomes todo|bugfix] --spawn|--no-spawn
 ```
 
 - **`--brief` is required.** A brief is written for the session that will plan the task: the objective, the context it needs to start, and success criteria — deliverable, constraints and success criteria only where your user already stated them. It is not a scope list, not a list of exclusions, and not options or solutions: working those out is the planning.
 - **`--context` and `--analysis` are optional.** Give them when you already hold the material — why the task exists, what the discussion established — and leave them out when you would have to research to write them.
 - **`--becomes`** proposes the type the task turns into once its plan is approved: `todo` or `bugfix`. Optional; the planning session proposes one if you do not, and your user ratifies it.
-- **Filing spawns the planning session** in a new tmux window without taking focus. `--no-spawn` files it without one; `endless task spawn <id>` starts it later. If the spawn fails, the task is still filed and the command prints the spawn to run.
+- **`--spawn` or `--no-spawn` is required — ask your user which.** `--spawn` starts the planning session in a new tmux window without taking focus; `--no-spawn` files it without one, and `endless task spawn <id>` starts it later. If the spawn fails, the task is still filed and the command prints the spawn to run.
+- **Unplanned work is always a plan task.** `task add` refuses a `todo` or `bugfix` without a plan of at least 128 characters, and points here.
 
 Research and brainstorm tasks are never plan tasks: their type is known when they are filed, and they are given a brief rather than a plan. File them with `--type research` or `--type brainstorm` and `--brief`; a brief alone lets them be spawned.
 

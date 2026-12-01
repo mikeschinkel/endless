@@ -16,7 +16,7 @@ Every task has one short name, one short description, and a set of long-form con
 | `brief`       | Short to long  | **Plan, research and brainstorm tasks:** what the task asks for — the objective, the context a session needs to start, and success criteria where your user already stated them. Not a scope list and not options. **Required** to file a `plan` task, and what a plan, research or brainstorm task is started from in place of a plan. Shown with `task show --brief`, directly after the description. | `--brief` (inline) / `--brief-file <path>` on `task add` / `task update`; `--clear brief`. |
 | `context`     | Long-form      | Why the task exists: how things work today, what prompted the task, and the evidence for it (logs, counts, repro). Never how the work will be done. Shown with `task show --context`, directly after the description. | `--context` (inline) / `--context-file <path>` on `task add` / `task update`. |
 | `analysis`    | Long-form      | Design and investigation toward a plan: the how, rationale and rejected alternatives, scope, acceptance ideas, open design questions. Shown with `task show --analysis`. | `--analysis` (inline) / `--analysis-file <path>` on `task add` / `task update`. |
-| `plan`        | Long-form      | The work to do, in two parts: its **plan items** — discrete, independently checkable one-line statements of what will be true (see [Plan items](#plan-items) below) — and the approach prose: the files and functions it touches, how. Rationale and rejected alternatives belong in `analysis`, not here. **Required before a task can be claimed or spawned;** a `todo` or `bugfix` also needs at least one deliverable item before it can be approved or spawned. Name files and functions, never line numbers — see **No time-frozen specifics** below. Shown with `task show --plan`, items first. **A plan task has no plan until its session writes one** — see `endless guide tasks/planning`. | Prose: `--plan` (inline) / `--plan-file <path>` on `task add` / `task update`. Items: `--items-file <path>` on the same commands, or `task plan add`. |
+| `plan`        | Long-form      | The work to do, in two parts: its **plan items** — discrete, independently checkable one-line statements of what will be true (see [Plan items](#plan-items) below) — and the approach prose: the files and functions it touches, how. Rationale and rejected alternatives belong in `analysis`, not here. **Required before a task can be claimed or spawned,** and to file a `todo` or `bugfix` at all (at least 128 characters; see [Adding tasks](#adding-tasks)); a `todo` or `bugfix` also needs at least one deliverable item before it can be approved or spawned. Name files and functions, never line numbers — see **No time-frozen specifics** below. Shown with `task show --plan`, items first. **A plan task has no plan until its session writes one** — see `endless guide tasks/planning`. | Prose: `--plan` (inline) / `--plan-file <path>` on `task add` / `task update`. Items: `--items-file <path>` on the same commands, or `task plan add`. |
 | `notes`       | Freeform       | Catch-all: history, progress, dated updates, who said what. Use sparingly. Shown with `task show --notes`. | `--notes` (inline) / `--notes-file <path>` on `task update`. |
 | `outcome`     | Short to long  | The result — the deliverable. **Required** when completing a `research`/`brainstorm` task (the outcome IS the deliverable). Optional on `confirm`/`assume`. Shown with `task show --outcome`. | `--outcome` (inline) / `--outcome-file <path>` on `task confirm` / `task assume` / `task update`. |
 | `reason`      | Short          | Why the task ended. **Required** on every abandonment — `declined`, `obsolete` and `superseded` alike — given with that command; one already stored does not count. Kept apart from `outcome` so abandoning findings work never overwrites the findings. Shown with `task show --reason`. | `--reason` (inline) / `--reason-file <path>` on `task update` / `task decline`; `--outcome` given *with* an abandonment status, and on `task supersede`, is stored as the reason. |
@@ -348,19 +348,23 @@ Sessions render as **`ES-NNNN`** and tasks as `E-NNNN` — separate id spaces th
 ## Adding tasks
 
 ```bash
-endless task add "Title here"
-endless task add "Title here" --parent <parent_id>
-endless task add "Title here" --description "Brief pitch" --phase now
-endless task add "Title here" --plan-file /path/to/plan.md --status ready
-endless task add "Title here" --type bugfix          # todo|bugfix|research|epic|brainstorm
-endless task add "Title here" --complexity low --risk medium   # ratings: low|medium|high
-endless task add "Title here" --blocked-by E-100     # also: --blocks, --relates-to,
+# Work nobody has planned yet: a plan task (ask your user --spawn or --no-spawn)
+endless task add "Title here" --type plan --description "..." --brief "..." --spawn
+endless task add "Title here" --type plan --brief "..." --no-spawn --parent <parent_id>
+# A todo or bugfix whose plan you already hold, rated in the same call
+endless task add "Title here" --plan-file <path> --complexity low --risk medium
+endless task add "Title here" --type bugfix --plan-file <path> --complexity low --risk low
+endless task add "Title here" --type research --brief "..." --justification "..."
+endless task add "Title here" --type plan --brief "..." --no-spawn \
+    --blocked-by E-100                               # also: --blocks, --relates-to,
                                                      # --precedes, --preceded-by,
                                                      # --conflicts-with,
                                                      # --implements, --cleans-up,
                                                      # --cleaned-up-by, --duplicates,
                                                      # --supersedes (all repeatable)
 ```
+
+**A `todo` or `bugfix` is filed with a plan.** `task add` refuses one with no plan prose or with fewer than 128 characters of it — a bare `task add "Title"` included, since the type defaults to `todo` — and the refusal points to `--type plan --brief`. Only a plan task gets a session that plans it with your user, so a do-task filed without a plan has no route to one. `task update` holds the same line: retyping a task to `todo` or `bugfix` needs a plan (stored, or given in the same call), and a plan written to one must be at least 128 characters. Clearing a plan stays allowed. Research, brainstorm and epic tasks are not affected.
 
 `--duplicates` and `--supersedes` are also on **`task update`** — the only relation
 flags there, so an existing task can be marked without reaching for `task link`:
@@ -409,11 +413,14 @@ Recording the grown scope is not optional. The commit message is found only by s
 
 They answer; you file or drop on that answer.
 
-**4. Filing on that answer** — a new task linked back to the one you're on, and confirm with your user before implementing it:
+**4. Filing on that answer** — a plan task linked back to the one you're on, so a session of its own plans it with your user. Ask your user whether to spawn that session now (`--spawn`) or leave it to start later with `task spawn` (`--no-spawn`); one of the two is required:
 
 ```bash
-endless task add "Verb-first title" --cleans-up <current_id> --description "What you saw and why it matters"
+endless task add "Verb-first title" --type plan --cleans-up <current_id> \
+    --description "What it will do" --brief "What you saw and why it matters" --spawn|--no-spawn
 ```
+
+If your user wants it done as a `todo` or `bugfix` straight away and you hold its plan, file it with `--plan-file` and ratings instead, and confirm with them before implementing it.
 
 `cleans_up` is the canonical follow-up link (see [When to use each relation type](#when-to-use-each-relation-type)), so the discovery stays attached to the work that surfaced it and shows up as a follow-up on the parent task's `task show`.
 
@@ -437,10 +444,10 @@ When a task should be planned by a session of its own — in the task's own proj
 
 ```bash
 endless task add "<title>" --type plan --description "<what>" --brief "<the brief>" \
-    [--context ...] [--analysis ...] [--becomes todo|bugfix] [--no-spawn]
+    [--context ...] [--analysis ...] [--becomes todo|bugfix] --spawn|--no-spawn
 ```
 
-Filing it spawns its planning session without taking focus (`--no-spawn` opts out). That session puts its open questions to your user, attaches the plan and items with a proposed `--becomes` type, and `task approve` converts the task to the ratified type and sends the session that type's handoff. Research and brainstorm tasks are never plan tasks. The full workflow and the rules for planning: `endless guide tasks/planning`.
+Exactly one of `--spawn` or `--no-spawn` is required: **ask your user** whether its planning session should start now. `--spawn` starts it without taking focus; `--no-spawn` parks it until `endless task spawn <id>`. That session puts its open questions to your user, attaches the plan and items with a proposed `--becomes` type, and `task approve` converts the task to the ratified type and sends the session that type's handoff. Research and brainstorm tasks are never plan tasks. The full workflow and the rules for planning: `endless guide tasks/planning`.
 
 ### Research-type gate
 

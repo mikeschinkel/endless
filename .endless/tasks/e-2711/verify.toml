@@ -1,0 +1,56 @@
+# ── DO NOT EDIT ─────────────────────────────────────────────────────
+# This suite belongs to E-2711 and records what was true when E-2711
+# landed. Edit it only if you ARE E-2711. If your change breaks a check
+# here, leave it alone — see .endless/tasks/CLAUDE.md.
+schema = 1
+task   = "E-2711"
+
+[[check]]
+name   = "Python: task add refuses a todo or bugfix without a 128-char plan, requires --spawn|--no-spawn on plan tasks; task update refuses a planless retype and a short plan"
+runner = "pytest/uv"
+paths  = ["tests/test_task_add_plan_gate.py", "tests/test_plan_task.py"]
+
+[[check]]
+name   = "Go: hook guidance and triage filing"
+runner = "gotest"
+paths  = ["./internal/hookcmd/...", "./internal/triagejob/..."]
+
+[[check]]
+name     = "task add --help offers --spawn"
+sh       = "uv run endless task add --help | tr -s ' \\n' ' '"
+contains = "--spawn Plan tasks only"
+
+[[check]]
+name     = "task add --help says todo needs a 128-character plan"
+sh       = "uv run endless task add --help | tr -s ' \\n' ' '"
+contains = "at least 128 characters"
+
+[[check]]
+name     = "index.md: a todo or bugfix is filed with a plan"
+sh       = "grep -c 'A .todo. or .bugfix. is filed with a plan' docs/guide/index.md"
+equals   = "1"
+
+[[check]]
+name         = "index.md no longer says filing without a plan is legitimate"
+sh           = "cat docs/guide/index.md"
+not_contains = "Filing without a plan is legitimate"
+
+[[check]]
+name     = "tasks.md Adding tasks leads with a plan-task example"
+sh       = "grep -A5 '^## Adding tasks' docs/guide/tasks.md | grep -m1 '^endless task add'"
+contains = "--type plan"
+
+[[check]]
+name     = "discovered-work filing example is a plan task with --spawn|--no-spawn"
+sh       = "grep -A3 '^endless task add \"Verb-first title\" --type plan --cleans-up' docs/guide/tasks.md | tr -s ' \\n' ' '"
+contains = "--spawn|--no-spawn"
+
+[[check]]
+name     = "planning guide says ask your user which"
+sh       = "cat docs/guide/tasks/planning.md"
+contains = "`--spawn` or `--no-spawn` is required — ask your user which"
+
+[[check]]
+name     = "the three hook texts that say task add show --plan-file and ratings"
+sh       = "grep -c -- '--plan-file <path> --complexity <c> --risk <r>' internal/hookcmd/claude.go"
+equals   = "3"

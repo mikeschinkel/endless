@@ -337,6 +337,21 @@ def disable_description_verb_rule(monkeypatch, request):
 
 
 @pytest.fixture(autouse=True)
+def disable_do_task_plan_rule(monkeypatch, request):
+    """E-2711: suspend the rule that a todo or bugfix carries a plan of at
+    least 128 characters, at `task add` and `task update`.
+
+    Most tests file bare todos and write placeholder plans ("# plan\n")
+    because the plan's text is not their subject. Tests of the rule itself opt
+    back in with `@pytest.mark.do_task_plan_rule`.
+    """
+    if request.node.get_closest_marker("do_task_plan_rule"):
+        return
+    from endless import task_cmd
+    monkeypatch.setattr(task_cmd, "require_do_task_plan", lambda *a, **k: None)
+
+
+@pytest.fixture(autouse=True)
 def stub_cli_execvp(monkeypatch):
     """E-1513: under `--db sandbox` from a self-dev worktree, cli.DBAwareGroup
     re-execs into the worktree's Python source via `uv run --directory ...

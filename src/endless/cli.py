@@ -3577,13 +3577,19 @@ def _apply_clear_flags(clear_fields, resolved):
               help="Insert after this task ID")
 @click.option("--type", "task_type", default=None,
               type=click.Choice(["todo", "bugfix", "research", "epic", "brainstorm", "plan"]),
-              help="Task type (default: todo)")
+              help="Task type (default: todo, which needs a plan of at least "
+                   "128 characters; file unplanned work as --type plan --brief)")
 @click.option("--becomes", default=None, type=click.Choice(PLAN_TARGET_TYPES),
               help="Plan tasks only: the do type it becomes once its plan is "
                    "approved (proposed here, ratified by task approve)")
+@click.option("--spawn", "spawn", is_flag=True,
+              help="Plan tasks only: spawn the session that plans it now, "
+                   "without taking focus. A plan task needs --spawn or --no-spawn; "
+                   "an agent asks its user which")
 @click.option("--no-spawn", "no_spawn", is_flag=True,
               help="Plan tasks only: file it without spawning the session that "
-                   "plans it (start one later with task spawn)")
+                   "plans it (start one later with task spawn). A plan task "
+                   "needs --spawn or --no-spawn")
 @click.option("--status", default=None,
               type=click.Choice(TASK_STATUSES),
               help="Initial status (default: unplanned, or submitted with a plan)")
@@ -3631,7 +3637,7 @@ def _apply_clear_flags(clear_fields, resolved):
 @click.option("--allow-path", "allow_paths", multiple=True,
               help="Regex matching an absolute path to permit in inline content "
                    "(repeatable; escape hatch for the path gate).")
-def task_add(title, description, description_file, plan_text, plan_file, items_file, brief_text, brief_file, context_text, context_file, analysis_text, analysis_file, phase, project, parent, after, task_type, becomes, no_spawn, status, complexity, risk, force,
+def task_add(title, description, description_file, plan_text, plan_file, items_file, brief_text, brief_file, context_text, context_file, analysis_text, analysis_file, phase, project, parent, after, task_type, becomes, spawn, no_spawn, status, complexity, risk, force,
              justification,
              blocks_ids, blocked_by_ids, precedes_ids, preceded_by_ids,
              conflicts_with_ids, relates_to_ids, implements_ids,
@@ -3645,18 +3651,38 @@ def task_add(title, description, description_file, plan_text, plan_file, items_f
     (--analysis or --plan), no task ids (use a task link). A task needs a plan before it can be claimed or spawned.
     Rules and examples: endless guide tasks.
     """
-    from endless.task_cmd import add_item, link_tasks, print_add_hints
+    from endless.task_cmd import (add_item, link_tasks, print_add_hints,
+                                  require_do_task_plan, NOTHING_CREATED)
     description = _resolve_content_flag(description, description_file, "description", allow_paths)
     plan_text = _resolve_content_flag(plan_text, plan_file, "plan", allow_paths)
     brief_text = _resolve_content_flag(brief_text, brief_file, "brief", allow_paths)
     context_text = _resolve_content_flag(context_text, context_file, "context", allow_paths)
     analysis_text = _resolve_content_flag(analysis_text, analysis_file, "analysis", allow_paths)
     justification = _resolve_content_flag(justification, None, "justification", allow_paths)
-    if no_spawn and task_type != "plan":
+    # E-2711: whether a plan task's session starts now is the filer's call,
+    # made every time; an agent asks its user. No other type is spawned when
+    # it is filed.
+    if (spawn or no_spawn) and task_type != "plan":
+        flag = "--spawn" if spawn else "--no-spawn"
         raise agent_help.no_report(
-            "--no-spawn applies only to --type plan: no other type is spawned "
-            "when it is filed. Nothing was created.",
-            "Drop --no-spawn and retry")
+            f"{flag} applies only to --type plan: no other type is spawned "
+            f"when it is filed. {NOTHING_CREATED}",
+            f"Drop {flag} and retry")
+    if task_type == "plan" and spawn == no_spawn:
+        raise agent_help.no_report(
+            ("A plan task is filed with exactly one of --spawn or --no-spawn: "
+             "whether its planning session starts now. " if not spawn else
+             "--spawn and --no-spawn contradict each other. ")
+            + NOTHING_CREATED,
+            "Ask your user whether to spawn its planning session now, then pass "
+            "--spawn or --no-spawn and retry",
+            human_remedy="Pass --spawn to start its planning session now, or "
+                         "--no-spawn to start it later with task spawn")
+    # E-2711: a todo or bugfix without a plan has no route to one; unplanned
+    # work is filed as a plan task. The default type is todo, so a bare
+    # `task add` is held to the same rule. Checked here, not in add_item, so
+    # internal creators (session resume's container task) are untouched.
+    require_do_task_plan(task_type or "todo", plan_text, NOTHING_CREATED)
     new_id = add_item(title, description=description, plan=plan_text,
                       brief=brief_text, becomes=becomes,
                       context=context_text, analysis=analysis_text,
@@ -3695,9 +3721,9 @@ def task_add(title, description, description_file, plan_text, plan_file, items_f
     # only — never blocks the add, never raises.
     print_add_hints(new_id, cleans_up_ids)
     # E-2664: a plan task is filed to be planned, by a session of its own,
-    # started now without taking focus. The filing stands whatever the spawn
-    # does.
-    if task_type == "plan" and not no_spawn:
+    # started now without taking focus when --spawn asked for it (E-2711). The
+    # filing stands whatever the spawn does.
+    if task_type == "plan" and spawn:
         from endless.task_cmd import spawn_filed_plan_task
         spawn_filed_plan_task(new_id)
 

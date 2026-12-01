@@ -196,7 +196,7 @@ stateDiagram-v2
 
 The agent sets `submitted` (via `task submit`, or by attaching a plan); a human sets `ready` (via `task approve`) to record that they reviewed the plan. **Approval is optional and gates nothing:** spawn and claim check only the plan and open questions (below), so a `submitted` task can be spawned without approving it first. What approving changes is the board — `session status` shows `submitted` as ⚑ approve and `ready` as ▶ do, or, while a question is still waiting on the user, as ⚐ act and ¿ answer. Submitting also proposes the task's two ratings — **complexity** and **risk**, each `low`/`medium`/`high` — and approving ratifies them: `task submit` and `task approve` are both refused while either is unrated, and take `--complexity`/`--risk` to set them. An agent attaching a plan must rate in the same call, or the promotion to `submitted` is refused; a task a person files with a plan is rated by the `rater` background job. Ratings never move status. See **Ratings** in `endless guide tasks`.
 
-`task add` files a new task as `unplanned`, or `submitted` when it is filed with a plan, unless you pass an explicit `--status`. Filing without a plan is legitimate — the task simply parks. What a task needs is a plan **before anyone starts it**: `task claim` and `task spawn` refuse a task with no plan, and a task with any open question (`endless question ask`), and the refusal names the way forward. Those two are the whole gate — status is not part of it, beyond a settled task needing reopening first. See `endless guide tasks`.
+`task add` files a new task as `unplanned`, or `submitted` when it is filed with a plan, unless you pass an explicit `--status`. **A `todo` or `bugfix` is filed with a plan** of at least 128 characters — `task add` refuses one without, and so does a bare `task add` (whose type defaults to `todo`) — because only a plan task gets a session that plans it. **Work nobody has planned yet is filed as a plan task** (`--type plan --brief`; see `endless guide tasks/planning`), and research, brainstorm and epic tasks need no plan to be filed. What a task needs is a plan **before anyone starts it**: `task claim` and `task spawn` refuse a task with no plan, and a task with any open question (`endless question ask`), and the refusal names the way forward. Those two are the whole gate — status is not part of it, beyond a settled task needing reopening first. See `endless guide tasks`.
 
 **A description edit never changes status.** The description says what the task is; the plan is the spec. **A material plan edit on a `ready` task returns it to `submitted`**, because what was approved changed. An identical or whitespace-only rewrite is a no-op, and `--keep-status` suppresses the reset for a typo- or formatting-only edit. From `underway` on, a plan edit records what the work became and infers nothing.
 
@@ -239,8 +239,10 @@ endless task next                                # actionable tasks, ranked
 endless task active                              # underway + unverified + unlanded + landed + unreviewed
 endless task recent                              # recently updated
 
-# Record a new task discovered during work — use the literal ID printed
-endless task add "Verb-first title" --parent <current_id> --description "..."
+# Record a new task discovered during work — use the literal ID printed. File it
+# as a plan task; ask your user whether to spawn its planning session now.
+endless task add "Verb-first title" --type plan --cleans-up <current_id> \
+    --description "..." --brief "..." --spawn|--no-spawn
 
 # Record a decision discovered during work (links to the current task via `documents`)
 # — only if it passes all three tests (real alternative, outlives the task, the user

@@ -2502,6 +2502,46 @@ def _require_plan_task_fields(task_type: str | None, brief: str | None,
         )
 
 
+# E-2711: the shortest plan prose a todo or bugfix may carry. Every placeholder
+# plan seen in practice ("verification prompt body", "Run 'endless guide' and
+# then wait") was at most 65 characters, and every real one-step plan at least
+# 277, so 128 refuses the first and none of the second.
+MIN_PLAN_CHARS = 128
+
+
+def require_do_task_plan(task_type: str | None, plan: str | None,
+                         nothing: str, *, on_update: bool = False) -> None:
+    """Refuse, NO-REPORT, a todo or bugfix without a usable plan (E-2711).
+
+    Only a plan task gets a session that plans it with the user, so a todo or
+    bugfix with no plan has no route to one. `plan` is the plan prose the task
+    would carry; under `MIN_PLAN_CHARS` after stripping counts as none.
+    `on_update` words the remedy for `task update`, where the task exists and
+    can be retyped to plan instead.
+    """
+    if task_type not in _PLAN_TARGET_TYPES:
+        return
+    length = len((plan or "").strip())
+    if length >= MIN_PLAN_CHARS:
+        return
+    if length == 0:
+        what = (f"A {task_type} task {'needs' if on_update else 'is filed with'} "
+                f"a plan: only a plan task gets a session that plans it.")
+    else:
+        what = (f"A {task_type} task's plan must be at least {MIN_PLAN_CHARS} "
+                f"characters; this one is {length}.")
+    remedy = (
+        ("Retype it to plan instead (--type plan --brief \"<the brief>\"), or "
+         f"give it a plan of at least {MIN_PLAN_CHARS} characters "
+         "(--plan-file <path>) in the same call, and retry")
+        if on_update else
+        ("File it as a plan task: --type plan --brief \"<the brief>\" "
+         "--spawn|--no-spawn. If you already hold the plan, pass "
+         f"--plan-file <path> (at least {MIN_PLAN_CHARS} characters) with "
+         "--complexity and --risk instead; see endless guide tasks"))
+    raise agent_help.no_report(f"{what} {nothing}", remedy, human_remedy=remedy)
+
+
 def _research_gate_check(parent_id: int | None, justification: str | None) -> None:
     """Refuse, NO-REPORT, when the research gate fails.
 
@@ -6707,6 +6747,18 @@ def update_plan(
 
     # E-2664: a plan task's brief and proposed do type, and the retype to plan.
     becomes = _plan_update_becomes(item_id, row[0], task_type, brief, becomes)
+
+    # E-2711: retyping onto a todo or bugfix needs a plan, stored or given in
+    # this call, or the task has no route to one. Writing a too-short plan to
+    # one is refused too; clearing a plan stays allowed.
+    if task_type in _PLAN_TARGET_TYPES and task_type != row[0]["type"]:
+        require_do_task_plan(
+            task_type, plan if plan is not None else row[0]["plan"],
+            NOTHING_CHANGED, on_update=True)
+    elif plan is not None and plan.strip():
+        require_do_task_plan(
+            task_type if task_type is not None else row[0]["type"], plan,
+            NOTHING_CHANGED, on_update=True)
 
     # E-1813: an explicit --status submitted / ready is `task submit` /
     # `task approve` under another verb, so it meets the same rating gate —

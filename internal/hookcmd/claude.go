@@ -1659,7 +1659,9 @@ Claim the task this work belongs to; the claim creates the worktree:
   # ... do work, commit there ...
   endless worktree land E-NNN
 
-If there is no task for it yet, add one first with endless task add.
+If there is no task for it yet, add one first with endless task add, with
+--plan-file <path> --complexity <c> --risk <r> when you hold its plan, or as
+--type plan --brief "<the brief>" when it needs planning first.
 Do not build the worktree by hand: git worktree add skips the provisioning
 hook, and the session ends up without the bindings the land expects.
 
@@ -2317,15 +2319,18 @@ func enforceWorktreeGate(projectID int64, payload claudePayload) {
 		}
 		blockToolUse(refusal.NoReport(
 			"BLOCKED: edits in the main checkout are refused; nothing was written.",
-			"Claim the task this work belongs to (`endless task add \"<title>\"` "+
-				"first if there is none) so it has a worktree, and edit there",
+			"Claim the task this work belongs to (`endless task add \"<title>\" "+
+				"--plan-file <path> --complexity <c> --risk <r>` first if there is none) "+
+				"so it has a worktree, and edit there",
 		).Command("PreToolUse").Text(
 			"Edits in main are refused when using endless.\n\n" +
 				"main is the integration target — every edit ideally should go through\n" +
 				"a worktree.\n\n" +
 				"If you do not yet have an active task, create one and start it:\n" +
-				"  endless task add \"<title>\"\n" +
+				"  endless task add \"<title>\" --plan-file <path> --complexity <c> --risk <r>\n" +
 				"  endless task claim E-NNN          # auto-creates the worktree\n\n" +
+				"Work that needs planning first is filed as a plan task instead:\n" +
+				"  endless task add \"<title>\" --type plan --brief \"<the brief>\" --spawn|--no-spawn\n\n" +
 				"If you already have an active task without a worktree:\n" +
 				"  endless task claim E-NNN          # idempotent; creates if missing\n\n" +
 				"Let the claim create the worktree — building one by hand with " +

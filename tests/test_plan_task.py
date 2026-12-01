@@ -61,13 +61,14 @@ def test_no_spawn_is_only_for_plan_tasks(seeded_project_at_cwd):
     assert "--no-spawn applies only to --type plan" in result.output
 
 
-def test_filing_a_plan_task_spawns_it_unless_told_not_to(seeded_project_at_cwd, monkeypatch):
+def test_filing_a_plan_task_spawns_it_only_on_spawn(seeded_project_at_cwd, monkeypatch):
+    # E-2711: --spawn or --no-spawn is required; only --spawn spawns.
     from endless.cli import main as cli
     spawned = []
     monkeypatch.setattr(task_cmd, "spawn_filed_plan_task", spawned.append)
     base = ["task", "add", "Add a widget cache", "--type", "plan",
             "--description", "d", "--brief", "Make reads fast."]
-    assert CliRunner().invoke(cli, base).exit_code == 0
+    assert CliRunner().invoke(cli, base + ["--spawn"]).exit_code == 0
     assert CliRunner().invoke(cli, base + ["--no-spawn"]).exit_code == 0
     assert len(spawned) == 1
 
@@ -165,10 +166,14 @@ def test_research_never_becomes_a_plan_task(seeded_project_at_cwd):
         task_cmd.update_plan(item_id, task_type="plan")
 
 
+@pytest.mark.do_task_plan_rule
 def test_retyping_a_plan_task_away_clears_its_proposal(seeded_project_at_cwd):
     item_id = _plan_task(becomes="bugfix")
-    task_cmd.update_plan(item_id, task_type="todo")
-    assert _row(item_id) == {"status": "unplanned", "type": "todo", "becomes": None}
+    # E-2711: a retype onto a do type carries its plan.
+    task_cmd.update_plan(item_id, task_type="todo", plan="p" * task_cmd.MIN_PLAN_CHARS,
+                         complexity="low", risk="low")
+    row = _row(item_id)
+    assert (row["type"], row["becomes"]) == ("todo", None)
 
 
 # ---------------------------------------------------------------------------

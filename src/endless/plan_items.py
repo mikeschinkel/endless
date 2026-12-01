@@ -949,7 +949,8 @@ def require_post_land_fingerprint(task_id: int) -> dict:
             "since the land. A post-land item produces no code, so nothing was "
             "recorded: code that the post-land work needs is a follow-up task's.",
             f"File it with `endless task add \"<title>\" --cleans-up E-{task_id} "
-            f"--description \"...\"`, move the change there, and reconcile again "
+            f"--description \"...\" --plan-file <path> --complexity <c> --risk <r>`, "
+            f"move the change there, and reconcile again "
             "(`endless guide tasks/post-land`)")
     return fp
 
