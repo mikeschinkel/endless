@@ -64,5 +64,4 @@ sh   = "grep -q 'stays inside the' internal/shipped/templates/tasks-rules.md.tmp
 
 [[check]]
 name = "P13: no go-tealeaves file is touched by this branch"
-sh   = "git diff --name-only $(git merge-base HEAD main) HEAD | grep -c tealeaves"
-equals = "0"
+sh   = "! git diff --name-only $(git merge-base HEAD main) HEAD | grep tealeaves"
