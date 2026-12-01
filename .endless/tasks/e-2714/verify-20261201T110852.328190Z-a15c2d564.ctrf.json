@@ -1,0 +1,1132 @@
+{
+  "reportFormat": "CTRF",
+  "specVersion": "0.2.0",
+  "results": {
+    "tool": {
+      "name": "endless"
+    },
+    "summary": {
+      "tests": 104,
+      "passed": 104,
+      "failed": 0,
+      "skipped": 0,
+      "pending": 0,
+      "other": 0,
+      "start": 1796123325707,
+      "stop": 1796123332327
+    },
+    "tests": [
+      {
+        "name": "go.mod is tidy without go.work",
+        "status": "passed",
+        "duration": 0,
+        "labels": {
+          "check": "go.mod is tidy without go.work"
+        }
+      },
+      {
+        "name": "TestRun_UnderstatedRequirementFailsWithDiff",
+        "status": "passed",
+        "duration": 50,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/gomodcheck"
+        ],
+        "labels": {
+          "check": "gomodcheck, verifycmd and shipped unit tests"
+        }
+      },
+      {
+        "name": "TestRun_TidyModulePasses",
+        "status": "passed",
+        "duration": 50,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/gomodcheck"
+        ],
+        "labels": {
+          "check": "gomodcheck, verifycmd and shipped unit tests"
+        }
+      },
+      {
+        "name": "TestRun_RerootsRelativeReplaceToMainCheckout",
+        "status": "passed",
+        "duration": 70,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/gomodcheck"
+        ],
+        "labels": {
+          "check": "gomodcheck, verifycmd and shipped unit tests"
+        }
+      },
+      {
+        "name": "TestRun_ToleratesReplaceOfUnrequiredModule",
+        "status": "passed",
+        "duration": 40,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/gomodcheck"
+        ],
+        "labels": {
+          "check": "gomodcheck, verifycmd and shipped unit tests"
+        }
+      },
+      {
+        "name": "TestModules_FindsNestedAndSkipsPruned",
+        "status": "passed",
+        "duration": 10,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/gomodcheck"
+        ],
+        "labels": {
+          "check": "gomodcheck, verifycmd and shipped unit tests"
+        }
+      },
+      {
+        "name": "TestModules_NoneForNonGoTree",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/gomodcheck"
+        ],
+        "labels": {
+          "check": "gomodcheck, verifycmd and shipped unit tests"
+        }
+      },
+      {
+        "name": "TestMainCheckout",
+        "status": "passed",
+        "duration": 200,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/gomodcheck"
+        ],
+        "labels": {
+          "check": "gomodcheck, verifycmd and shipped unit tests"
+        }
+      },
+      {
+        "name": "TestRun_OldGoFailsNamingVersion",
+        "status": "passed",
+        "duration": 190,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/gomodcheck"
+        ],
+        "labels": {
+          "check": "gomodcheck, verifycmd and shipped unit tests"
+        }
+      },
+      {
+        "name": "TestParseGoVersion",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/gomodcheck"
+        ],
+        "labels": {
+          "check": "gomodcheck, verifycmd and shipped unit tests"
+        }
+      },
+      {
+        "name": "TestRerootReplaces",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/gomodcheck"
+        ],
+        "labels": {
+          "check": "gomodcheck, verifycmd and shipped unit tests"
+        }
+      },
+      {
+        "name": "TestRepoRelative",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/gomodcheck"
+        ],
+        "labels": {
+          "check": "gomodcheck, verifycmd and shipped unit tests"
+        }
+      },
+      {
+        "name": "TestRun_InRepoReplaceResolvesToWorktree",
+        "status": "passed",
+        "duration": 180,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/gomodcheck"
+        ],
+        "labels": {
+          "check": "gomodcheck, verifycmd and shipped unit tests"
+        }
+      },
+      {
+        "name": "TestRun_InRepoReplaceStillCatchesUntidy",
+        "status": "passed",
+        "duration": 180,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/gomodcheck"
+        ],
+        "labels": {
+          "check": "gomodcheck, verifycmd and shipped unit tests"
+        }
+      },
+      {
+        "name": "TestRun_InRepoReplaceMissingFromWorktreeFails",
+        "status": "passed",
+        "duration": 210,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/gomodcheck"
+        ],
+        "labels": {
+          "check": "gomodcheck, verifycmd and shipped unit tests"
+        }
+      },
+      {
+        "name": "TestEveryCurrentVersionIsListed",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/shipped"
+        ],
+        "labels": {
+          "check": "gomodcheck, verifycmd and shipped unit tests"
+        }
+      },
+      {
+        "name": "TestVersionsAreUniqueAndBelongToAKind",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/shipped"
+        ],
+        "labels": {
+          "check": "gomodcheck, verifycmd and shipped unit tests"
+        }
+      },
+      {
+        "name": "TestDecide",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/shipped"
+        ],
+        "labels": {
+          "check": "gomodcheck, verifycmd and shipped unit tests"
+        }
+      },
+      {
+        "name": "TestEndlessShipsTheSameFileItHolds",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/shipped"
+        ],
+        "labels": {
+          "check": "gomodcheck, verifycmd and shipped unit tests"
+        }
+      },
+      {
+        "name": "TestTheRulesNameWhatTheRefusalsPointAt",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/shipped"
+        ],
+        "labels": {
+          "check": "gomodcheck, verifycmd and shipped unit tests"
+        }
+      },
+      {
+        "name": "TestTheRulesTeachTheManifestFormOnly",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/shipped"
+        ],
+        "labels": {
+          "check": "gomodcheck, verifycmd and shipped unit tests"
+        }
+      },
+      {
+        "name": "TestOneLineSendsAScriptSuiteReaderToTheHarnessHeader",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/shipped"
+        ],
+        "labels": {
+          "check": "gomodcheck, verifycmd and shipped unit tests"
+        }
+      },
+      {
+        "name": "TestRun_ChecksRunInDir",
+        "status": "passed",
+        "duration": 450,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/verifycmd"
+        ],
+        "labels": {
+          "check": "gomodcheck, verifycmd and shipped unit tests"
+        }
+      },
+      {
+        "name": "TestRun_IgnoresOtherTasksRottedSuite",
+        "status": "passed",
+        "duration": 10,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/verifycmd"
+        ],
+        "labels": {
+          "check": "gomodcheck, verifycmd and shipped unit tests"
+        }
+      },
+      {
+        "name": "TestRunnerTmuxConfigIsWhatTheGuardAccepts",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/verifycmd"
+        ],
+        "labels": {
+          "check": "gomodcheck, verifycmd and shipped unit tests"
+        }
+      },
+      {
+        "name": "TestIsolatedEnv_CarriesCallerBuildCaches",
+        "status": "passed",
+        "duration": 20,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/verifycmd"
+        ],
+        "labels": {
+          "check": "gomodcheck, verifycmd and shipped unit tests"
+        }
+      },
+      {
+        "name": "TestIsolatedEnv_KeepsCallerSetCache",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/verifycmd"
+        ],
+        "labels": {
+          "check": "gomodcheck, verifycmd and shipped unit tests"
+        }
+      },
+      {
+        "name": "TestCallerBuildCaches_SkipsMissingTool",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/verifycmd"
+        ],
+        "labels": {
+          "check": "gomodcheck, verifycmd and shipped unit tests"
+        }
+      },
+      {
+        "name": "TestRun_ScriptSuite_SeesCallerGOCACHE",
+        "status": "passed",
+        "duration": 140,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/verifycmd"
+        ],
+        "labels": {
+          "check": "gomodcheck, verifycmd and shipped unit tests"
+        }
+      },
+      {
+        "name": "TestMakeRunDir_IsCanonical",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/verifycmd"
+        ],
+        "labels": {
+          "check": "gomodcheck, verifycmd and shipped unit tests"
+        }
+      },
+      {
+        "name": "TestIsolatedEnv_HomeIsCanonical",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/verifycmd"
+        ],
+        "labels": {
+          "check": "gomodcheck, verifycmd and shipped unit tests"
+        }
+      },
+      {
+        "name": "TestRun_ScriptSuite_SeesCanonicalHome",
+        "status": "passed",
+        "duration": 120,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/verifycmd"
+        ],
+        "labels": {
+          "check": "gomodcheck, verifycmd and shipped unit tests"
+        }
+      },
+      {
+        "name": "TestEnvValuesFindsBothKeys",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/verifycmd"
+        ],
+        "labels": {
+          "check": "gomodcheck, verifycmd and shipped unit tests"
+        }
+      },
+      {
+        "name": "TestRun_GoModRowsComeFirst",
+        "status": "passed",
+        "duration": 60,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/verifycmd"
+        ],
+        "labels": {
+          "check": "gomodcheck, verifycmd and shipped unit tests"
+        }
+      },
+      {
+        "name": "TestRun_UntidyGoModFailsRunWithDiffAndRemedy",
+        "status": "passed",
+        "duration": 70,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/verifycmd"
+        ],
+        "labels": {
+          "check": "gomodcheck, verifycmd and shipped unit tests"
+        }
+      },
+      {
+        "name": "TestRun_NoGoModRowForNonGoWorktree",
+        "status": "passed",
+        "duration": 10,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/verifycmd"
+        ],
+        "labels": {
+          "check": "gomodcheck, verifycmd and shipped unit tests"
+        }
+      },
+      {
+        "name": "TestRun_GoModRowSkippedWhenMainHasGoWork",
+        "status": "passed",
+        "duration": 20,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/verifycmd"
+        ],
+        "labels": {
+          "check": "gomodcheck, verifycmd and shipped unit tests"
+        }
+      },
+      {
+        "name": "TestRun_OldGoFailsGoModRow",
+        "status": "passed",
+        "duration": 160,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/verifycmd"
+        ],
+        "labels": {
+          "check": "gomodcheck, verifycmd and shipped unit tests"
+        }
+      },
+      {
+        "name": "TestGoModFailure_NamesOnlyOutOfRepoReplaces",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/verifycmd"
+        ],
+        "labels": {
+          "check": "gomodcheck, verifycmd and shipped unit tests"
+        }
+      },
+      {
+        "name": "TestGuard_AllowsYourOwnLandedTaskFromItsWorktree",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/verifycmd"
+        ],
+        "labels": {
+          "check": "gomodcheck, verifycmd and shipped unit tests"
+        }
+      },
+      {
+        "name": "TestGuard_RefusesAForeignLandedTask",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/verifycmd"
+        ],
+        "labels": {
+          "check": "gomodcheck, verifycmd and shipped unit tests"
+        }
+      },
+      {
+        "name": "TestGuard_AllowsAnUnlandedForeignTask",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/verifycmd"
+        ],
+        "labels": {
+          "check": "gomodcheck, verifycmd and shipped unit tests"
+        }
+      },
+      {
+        "name": "TestGuard_SessionEnvNamesAnOwner",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/verifycmd"
+        ],
+        "labels": {
+          "check": "gomodcheck, verifycmd and shipped unit tests"
+        }
+      },
+      {
+        "name": "TestGuard_FailsOpenWithNoMainDatabase",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/verifycmd"
+        ],
+        "labels": {
+          "check": "gomodcheck, verifycmd and shipped unit tests"
+        }
+      },
+      {
+        "name": "TestGuard_IgnoresANonTaskID",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/verifycmd"
+        ],
+        "labels": {
+          "check": "gomodcheck, verifycmd and shipped unit tests"
+        }
+      },
+      {
+        "name": "TestGuard_RefusesEveryForeignSuiteInADirectorySweep",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/verifycmd"
+        ],
+        "labels": {
+          "check": "gomodcheck, verifycmd and shipped unit tests"
+        }
+      },
+      {
+        "name": "TestTaskNumber",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/verifycmd"
+        ],
+        "labels": {
+          "check": "gomodcheck, verifycmd and shipped unit tests"
+        }
+      },
+      {
+        "name": "TestPersonEnv_StripsTheCallersIdentity",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/verifycmd"
+        ],
+        "labels": {
+          "check": "gomodcheck, verifycmd and shipped unit tests"
+        }
+      },
+      {
+        "name": "TestAgentEnv_IsTheSupportedHarness",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/verifycmd"
+        ],
+        "labels": {
+          "check": "gomodcheck, verifycmd and shipped unit tests"
+        }
+      },
+      {
+        "name": "TestWriteAgentEnv",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/verifycmd"
+        ],
+        "labels": {
+          "check": "gomodcheck, verifycmd and shipped unit tests"
+        }
+      },
+      {
+        "name": "TestMakeTmuxDir_FitsASocketPath",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/verifycmd"
+        ],
+        "labels": {
+          "check": "gomodcheck, verifycmd and shipped unit tests"
+        }
+      },
+      {
+        "name": "TestSnapshotScript_KeepsTheLayout",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/verifycmd"
+        ],
+        "labels": {
+          "check": "gomodcheck, verifycmd and shipped unit tests"
+        }
+      },
+      {
+        "name": "TestRun_ScriptSuite_RunsASnapshot",
+        "status": "passed",
+        "duration": 550,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/verifycmd"
+        ],
+        "labels": {
+          "check": "gomodcheck, verifycmd and shipped unit tests"
+        }
+      },
+      {
+        "name": "TestRun_ScriptSuite_SameVerdictWhoeverRunsIt/person",
+        "status": "passed",
+        "duration": 160,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/verifycmd"
+        ],
+        "labels": {
+          "check": "gomodcheck, verifycmd and shipped unit tests"
+        }
+      },
+      {
+        "name": "TestRun_ScriptSuite_SameVerdictWhoeverRunsIt/agent",
+        "status": "passed",
+        "duration": 120,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/verifycmd"
+        ],
+        "labels": {
+          "check": "gomodcheck, verifycmd and shipped unit tests"
+        }
+      },
+      {
+        "name": "TestRun_ScriptSuite_SameVerdictWhoeverRunsIt",
+        "status": "passed",
+        "duration": 280,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/verifycmd"
+        ],
+        "labels": {
+          "check": "gomodcheck, verifycmd and shipped unit tests"
+        }
+      },
+      {
+        "name": "TestRun_Manifest_AsAgentIsPerCheck",
+        "status": "passed",
+        "duration": 10,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/verifycmd"
+        ],
+        "labels": {
+          "check": "gomodcheck, verifycmd and shipped unit tests"
+        }
+      },
+      {
+        "name": "TestRun_PrivateTmuxIsTornDown",
+        "status": "passed",
+        "duration": 150,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/verifycmd"
+        ],
+        "labels": {
+          "check": "gomodcheck, verifycmd and shipped unit tests"
+        }
+      },
+      {
+        "name": "TestRun_Manifest_TmuxIsPerCheck",
+        "status": "passed",
+        "duration": 60,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/verifycmd"
+        ],
+        "labels": {
+          "check": "gomodcheck, verifycmd and shipped unit tests"
+        }
+      },
+      {
+        "name": "TestRun_EachRunWritesItsOwnReport",
+        "status": "passed",
+        "duration": 240,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/verifycmd"
+        ],
+        "labels": {
+          "check": "gomodcheck, verifycmd and shipped unit tests"
+        }
+      },
+      {
+        "name": "TestRun_CTRFLineOnlyOnAFailingRun/passing_run_prints_no_CTRF_line",
+        "status": "passed",
+        "duration": 120,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/verifycmd"
+        ],
+        "labels": {
+          "check": "gomodcheck, verifycmd and shipped unit tests"
+        }
+      },
+      {
+        "name": "TestRun_CTRFLineOnlyOnAFailingRun/failing_run_names_its_cache_report",
+        "status": "passed",
+        "duration": 110,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/verifycmd"
+        ],
+        "labels": {
+          "check": "gomodcheck, verifycmd and shipped unit tests"
+        }
+      },
+      {
+        "name": "TestRun_CTRFLineOnlyOnAFailingRun",
+        "status": "passed",
+        "duration": 220,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/verifycmd"
+        ],
+        "labels": {
+          "check": "gomodcheck, verifycmd and shipped unit tests"
+        }
+      },
+      {
+        "name": "TestResetSandboxClearsTheWorktreeSandbox",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/verifycmd"
+        ],
+        "labels": {
+          "check": "gomodcheck, verifycmd and shipped unit tests"
+        }
+      },
+      {
+        "name": "TestResetSandboxOutsideWorktreeIsANoop",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/verifycmd"
+        ],
+        "labels": {
+          "check": "gomodcheck, verifycmd and shipped unit tests"
+        }
+      },
+      {
+        "name": "TestRun_ScriptSuite_ExitCodeIsTheVerdict/passes",
+        "status": "passed",
+        "duration": 120,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/verifycmd"
+        ],
+        "labels": {
+          "check": "gomodcheck, verifycmd and shipped unit tests"
+        }
+      },
+      {
+        "name": "TestRun_ScriptSuite_ExitCodeIsTheVerdict/fails",
+        "status": "passed",
+        "duration": 110,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/verifycmd"
+        ],
+        "labels": {
+          "check": "gomodcheck, verifycmd and shipped unit tests"
+        }
+      },
+      {
+        "name": "TestRun_ScriptSuite_ExitCodeIsTheVerdict/setup_error_keeps_its_own_exit_code",
+        "status": "passed",
+        "duration": 120,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/verifycmd"
+        ],
+        "labels": {
+          "check": "gomodcheck, verifycmd and shipped unit tests"
+        }
+      },
+      {
+        "name": "TestRun_ScriptSuite_ExitCodeIsTheVerdict",
+        "status": "passed",
+        "duration": 350,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/verifycmd"
+        ],
+        "labels": {
+          "check": "gomodcheck, verifycmd and shipped unit tests"
+        }
+      },
+      {
+        "name": "TestRun_ScriptSuite_ExportsTAPPathAndTaskID",
+        "status": "passed",
+        "duration": 120,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/verifycmd"
+        ],
+        "labels": {
+          "check": "gomodcheck, verifycmd and shipped unit tests"
+        }
+      },
+      {
+        "name": "TestSuiteEnv_AddsNoPermissionGrantingVariable",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/verifycmd"
+        ],
+        "labels": {
+          "check": "gomodcheck, verifycmd and shipped unit tests"
+        }
+      },
+      {
+        "name": "TestRun_ScriptSuite_NormalizesTAP",
+        "status": "passed",
+        "duration": 130,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/verifycmd"
+        ],
+        "labels": {
+          "check": "gomodcheck, verifycmd and shipped unit tests"
+        }
+      },
+      {
+        "name": "TestRun_ScriptSuite_ReconcilesAnUnexplainedExit",
+        "status": "passed",
+        "duration": 120,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/verifycmd"
+        ],
+        "labels": {
+          "check": "gomodcheck, verifycmd and shipped unit tests"
+        }
+      },
+      {
+        "name": "TestRun_ManifestWinsOverScript",
+        "status": "passed",
+        "duration": 10,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/verifycmd"
+        ],
+        "labels": {
+          "check": "gomodcheck, verifycmd and shipped unit tests"
+        }
+      },
+      {
+        "name": "TestRun_NoSuiteNamesBothFilenames",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/verifycmd"
+        ],
+        "labels": {
+          "check": "gomodcheck, verifycmd and shipped unit tests"
+        }
+      },
+      {
+        "name": "TestRun_ScriptSuite_RunsIsolated",
+        "status": "passed",
+        "duration": 150,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/verifycmd"
+        ],
+        "labels": {
+          "check": "gomodcheck, verifycmd and shipped unit tests"
+        }
+      },
+      {
+        "name": "TestRun_ShellChecks",
+        "status": "passed",
+        "duration": 60,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/verifycmd"
+        ],
+        "labels": {
+          "check": "gomodcheck, verifycmd and shipped unit tests"
+        }
+      },
+      {
+        "name": "TestRun_ShellCheckAsAgent",
+        "status": "passed",
+        "duration": 20,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/verifycmd"
+        ],
+        "labels": {
+          "check": "gomodcheck, verifycmd and shipped unit tests"
+        }
+      },
+      {
+        "name": "TestApplySuiteEnv_ExpandsAgainstRunEnv",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/verifycmd"
+        ],
+        "labels": {
+          "check": "gomodcheck, verifycmd and shipped unit tests"
+        }
+      },
+      {
+        "name": "TestRun_SuiteEnvReachesSetupChecksAndTeardown",
+        "status": "passed",
+        "duration": 30,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/verifycmd"
+        ],
+        "labels": {
+          "check": "gomodcheck, verifycmd and shipped unit tests"
+        }
+      },
+      {
+        "name": "TestRun_SuiteEnvRefusesReservedKey",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/verifycmd"
+        ],
+        "labels": {
+          "check": "gomodcheck, verifycmd and shipped unit tests"
+        }
+      },
+      {
+        "name": "TestRun_GoModRowUsesSuiteEnvAfterSetup",
+        "status": "passed",
+        "duration": 60,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/verifycmd"
+        ],
+        "labels": {
+          "check": "gomodcheck, verifycmd and shipped unit tests"
+        }
+      },
+      {
+        "name": "TestRun_GoModRowFailsWithoutSuiteEnv",
+        "status": "passed",
+        "duration": 120,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/verifycmd"
+        ],
+        "labels": {
+          "check": "gomodcheck, verifycmd and shipped unit tests"
+        }
+      },
+      {
+        "name": "TestRun_PassingSuite",
+        "status": "passed",
+        "duration": 10,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/verifycmd"
+        ],
+        "labels": {
+          "check": "gomodcheck, verifycmd and shipped unit tests"
+        }
+      },
+      {
+        "name": "TestRun_FailingSuite",
+        "status": "passed",
+        "duration": 10,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/verifycmd"
+        ],
+        "labels": {
+          "check": "gomodcheck, verifycmd and shipped unit tests"
+        }
+      },
+      {
+        "name": "TestRun_RunnerErrorFailsLoudly",
+        "status": "passed",
+        "duration": 10,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/verifycmd"
+        ],
+        "labels": {
+          "check": "gomodcheck, verifycmd and shipped unit tests"
+        }
+      },
+      {
+        "name": "TestRun_NeedsGuard",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/verifycmd"
+        ],
+        "labels": {
+          "check": "gomodcheck, verifycmd and shipped unit tests"
+        }
+      },
+      {
+        "name": "TestRun_SeedGuard",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/verifycmd"
+        ],
+        "labels": {
+          "check": "gomodcheck, verifycmd and shipped unit tests"
+        }
+      },
+      {
+        "name": "TestRun_UnknownTask",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/verifycmd"
+        ],
+        "labels": {
+          "check": "gomodcheck, verifycmd and shipped unit tests"
+        }
+      },
+      {
+        "name": "TestIsolatedEnvReplacesHomeAndXDG",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/verifycmd"
+        ],
+        "labels": {
+          "check": "gomodcheck, verifycmd and shipped unit tests"
+        }
+      },
+      {
+        "name": "TestCountsLine/all_pass",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/verifycmd"
+        ],
+        "labels": {
+          "check": "gomodcheck, verifycmd and shipped unit tests"
+        }
+      },
+      {
+        "name": "TestCountsLine/with_failures_leads_with_failed",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/verifycmd"
+        ],
+        "labels": {
+          "check": "gomodcheck, verifycmd and shipped unit tests"
+        }
+      },
+      {
+        "name": "TestCountsLine/with_skips",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/verifycmd"
+        ],
+        "labels": {
+          "check": "gomodcheck, verifycmd and shipped unit tests"
+        }
+      },
+      {
+        "name": "TestCountsLine",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/verifycmd"
+        ],
+        "labels": {
+          "check": "gomodcheck, verifycmd and shipped unit tests"
+        }
+      },
+      {
+        "name": "P1/P2/P3: in-repo paths move to the worktree, out-of-repo paths keep main's, one-line and block, bare and quoted",
+        "status": "passed",
+        "duration": 130,
+        "labels": {
+          "check": "P1/P2/P3: in-repo paths move to the worktree, out-of-repo paths keep main's, one-line and block, bare and quoted"
+        }
+      },
+      {
+        "name": "P2: an out-of-repo replace still resolves from the main checkout",
+        "status": "passed",
+        "duration": 116,
+        "labels": {
+          "check": "P2: an out-of-repo replace still resolves from the main checkout"
+        }
+      },
+      {
+        "name": "P4: a branch that drops an in-repo module's requirement and re-tidies its replacer is tidy",
+        "status": "passed",
+        "duration": 140,
+        "labels": {
+          "check": "P4: a branch that drops an in-repo module's requirement and re-tidies its replacer is tidy"
+        }
+      },
+      {
+        "name": "P5: the same branch with an untidy replacer fails",
+        "status": "passed",
+        "duration": 155,
+        "labels": {
+          "check": "P5: the same branch with an untidy replacer fails"
+        }
+      },
+      {
+        "name": "P6: an in-repo target missing from the worktree fails, with no fallback to main",
+        "status": "passed",
+        "duration": 135,
+        "labels": {
+          "check": "P6: an in-repo target missing from the worktree fails, with no fallback to main"
+        }
+      },
+      {
+        "name": "P7/P8: the row's replace note names only out-of-repo paths, and none when there are none",
+        "status": "passed",
+        "duration": 728,
+        "labels": {
+          "check": "P7/P8: the row's replace note names only out-of-repo paths, and none when there are none"
+        }
+      },
+      {
+        "name": "P9: runGoModChecks passes both roots and the module to gomodcheck.Run",
+        "status": "passed",
+        "duration": 5,
+        "labels": {
+          "check": "P9: runGoModChecks passes both roots and the module to gomodcheck.Run"
+        }
+      },
+      {
+        "name": "P10: the package doc describes the split",
+        "status": "passed",
+        "duration": 5,
+        "labels": {
+          "check": "P10: the package doc describes the split"
+        }
+      },
+      {
+        "name": "P15: the tasks rules and their shipped copy describe the split",
+        "status": "passed",
+        "duration": 8,
+        "labels": {
+          "check": "P15: the tasks rules and their shipped copy describe the split"
+        }
+      },
+      {
+        "name": "P13: no go-tealeaves file is touched by this branch",
+        "status": "passed",
+        "duration": 23,
+        "labels": {
+          "check": "P13: no go-tealeaves file is touched by this branch"
+        }
+      }
+    ]
+  }
+}
