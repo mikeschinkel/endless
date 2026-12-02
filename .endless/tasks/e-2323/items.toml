@@ -95,3 +95,8 @@ statement = "Does not change Parse, String, Label, Letter, the legacy-slug repla
 id = "P17"
 kind = "exclusion"
 statement = "Does not change the ledger event format or any task's stored type"
+
+[[item]]
+id = "P18"
+kind = "exclusion"
+statement = "Does not add a branch-pattern or default-database property, and does not change branch naming or --db resolution"
