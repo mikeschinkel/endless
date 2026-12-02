@@ -1,0 +1,1 @@
+Keychain items with a user-presence access control need a code-signed binary with keychain entitlements, so this depends on signed binary distribution (see E-716). Counts as a verified presence tier (ED-1694). Also the opt-in place to cache a device-flow token across commands. Read E-2698's outcome.
