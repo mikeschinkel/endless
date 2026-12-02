@@ -8313,3 +8313,7 @@ While testing YubiKey touch-gated signing in E-2721, I asked Mike in chat text t
 ### [2026-12-02] Never let an interactive credential prompt run from my non-tty shell
 In E-2721, ssh-keygen -t ed25519-sk asked for the YubiKey FIDO2 PIN; my Bash has no tty, so it sent empty PINs and burned attempts (counter survived at 8/8, but a PIN lockout could have wiped credentials). Before running any tool that may prompt for a PIN/passphrase on hardware with limited retries, either supply it via SSH_ASKPASS deliberately or hand the command to Mike to run in his own terminal. Similarly, a private ssh-agent must be verified as started before ssh-add, or keys land in the user's real agent (socket path too long happened here).
 - **Project**: endless
+
+### [2026-12-02] Don't relay another task's cleanup to the user
+In the E-2698 brainstorm I read the completed E-2721 research outcome and put its side-effect cleanup (YubiKey PIV at factory defaults, a throwaway GitHub App and .pem) at the top of my reply as needing Mike's attention. Mike said it is not my place to worry about another task's cleanup: that task's own session informs him. When reading another task's outcome as input, use its findings for my own task and leave its cleanup and side effects to that task's session.
+- **Project**: endless
