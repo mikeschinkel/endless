@@ -34,7 +34,7 @@ verify = "TestEveryTypeFinishesViaExactlyOneLane still passes"
 [[item]]
 id = "P6"
 kind = "deliverable"
-statement = "Where an existing check needs a fact none of the eight properties express, it reads a declared property named for its meaning, not for the types that have it"
+statement = "Where an existing check needs a fact none of the six properties express, it reads a declared property named for its meaning, not for the types that have it"
 
 [[item]]
 id = "P7"
