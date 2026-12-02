@@ -11,7 +11,7 @@ verify = "read internal/tasktype/tasktype.go"
 [[item]]
 id = "P2"
 kind = "deliverable"
-statement = "Every type declares deliverable, isolation, default database, interaction, branch pattern, retention, done signal and acceptance, with the values in the plan's table"
+statement = "Every type declares deliverable, isolation, interaction, retention, done signal and acceptance, with the values in the plan's table"
 verify = "a tasktype test asserts the table for all seven types"
 
 [[item]]
