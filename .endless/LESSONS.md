@@ -8309,3 +8309,7 @@ Working E-2687, a land failed on a rebase conflict. I rebased, fixed it, committ
 ### [2026-12-02] Make hardware-touch requests audible, not just text
 While testing YubiKey touch-gated signing in E-2721, I asked Mike in chat text to touch the key; he missed it and two runs timed out. He asked me to make it more obvious with a sound. A terminal escape (BEL) from my Bash does not reach his tty because my output is captured; what worked was running 'say "touch your YubiKey"' plus an osascript notification with a sound immediately before each signature, after warning him first. Also check his speaker is on. Applies when a test needs a physical action from Mike within a timeout window.
 - **Project**: endless
+
+### [2026-12-02] Never let an interactive credential prompt run from my non-tty shell
+In E-2721, ssh-keygen -t ed25519-sk asked for the YubiKey FIDO2 PIN; my Bash has no tty, so it sent empty PINs and burned attempts (counter survived at 8/8, but a PIN lockout could have wiped credentials). Before running any tool that may prompt for a PIN/passphrase on hardware with limited retries, either supply it via SSH_ASKPASS deliberately or hand the command to Mike to run in his own terminal. Similarly, a private ssh-agent must be verified as started before ssh-add, or keys land in the user's real agent (socket path too long happened here).
+- **Project**: endless
