@@ -62,7 +62,7 @@ verify = "just test"
 [[item]]
 id = "P11"
 kind = "deliverable"
-statement = "Claim's worktree creation, the default database and the task branch name read the isolation, default database and branch pattern properties"
+statement = "Claim reads the isolation property before creating a worktree"
 
 [[item]]
 id = "P12"
