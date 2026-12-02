@@ -1,0 +1,1 @@
+The survey spans fourteen CI systems and feeds a general local-secrets design, not any one do-task, so it can't be folded inline.
