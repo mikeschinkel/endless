@@ -90,8 +90,8 @@ def test_release_title_is_exempt_from_the_verb_rule(seeded_project_at_cwd, monke
 
 
 def test_release_finishes_through_the_implementation_lane(seeded_project_at_cwd):
-    assert "completed" in task_cmd._TYPE_FORBIDDEN_STATUSES["release"]
-    assert "unverified" not in task_cmd._TYPE_FORBIDDEN_STATUSES["release"]
+    assert "completed" in task_cmd._type_forbidden_statuses("release")
+    assert "unverified" not in task_cmd._type_forbidden_statuses("release")
 
 
 def test_ships_in_is_registered_with_labels_on_both_ends():

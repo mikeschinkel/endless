@@ -2755,6 +2755,31 @@ def _handle_orphan_branch(
     _delete_orphan_branch(branch, project_root)
 
 
+def _require_project_worktree_isolation(task_id: int) -> None:
+    """Refuse to build a project worktree for a task whose type declares some
+    other isolation (E-2323).
+
+    What a claim creates is the type's to declare (tasktype isolation), not
+    this function's to assume. Every type declares `project-worktree` today; a
+    type declaring another form reaches here only when the code that creates
+    that form has not been written, which is Endless's defect, not the caller's.
+    An untyped task is treated as a todo, as everywhere else.
+    """
+    from endless import task_types
+    from endless.task_cmd import _task_type_slug
+    slug = _task_type_slug(task_id) or "todo"
+    isolation = task_types.get("isolation", slug)
+    if isolation == "project-worktree":
+        return
+    raise agent_help.report(
+        f"E-{task_id} is a {slug} task, whose type declares isolation "
+        f"{isolation!r}, and Endless cannot create that yet. Nothing was "
+        f"created.",
+        "that Endless has no way to create the working directory this task "
+        "type declares",
+    )
+
+
 def create_task_worktree(
     task_id: int, project_root: Path,
 ) -> tuple[Path, bool]:
@@ -2766,6 +2791,7 @@ def create_task_worktree(
     uncommitted plan files (per E-1169), or on git-add failure.
     """
     canonical = f"E-{task_id}"
+    _require_project_worktree_isolation(task_id)
     branch = task_branch(task_id)
     wt_dir = project_root / ".endless" / "worktrees" / f"e-{task_id}"
     base = _default_base_branch(project_root)

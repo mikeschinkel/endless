@@ -1041,11 +1041,11 @@ func epicNote(t CorrectionTarget, row, values map[string]any) []string {
 	}
 	isEpic := false
 	if row != nil {
-		if id, ok := row["type_id"].(int64); ok && tasktype.TaskType(id) == tasktype.TaskTypeEpic {
+		if id, ok := row["type_id"].(int64); ok && tasktype.TaskType(id).Props().Deliverable == tasktype.DeliverableDescendants {
 			isEpic = true
 		}
 	}
-	if typ, ok := values["type"]; ok && typ != nil && fmt.Sprint(typ) == tasktype.TaskTypeEpic.String() {
+	if typ, ok := values["type"]; ok && typ != nil && tasktype.PropsOf(fmt.Sprint(typ)).Deliverable == tasktype.DeliverableDescendants {
 		isEpic = true
 	}
 	if !isEpic {

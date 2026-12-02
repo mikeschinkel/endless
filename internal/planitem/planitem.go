@@ -3,15 +3,18 @@
 // entry may give it, the kinds a discrepancy question is filed under and their
 // rank, and which task types and statuses the rules apply to.
 //
-// A leaf package, importing nothing from Endless, so the event executor (which
-// enforces it), monitor (which reads it) and the gate can all depend on it
-// without a cycle — the same reason internal/questionstatus is one.
+// A leaf package, importing nothing from Endless but the leaf tasktype, so the
+// event executor (which enforces it), monitor (which reads it) and the gate can
+// all depend on it without a cycle — the same reason internal/questionstatus is
+// one.
 package planitem
 
 import (
 	"fmt"
 	"slices"
 	"strings"
+
+	"github.com/mikeschinkel/endless/internal/tasktype"
 )
 
 // Item kinds. A deliverable states something the work will make true; an
@@ -86,15 +89,13 @@ const (
 // QuestionKinds lists the kinds in rank order, most concerning first.
 var QuestionKinds = []string{QuestionExcluded, QuestionLess, QuestionBlocked, QuestionDifferent, QuestionMore}
 
-// ItemizedTypes are the task type slugs whose plans must be itemized: a task of
-// one cannot be approved, spawned or set to `unverified` without an active
-// deliverable item. Any task that has plan items is gated on a current
-// reconciliation, whatever its type; these types are the ones that must have
-// them. One place: adding the docs type (E-2147) is one entry here.
-var ItemizedTypes = []string{"todo", "bugfix"}
-
-// MustItemize reports whether tasks of this type slug must have plan items.
-func MustItemize(slug string) bool { return slices.Contains(ItemizedTypes, slug) }
+// MustItemize reports whether tasks of this type slug must have plan items: a
+// task of such a type cannot be approved, spawned or set to `unverified`
+// without an active deliverable item. Any task that has plan items is gated on
+// a current reconciliation, whatever its type; these types are the ones that
+// must have them. The type declares it (tasktype.Properties.MustItemize,
+// E-2323).
+func MustItemize(slug string) bool { return tasktype.PropsOf(slug).MustItemize }
 
 // ReportedStatuses are the statuses that report the work done. A task reaches
 // them only through `unverified` or `assumed`, the moves the reconciliation

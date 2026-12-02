@@ -154,10 +154,10 @@ type SessionStatusRow struct {
 // A worktree that is unsettled is evidence too, but the caller tests it first
 // (◆ outranks the ⊙/space split), so it is not repeated here.
 func (r SessionStatusRow) HasWorkProduct() bool {
-	switch r.TypeSlug {
-	case tasktype.TaskTypeEpic.String():
+	switch tasktype.PropsOf(r.TypeSlug).Deliverable {
+	case tasktype.DeliverableDescendants:
 		return r.DescendantReported
-	case tasktype.TaskTypeResearch.String(), tasktype.TaskTypeBrainstorm.String():
+	case tasktype.DeliverableOutcome:
 		return taskstatus.Has(taskstatus.Reported, r.Status)
 	default:
 		return r.Landed

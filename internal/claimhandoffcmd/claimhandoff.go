@@ -88,7 +88,7 @@ func run(args []string, stdout io.Writer) error {
 
 // handoffTypes are the task types with a per-type handoff. Anything else — an
 // absent or unrecognized type — renders as `todo`, matching the Python spawn
-// path's `_HANDOFF_TYPES` fallback so both renderings pick the same branch.
+// path's fallback (an unknown type renders todo's handoff) so both renderings pick the same branch.
 var handoffTypes = map[string]bool{
 	"todo":       true,
 	"bugfix":     true,

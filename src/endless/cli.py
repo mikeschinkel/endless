@@ -19,6 +19,7 @@ from endless import ratings
 from endless import rowcap
 from endless.agent_help import AgentHelpMixin
 from endless import statuses
+from endless import task_types
 from endless import session_states
 from endless.statuses import TASK_STATUSES, TASK_STATUS_HELP
 
@@ -3440,8 +3441,9 @@ CLEARABLE_CONTENT_FIELDS = ("description", "justification", "brief", "context", 
 EPIC_CLEARABLE_CONTENT_FIELDS = tuple(f for f in CLEARABLE_CONTENT_FIELDS
                                       if f not in ("justification", "brief"))
 
-# E-2664: the do types a plan task may become (internal/tasktype PlanTarget).
-PLAN_TARGET_TYPES = ("todo", "bugfix")
+# E-2664: the do types a plan task may become (internal/tasktype PlanTarget),
+# read once at import because the click decorators below consume it.
+PLAN_TARGET_TYPES = task_types.with_("plan_target", "true")
 
 
 def _describe_empty_file(content):
@@ -3582,7 +3584,7 @@ def _apply_clear_flags(clear_fields, resolved):
 @click.option("--after", type=TASK_ID, default=None,
               help="Insert after this task ID")
 @click.option("--type", "task_type", default=None,
-              type=click.Choice(["todo", "bugfix", "research", "epic", "brainstorm", "plan", "release"]),
+              type=click.Choice(task_types.TASK_TYPES),
               help="Task type (default: todo, which needs a plan of at least "
                    "128 characters; file unplanned work as --type plan --brief)")
 @click.option("--becomes", default=None, type=click.Choice(PLAN_TARGET_TYPES),
@@ -3674,13 +3676,14 @@ def task_add(title, description, description_file, plan_text, plan_file, items_f
     # E-2711: whether a plan task's session starts now is the filer's call,
     # made every time; an agent asks its user. No other type is spawned when
     # it is filed.
-    if (spawn or no_spawn) and task_type != "plan":
+    is_plan_task = task_types.is_("converts_on_approval", task_type)
+    if (spawn or no_spawn) and not is_plan_task:
         flag = "--spawn" if spawn else "--no-spawn"
         raise agent_help.no_report(
             f"{flag} applies only to --type plan: no other type is spawned "
             f"when it is filed. {NOTHING_CREATED}",
             f"Drop {flag} and retry")
-    if task_type == "plan" and spawn == no_spawn:
+    if is_plan_task and spawn == no_spawn:
         raise agent_help.no_report(
             ("A plan task is filed with exactly one of --spawn or --no-spawn: "
              "whether its planning session starts now. " if not spawn else
@@ -3736,7 +3739,7 @@ def task_add(title, description, description_file, plan_text, plan_file, items_f
     # E-2664: a plan task is filed to be planned, by a session of its own,
     # started now without taking focus when --spawn asked for it (E-2711). The
     # filing stands whatever the spawn does.
-    if task_type == "plan" and spawn:
+    if is_plan_task and spawn:
         from endless.task_cmd import spawn_filed_plan_task
         spawn_filed_plan_task(new_id)
 
@@ -3772,7 +3775,7 @@ def task_add(title, description, description_file, plan_text, plan_file, items_f
               help="Risk rating: the blast radius if the work is wrong "
                    "(low/medium/high; none clears)")
 @click.option("--type", "task_type", default=None,
-              type=click.Choice(["todo", "bugfix", "research", "epic", "brainstorm", "plan", "release"]),
+              type=click.Choice(task_types.TASK_TYPES),
               help="Task type")
 @click.option("--becomes", default=None, type=click.Choice(PLAN_TARGET_TYPES),
               help="Plan tasks only: the do type it becomes once its plan is "

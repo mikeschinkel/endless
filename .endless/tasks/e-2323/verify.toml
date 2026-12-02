@@ -1,0 +1,37 @@
+# ── DO NOT EDIT ─────────────────────────────────────────────────────
+# This suite belongs to E-2323 and records what was true when E-2323
+# landed. Edit it only if you ARE E-2323. If your change breaks a check
+# here, leave it alone — see .endless/tasks/CLAUDE.md.
+schema = 1
+task   = "E-2323"
+
+[[check]]
+name   = "Go: type table, lanes, schema mirror, guard"
+runner = "gotest"
+paths  = ["./internal/tasktype/...", "./internal/taskstatus/...", "./internal/schema/...", "./internal/planitem/...", "./internal/events/...", "./internal/monitor/...", "./cmd/endless-migrate/..."]
+
+[[check]]
+name   = "Python: client and routed gates"
+runner = "pytest/uv"
+tests  = ["tests/test_task_types.py", "tests/test_verb_category_gate.py", "tests/test_release_task.py", "tests/test_type_status_gate.py"]
+
+[[check]]
+name   = "task-type answers which types deliver an outcome"
+sh     = "go run ./cmd/endless-go task-type with deliverable outcome"
+equals = "research\nbrainstorm"
+
+[[check]]
+name   = "task-type lists the verification lane for SQL"
+sh     = "go run ./cmd/endless-go task-type sql-list lane verification"
+equals = "'todo','bugfix','release'"
+
+[[check]]
+name   = "an epic lands but does not settle"
+sh     = "go run ./cmd/endless-go task-type get lands epic && go run ./cmd/endless-go task-type get settles_on_land epic"
+equals = "true\nfalse"
+
+[[check]]
+name   = "task-type has answers false by exit code, not by failing"
+sh     = "go run ./cmd/endless-go task-type has converts_on_approval true todo; echo $?"
+equals = "1"
+

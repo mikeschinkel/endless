@@ -4,10 +4,11 @@ category (`action` | `investigation`) that the task's `--type` accepts.
 Model:
   - each verb carries a `category` set (matchers.verb_categories); absence
     defaults to {'action'}. Genuine duals (design, document) carry both.
-  - each type declares an accepted-category set (task_cmd._TYPE_ACCEPTS):
-      todo, bugfix       -> {action}
+  - each type declares its accepted category (tasktype title_verb_category,
+    read through task_cmd._type_accepts):
+      todo, bugfix, plan   -> {action}
       research, brainstorm -> {investigation}
-      epic               -> exempt (absent from the map; gate skipped)
+      epic, release        -> exempt (declares `none`; gate skipped)
   - Validity(verb, type) = type.accepts ∩ verb.category ≠ ∅.
 
 The gate runs at BOTH task creation (`add_item`) and on `update_plan` when the
@@ -37,16 +38,19 @@ def _add_valid_todo(title: str = "Fix the parser") -> int:
     return cur.lastrowid
 
 
-# ─── _TYPE_ACCEPTS shape ──────────────────────────────────────────────────────
+# ─── _type_accepts shape ──────────────────────────────────────────────────────
 
 
-def test_type_accepts_map_matches_model():
-    assert task_cmd._TYPE_ACCEPTS["todo"] == frozenset({"action"})
-    assert task_cmd._TYPE_ACCEPTS["bugfix"] == frozenset({"action"})
-    assert task_cmd._TYPE_ACCEPTS["research"] == frozenset({"investigation"})
-    assert task_cmd._TYPE_ACCEPTS["brainstorm"] == frozenset({"investigation"})
-    # epic is exempt: it must NOT appear in the accepts map (gate skips it).
-    assert "epic" not in task_cmd._TYPE_ACCEPTS
+def test_type_accepts_matches_model():
+    assert task_cmd._type_accepts("todo") == frozenset({"action"})
+    assert task_cmd._type_accepts("bugfix") == frozenset({"action"})
+    assert task_cmd._type_accepts("plan") == frozenset({"action"})
+    assert task_cmd._type_accepts("research") == frozenset({"investigation"})
+    assert task_cmd._type_accepts("brainstorm") == frozenset({"investigation"})
+    # epic and release are exempt: the gate skips them.
+    assert task_cmd._type_accepts("epic") is None
+    assert task_cmd._type_accepts("release") is None
+    assert task_cmd._type_accepts("") is None
 
 
 # ─── refusals ─────────────────────────────────────────────────────────────────

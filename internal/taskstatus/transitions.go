@@ -127,12 +127,16 @@ type Transition struct {
 // implementation is the verification lane's type restriction: the two types
 // whose deliverable is behavior a user can test. research, epic and brainstorm
 // terminate via `completed --outcome` instead (ED-1502, ED-1516, E-1577/E-1579),
-// and Python's _TYPE_FORBIDDEN_STATUSES refuses them the same three statuses at
+// and Python's _type_forbidden_statuses refuses them the same three statuses at
 // the CLI boundary with a message that names the remedy.
 //
 // E-2687 added `release`: a release lands what it prepares and is settled by
 // use like any other shipped work, so it travels the same lane.
-var implementation = []tasktype.TaskType{tasktype.TaskTypeTask, tasktype.TaskTypeBug, tasktype.TaskTypeRelease}
+//
+// E-2323: each list is the types whose declared done signal and acceptance put
+// them in that lane (tasktype.Lane), never a list of names, so a new type
+// travels the lane its properties choose.
+var implementation = tasktype.InLane(tasktype.LaneVerification)
 
 // review and direct split the FINDINGS lane by type (E-2016). The findings lane
 // is for work whose deliverable IS an outcome text; the verification lane
@@ -159,8 +163,8 @@ var implementation = []tasktype.TaskType{tasktype.TaskTypeTask, tasktype.TaskTyp
 // completed-eligibility a TYPE rule rather than a verb one — the verb is a
 // creation-time nudge, not a status gate.
 var (
-	review = []tasktype.TaskType{tasktype.TaskTypeResearch, tasktype.TaskTypeBrainstorm}
-	direct = []tasktype.TaskType{tasktype.TaskTypeEpic}
+	review = tasktype.InLane(tasktype.LaneReview)
+	direct = tasktype.InLane(tasktype.LaneDirect)
 )
 
 // transitionGroup is one readable band of the table. The bands, in order, ARE

@@ -44,13 +44,15 @@ from pathlib import Path
 
 import click
 
-from endless import agent_help, config, db, statuses
+from endless import agent_help, config, db, statuses, task_types
 from endless.project_path import resolved
 
-#: The types that join a release. Research, brainstorm and plan tasks produce
+#: Which types join a release is declared by each type (tasktype
+#: ships_in_release, E-2323): research, brainstorm and plan tasks produce
 #: information, an epic's children join rather than the epic (Q3), and a
 #: release does not ship in a release.
-JOINING_TYPES = ("todo", "bugfix")
+def _joins(task_type: str | None) -> bool:
+    return task_types.is_("ships_in_release", task_type)
 
 #: The phases at which a task joins: work committed to now. `later` and `maybe`
 #: work joins when it is promoted.
@@ -93,7 +95,7 @@ def open_releases(project_id: int) -> list[dict]:
     rows = db.query(
         "SELECT t.id, t.title, t.status FROM live_tasks t "
         "JOIN task_types tt ON tt.id = t.type_id "
-        "WHERE t.project_id = ? AND tt.slug = 'release' "
+        "WHERE t.project_id = ? AND tt.collects_shipments = 1 "
         f"AND t.status NOT IN ({statuses.sql_list('terminal')}) "
         "ORDER BY t.id",
         (project_id,),
@@ -164,7 +166,7 @@ def _require_release(release_id: int, project_id: int) -> None:
     problem = None
     if not rows:
         problem = f"there is no task {_tid(release_id)}"
-    elif rows[0]["slug"] != "release":
+    elif not task_types.is_("collects_shipments", rows[0]["slug"]):
         problem = f"{_tid(release_id)} is a {rows[0]['slug'] or 'untyped'} task, not a release"
     elif rows[0]["project_id"] != project_id:
         problem = f"{_tid(release_id)} is a release of another project"
@@ -201,17 +203,18 @@ def decide(project_id: int, task_type: str, phase: str, *,
                 'Drop --release, or set "releases": "on" in the project\'s '
                 ".endless/config.json",
             )
-        if task_type not in JOINING_TYPES:
+        if not _joins(task_type):
             raise agent_help.no_report(
                 f"--release: a {task_type} task does not ship in a release; only "
-                f"{' and '.join(JOINING_TYPES)} tasks do. Nothing was written.",
+                f"{' and '.join(task_types.with_('ships_in_release', 'true'))} "
+                f"tasks do. Nothing was written.",
                 "Drop --release",
             )
         _require_release(release, project_id)
         return Join(action="join", release_id=release, explicit=True)
     if not on or no_release:
         return Join()
-    if task_type not in JOINING_TYPES or phase not in JOINING_PHASES:
+    if not _joins(task_type) or phase not in JOINING_PHASES:
         return Join()
     opens = open_releases(project_id)
     if task_id is not None:
@@ -339,7 +342,7 @@ def on_items_withdrawn(release_id: int, statements: list[str]) -> None:
     hold that task.
     """
     from endless.task_cmd import _task_type_slug, link_tasks, unlink_tasks
-    if _task_type_slug(release_id) != "release":
+    if not task_types.is_("collects_shipments", _task_type_slug(release_id)):
         return
     for statement in statements:
         m = _EXCLUDES.match(statement.strip())

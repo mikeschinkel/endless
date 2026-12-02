@@ -85,8 +85,9 @@ func epicAncestorsInclusive(db dbQuerier, startID int64) ([]int64, error) {
 			FROM task_tree t JOIN ancestors a ON t.id = a.parent_id
 			WHERE a.depth < ?
 		)
-		SELECT id FROM ancestors WHERE type_id = ? ORDER BY depth ASC`,
-		startID, maxAncestorDepth, int(tasktype.TaskTypeEpic),
+		SELECT a.id FROM ancestors a JOIN task_types tt ON tt.id = a.type_id
+		WHERE tt.deliverable = ? ORDER BY a.depth ASC`,
+		startID, maxAncestorDepth, string(tasktype.DeliverableDescendants),
 	)
 	if err != nil {
 		return nil, fmt.Errorf("events: walk epic ancestors of %d: %w", startID, err)

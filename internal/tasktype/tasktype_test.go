@@ -7,6 +7,7 @@ import (
 
 	_ "modernc.org/sqlite"
 
+	"github.com/mikeschinkel/endless/internal/schema"
 	"github.com/mikeschinkel/endless/internal/tasktype"
 )
 
@@ -87,44 +88,42 @@ func TestAll_HasExpectedCount(t *testing.T) {
 	}
 }
 
+// newSeededDB builds a database from the real migrations and seeds, so the
+// tests below exercise the task_types table exactly as a connect leaves it.
 func newSeededDB(t *testing.T) *sql.DB {
 	t.Helper()
 	db, err := sql.Open("sqlite", ":memory:")
 	if err != nil {
 		t.Fatalf("open db: %v", err)
 	}
+	db.SetMaxOpenConns(1)
 	t.Cleanup(func() { db.Close() })
-	if _, err := db.Exec(`CREATE TABLE task_types (id INTEGER PRIMARY KEY, slug TEXT UNIQUE NOT NULL, label TEXT NOT NULL, auto_spawnable INTEGER NOT NULL DEFAULT 0, lands INTEGER NOT NULL DEFAULT 1, requires_verify_suite INTEGER NOT NULL DEFAULT 0, settles_on_land INTEGER NOT NULL DEFAULT 0)`); err != nil {
-		t.Fatalf("create table: %v", err)
+	if err := schema.Migrate(db); err != nil {
+		t.Fatalf("migrate: %v", err)
 	}
 	return db
 }
 
-func seedAll(t *testing.T, db *sql.DB) {
+func mustExec(t *testing.T, db *sql.DB, q string) {
 	t.Helper()
-	_, err := db.Exec(`INSERT INTO task_types (id, slug, label, auto_spawnable, lands, requires_verify_suite, settles_on_land) VALUES
-		(1, 'todo', 'Todo', 1, 1, 1, 1), (2, 'bugfix', 'Bugfix', 1, 1, 1, 1),
-		(3, 'research', 'Research', 0, 0, 0, 0), (4, 'epic', 'Epic', 0, 1, 0, 0),
-		(5, 'brainstorm', 'Brainstorm', 0, 0, 0, 0), (6, 'plan', 'Plan', 0, 0, 0, 0),
-		(7, 'release', 'Release', 0, 1, 0, 1)`)
-	if err != nil {
-		t.Fatalf("seed: %v", err)
+	if _, err := db.Exec(q); err != nil {
+		t.Fatalf("%s: %v", q, err)
 	}
 }
 
+// TestVerifyIntegrity_OK is the seed half of the drift gate: the values
+// seeds.sql writes match the Go table for every type and every property.
 func TestVerifyIntegrity_OK(t *testing.T) {
 	db := newSeededDB(t)
-	seedAll(t, db)
 	if err := tasktype.VerifyIntegrity(db); err != nil {
-		t.Errorf("VerifyIntegrity returned error on aligned table: %v", err)
+		t.Errorf("VerifyIntegrity returned error on the seeded table: %v", err)
 	}
 }
 
 func TestVerifyIntegrity_MissingEnumRow(t *testing.T) {
 	db := newSeededDB(t)
-	if _, err := db.Exec(`INSERT INTO task_types (id, slug, label, auto_spawnable, lands, requires_verify_suite, settles_on_land) VALUES (1, 'todo', 'Todo', 1, 1, 1, 1), (2, 'bugfix', 'Bugfix', 1, 1, 1, 1), (3, 'research', 'Research', 0, 0, 0, 0)`); err != nil {
-		t.Fatalf("seed: %v", err)
-	}
+	mustExec(t, db, `PRAGMA foreign_keys = OFF`)
+	mustExec(t, db, `DELETE FROM task_types WHERE id = 7`)
 	err := tasktype.VerifyIntegrity(db)
 	if err == nil || !strings.Contains(err.Error(), "missing from task_types") {
 		t.Errorf("expected missing-row error, got %v", err)
@@ -133,9 +132,7 @@ func TestVerifyIntegrity_MissingEnumRow(t *testing.T) {
 
 func TestVerifyIntegrity_SlugMismatch(t *testing.T) {
 	db := newSeededDB(t)
-	if _, err := db.Exec(`INSERT INTO task_types (id, slug, label) VALUES (1, 'tsk', 'Todo'), (2, 'bugfix', 'Bugfix'), (3, 'research', 'Research'), (4, 'epic', 'Epic')`); err != nil {
-		t.Fatalf("seed: %v", err)
-	}
+	mustExec(t, db, `UPDATE task_types SET slug = 'tsk' WHERE id = 1`)
 	err := tasktype.VerifyIntegrity(db)
 	if err == nil || !strings.Contains(err.Error(), "slug mismatch") {
 		t.Errorf("expected slug-mismatch error, got %v", err)
@@ -144,9 +141,7 @@ func TestVerifyIntegrity_SlugMismatch(t *testing.T) {
 
 func TestVerifyIntegrity_LabelMismatch(t *testing.T) {
 	db := newSeededDB(t)
-	if _, err := db.Exec(`INSERT INTO task_types (id, slug, label) VALUES (1, 'todo', 'Wrong'), (2, 'bugfix', 'Bugfix'), (3, 'research', 'Research'), (4, 'epic', 'Epic')`); err != nil {
-		t.Fatalf("seed: %v", err)
-	}
+	mustExec(t, db, `UPDATE task_types SET label = 'Wrong' WHERE id = 1`)
 	err := tasktype.VerifyIntegrity(db)
 	if err == nil || !strings.Contains(err.Error(), "label mismatch") {
 		t.Errorf("expected label-mismatch error, got %v", err)
@@ -155,13 +150,29 @@ func TestVerifyIntegrity_LabelMismatch(t *testing.T) {
 
 func TestVerifyIntegrity_UnknownTableRow(t *testing.T) {
 	db := newSeededDB(t)
-	seedAll(t, db)
-	if _, err := db.Exec(`INSERT INTO task_types (id, slug, label) VALUES (99, 'rogue', 'Rogue')`); err != nil {
-		t.Fatalf("seed: %v", err)
-	}
+	mustExec(t, db, `INSERT INTO task_types (id, slug, label) VALUES (99, 'rogue', 'Rogue')`)
 	err := tasktype.VerifyIntegrity(db)
 	if err == nil || !strings.Contains(err.Error(), "no matching enum constant") {
 		t.Errorf("expected unknown-row error, got %v", err)
+	}
+}
+
+// TestVerifyIntegrity_PropertyMismatch is the drift gate for every mirrored
+// property: changing any one column on one row fails closed and names it.
+func TestVerifyIntegrity_PropertyMismatch(t *testing.T) {
+	for _, prop := range tasktype.Registry {
+		t.Run(prop.Name, func(t *testing.T) {
+			db := newSeededDB(t)
+			set := prop.Name + ` = 'drifted'`
+			if prop.Bool {
+				set = prop.Name + ` = 1 - ` + prop.Name
+			}
+			mustExec(t, db, `UPDATE task_types SET `+set+` WHERE slug = 'todo'`)
+			err := tasktype.VerifyIntegrity(db)
+			if err == nil || !strings.Contains(err.Error(), prop.Name+" mismatch") {
+				t.Errorf("expected %s-mismatch error, got %v", prop.Name, err)
+			}
+		})
 	}
 }
 
@@ -181,21 +192,6 @@ func TestAutoSpawnable(t *testing.T) {
 		if got := tt.AutoSpawnable(); got != want[tt] {
 			t.Errorf("%s.AutoSpawnable() = %t, want %t", tt, got, want[tt])
 		}
-	}
-}
-
-// TestVerifyIntegrity_AutoSpawnableMismatch is the drift gate: a table that
-// says research is auto-spawnable disagrees with the enum and fails closed, so
-// the selector's column can never quietly widen the candidate pool.
-func TestVerifyIntegrity_AutoSpawnableMismatch(t *testing.T) {
-	db := newSeededDB(t)
-	seedAll(t, db)
-	if _, err := db.Exec(`UPDATE task_types SET auto_spawnable = 1 WHERE slug = 'research'`); err != nil {
-		t.Fatalf("update: %v", err)
-	}
-	err := tasktype.VerifyIntegrity(db)
-	if err == nil || !strings.Contains(err.Error(), "auto_spawnable mismatch") {
-		t.Errorf("expected auto_spawnable-mismatch error, got %v", err)
 	}
 }
 
@@ -219,24 +215,6 @@ func TestLandProperties(t *testing.T) {
 		if got != want[tt] {
 			t.Errorf("%s land properties = %+v, want %+v", tt, got, want[tt])
 		}
-	}
-}
-
-// TestVerifyIntegrity_LandPropertyMismatch is the drift gate for the three
-// land columns, as AutoSpawnableMismatch is for theirs.
-func TestVerifyIntegrity_LandPropertyMismatch(t *testing.T) {
-	for _, column := range []string{"lands", "requires_verify_suite", "settles_on_land"} {
-		t.Run(column, func(t *testing.T) {
-			db := newSeededDB(t)
-			seedAll(t, db)
-			if _, err := db.Exec(`UPDATE task_types SET ` + column + ` = 1 - ` + column + ` WHERE slug = 'todo'`); err != nil {
-				t.Fatalf("update: %v", err)
-			}
-			err := tasktype.VerifyIntegrity(db)
-			if err == nil || !strings.Contains(err.Error(), column+" mismatch") {
-				t.Errorf("expected %s-mismatch error, got %v", column, err)
-			}
-		})
 	}
 }
 
@@ -274,5 +252,63 @@ func TestLetter_NonEmptyAndDistinct(t *testing.T) {
 			t.Errorf("%s and %s share Letter() %q", other, tt, l)
 		}
 		seen[l] = tt
+	}
+}
+
+// TestPropertiesTable pins the six declared lifecycle properties and the
+// derived lane for every type (E-2323). A change here is a change in how a
+// type behaves, so it should be deliberate.
+func TestPropertiesTable(t *testing.T) {
+	type row struct {
+		deliverable tasktype.Deliverable
+		interaction tasktype.Interaction
+		retention   tasktype.Retention
+		done        tasktype.DoneSignal
+		accept      tasktype.Acceptance
+		lane        tasktype.Lane
+	}
+	want := map[tasktype.TaskType]row{
+		tasktype.TaskTypeTask:       {"landed", "plan-driven", "merge", "unverified", "confirmed-or-assumed", "verification"},
+		tasktype.TaskTypeBug:        {"landed", "plan-driven", "merge", "unverified", "confirmed-or-assumed", "verification"},
+		tasktype.TaskTypeRelease:    {"landed", "plan-driven", "merge", "unverified", "confirmed-or-assumed", "verification"},
+		tasktype.TaskTypeEpic:       {"descendants", "collaborative", "merge", "none", "completed", "direct"},
+		tasktype.TaskTypeResearch:   {"outcome", "collaborative", "nothing", "unreviewed", "completed", "review"},
+		tasktype.TaskTypeBrainstorm: {"outcome", "collaborative", "nothing", "unreviewed", "completed", "review"},
+		tasktype.TaskTypePlan:       {"none", "collaborative", "nothing", "none", "none", "none"},
+	}
+	for _, tt := range tasktype.All() {
+		p := tt.Props()
+		got := row{p.Deliverable, p.Interaction, p.Retention, p.DoneSignal, p.Acceptance, p.Lane()}
+		if got != want[tt] {
+			t.Errorf("%s properties = %+v, want %+v", tt, got, want[tt])
+		}
+		if p.Isolation != tasktype.IsolationProjectWorktree {
+			t.Errorf("%s isolation = %q, want project-worktree", tt, p.Isolation)
+		}
+	}
+}
+
+// TestEveryPropertyHasAValue fails when a type leaves a text property empty:
+// an empty value would answer "no" to every question about it silently.
+func TestEveryPropertyHasAValue(t *testing.T) {
+	for _, tt := range tasktype.All() {
+		for _, prop := range tasktype.Registry {
+			if prop.Value(tt.Props()) == "" {
+				t.Errorf("%s declares no value for %s", tt, prop.Name)
+			}
+		}
+	}
+}
+
+// TestPropsOf_Unknown pins the zero answer for an untyped or unknown slug.
+func TestPropsOf_Unknown(t *testing.T) {
+	for _, slug := range []string{"", "rogue"} {
+		p := tasktype.PropsOf(slug)
+		if p.Deliverable != "" || p.Lands() || p.Lane() != tasktype.LaneNone {
+			t.Errorf("PropsOf(%q) = %+v, want the zero Properties", slug, p)
+		}
+	}
+	if tasktype.PropsOf("bug").Slug != "bugfix" {
+		t.Errorf("PropsOf resolves the legacy alias bug")
 	}
 }

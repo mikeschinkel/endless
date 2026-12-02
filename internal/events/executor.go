@@ -283,7 +283,7 @@ func execTaskCreated(db dbQuerier, evt *Event, emit DerivedEmitter) (*ExecuteRes
 	if err != nil {
 		return nil, err
 	}
-	if becomesID != nil && typeID != tasktype.TaskTypePlan {
+	if becomesID != nil && !typeID.Props().ConvertsOnApproval {
 		return nil, refusal.NoReport(
 			fmt.Sprintf("--becomes applies only to a plan task, not a %s", typeID),
 			"Drop --becomes, or file the task with --type plan",
@@ -906,11 +906,12 @@ func bindSessionTask(
 		          )
 		          SELECT a.id FROM ancestry a
 		            JOIN task_types tt ON tt.id = a.type_id
-		           WHERE tt.slug = 'epic'
+		           WHERE tt.deliverable = ?
 		           ORDER BY a.depth LIMIT 1
 		        )
 		  WHERE id = ?`,
-		taskID, taskID, sessionstate.Ended, sessionstate.Idle, taskID, p.SessionID,
+		taskID, taskID, sessionstate.Ended, sessionstate.Idle, taskID,
+		string(tasktype.DeliverableDescendants), p.SessionID,
 	)
 	if err != nil {
 		return nil, fmt.Errorf("events: %s: %w", evt.Kind, err)

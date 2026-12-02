@@ -61,5 +61,6 @@ func Go() []*goose.Migration {
 		decisionsRemoved(),
 		planBecomes(),
 		noRelease(),
+		typeProperties(),
 	}
 }

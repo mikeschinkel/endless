@@ -174,7 +174,7 @@ func TestRender_MechanicsPartial_SharedBySpawnAndClaim(t *testing.T) {
 }
 
 // TestRender_Claim_UnknownTaskType_FallsBackToTodo mirrors the Python spawn
-// path's `_HANDOFF_TYPES` fallback: an absent or unrecognized type renders the
+// path's fallback: an absent or unrecognized type renders the
 // todo branch rather than erroring or emitting an empty rule.
 func TestRender_Claim_UnknownTaskType_FallsBackToTodo(t *testing.T) {
 	cases := map[string]string{

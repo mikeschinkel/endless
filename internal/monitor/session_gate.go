@@ -7,6 +7,7 @@ import (
 	"time"
 
 	"github.com/mikeschinkel/endless/internal/gatekind"
+	"github.com/mikeschinkel/endless/internal/tasktype"
 )
 
 // session_gate.go holds the direct-db.Exec helpers backing the session gates:
@@ -44,10 +45,10 @@ func NearestRevisitEpicAncestor(taskID int64) (epicID int64, found bool, err err
 		SELECT a.id
 		FROM ancestry a
 		JOIN task_types tt ON tt.id = a.type_id
-		WHERE tt.slug = 'epic' AND a.status = 'revisit'
+		WHERE tt.deliverable = ? AND a.status = 'revisit'
 		ORDER BY a.depth
 		LIMIT 1`
-	err = db.QueryRow(q, taskID).Scan(&epicID)
+	err = db.QueryRow(q, taskID, string(tasktype.DeliverableDescendants)).Scan(&epicID)
 	if errors.Is(err, sql.ErrNoRows) {
 		return 0, false, nil
 	}

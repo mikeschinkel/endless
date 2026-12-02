@@ -15,6 +15,7 @@ import (
 	"github.com/mikeschinkel/endless/internal/monitor"
 	"github.com/mikeschinkel/endless/internal/taskrow"
 	"github.com/mikeschinkel/endless/internal/taskstatus"
+	"github.com/mikeschinkel/endless/internal/tasktype"
 )
 
 // The layout and rendering behind `endless project status` and `endless
@@ -58,7 +59,7 @@ func listOf(r monitor.ProjectStatusRow) list {
 	switch {
 	case r.Phase == "urgent":
 		return listUrgent
-	case r.TypeSlug == "epic":
+	case tasktype.PropsOf(r.TypeSlug).Deliverable == tasktype.DeliverableDescendants:
 		return listEpics
 	default:
 		return listOther

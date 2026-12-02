@@ -23,6 +23,7 @@ from endless import ratings
 from endless import rowcap
 from endless import session_states
 from endless import statuses
+from endless import task_types
 from endless.statuses import TASK_STATUSES
 from endless.project_path import project_name_for_cwd, resolved
 
@@ -2473,27 +2474,34 @@ _RESEARCH_GATE_REMEDY = (
 
 # E-1562, decision 2: the word exists because of the research gate. A todo
 # carrying one would mean something narrower with nothing to say which, so it is
-# refused on every other type. Brainstorm is ungated but may still say why.
-_JUSTIFIABLE_TYPES = ("research", "brainstorm")
-
-
+# refused on every type whose deliverable is not an outcome (E-2323: asked of
+# the type's declared deliverable, not of its name). Brainstorm is ungated but
+# may still say why.
 def _require_justifiable_type(task_type: str | None) -> None:
-    """Refuse, NO-REPORT, `--justification` on a task that is not (or is not
-    becoming) research or brainstorm. Clearing one is not refused: that is how
-    a task retyped away from research sheds it."""
-    if task_type not in _JUSTIFIABLE_TYPES:
+    """Refuse, NO-REPORT, `--justification` on a task whose type (or the type
+    it is becoming) does not deliver an outcome. Clearing one is not refused:
+    that is how a task retyped away from research sheds it."""
+    if not task_types.has("deliverable", "outcome", task_type):
+        allowed = task_types.with_("deliverable", "outcome")
         raise agent_help.no_report(
-            f"--justification applies only to research and brainstorm tasks "
+            f"--justification applies only to {' and '.join(allowed)} tasks "
             f"(this one is {task_type or 'untyped'}): it says why the work "
             f"cannot be inline in a do-task.",
-            "Pass --type research or --type brainstorm with it, or drop "
-            "--justification, and retry",
+            f"Pass {' or '.join('--type ' + t for t in allowed)} with it, or "
+            "drop --justification, and retry",
         )
 
 
 # E-2664: the do types a plan task may become — tasktype.PlanTarget in Go,
-# which the executor enforces; named here so the refusals can say so first.
-_PLAN_TARGET_TYPES = ("todo", "bugfix")
+# which the executor enforces; asked here so the refusals can say so first.
+def _plan_target_types() -> tuple[str, ...]:
+    return task_types.with_("plan_target", "true")
+
+
+def _is_plan_task(task_type: str | None) -> bool:
+    """Whether the type is planned rather than worked: approval converts it to
+    the type it becomes (E-2664)."""
+    return task_types.is_("converts_on_approval", task_type)
 
 
 def _require_plan_task_fields(task_type: str | None, brief: str | None,
@@ -2505,19 +2513,20 @@ def _require_plan_task_fields(task_type: str | None, brief: str | None,
     brief is all that session starts from. `--becomes` proposes the do type a
     plan task turns into, so it means nothing on a task of another type.
     """
-    if becomes and task_type != "plan":
+    if becomes and not _is_plan_task(task_type):
         raise agent_help.no_report(
             f"--becomes applies only to a plan task: it proposes the type the "
             f"task becomes once its plan is approved. {nothing}",
             "Drop --becomes, or pass --type plan, and retry",
         )
-    if becomes and becomes not in _PLAN_TARGET_TYPES:
+    if becomes and not task_types.is_("plan_target", becomes):
+        targets = _plan_target_types()
         raise agent_help.no_report(
-            f"A plan task can become only {' or '.join(_PLAN_TARGET_TYPES)}, "
+            f"A plan task can become only {' or '.join(targets)}, "
             f"not {becomes}. {nothing}",
-            f"Pass --becomes {' or --becomes '.join(_PLAN_TARGET_TYPES)} and retry",
+            f"Pass --becomes {' or --becomes '.join(targets)} and retry",
         )
-    if task_type == "plan" and not (brief or "").strip():
+    if _is_plan_task(task_type) and not (brief or "").strip():
         raise agent_help.no_report(
             f"A plan task is filed with a brief: what is asked for, the context "
             f"a session needs to start, and success criteria if they were "
@@ -2544,7 +2553,7 @@ def require_do_task_plan(task_type: str | None, plan: str | None,
     `on_update` words the remedy for `task update`, where the task exists and
     can be retyped to plan instead.
     """
-    if task_type not in _PLAN_TARGET_TYPES:
+    if not task_types.is_("plan_target", task_type):
         return
     length = len((plan or "").strip())
     if length >= MIN_PLAN_CHARS:
@@ -2595,7 +2604,8 @@ def _research_gate_check(parent_id: int | None, justification: str | None) -> No
             f"Parent task E-{parent_id} not found",
             "Re-check the --parent id and retry",
         )
-    if row[0]["type_slug"] != "epic" or row[0]["status"] != "underway":
+    if (not task_types.has("deliverable", "descendants", row[0]["type_slug"])
+            or row[0]["status"] != "underway"):
         raise agent_help.no_report(_RESEARCH_GATE_MSG, _RESEARCH_GATE_REMEDY)
 
 
@@ -2753,7 +2763,7 @@ def add_item(
     # action, so its title is exempt from the lead-verb rule as an epic's is from
     # the category gate. Length and cited ids are still checked.
     validate_fields(title=title, description=description,
-                    force=force or task_type == "release",
+                    force=force or not task_types.is_("title_needs_lead_verb", task_type),
                     action=NOTHING_CREATED)
     _reject_maybe_with_parent(phase, parent_id)
     proj_id, proj_name = _resolve_project(project_name)
@@ -2789,7 +2799,7 @@ def add_item(
     # E-1544: research-gate. Justification (when present) accepted-and-stored
     # even if parent is epic+underway (gate only governs *requiring* it).
     # E-1562: stored as its own content, never composed into notes.
-    if task_type == "research":
+    if task_types.is_("requires_justification", task_type):
         _research_gate_check(parent_id, justification)
     if justification:
         _require_justifiable_type(task_type)
@@ -3377,25 +3387,23 @@ def _lead_verb(title: str | None) -> str:
     return first.strip(".,:;!?\"'()[]{}").lower()
 
 
-# E-1658: per-task-type accepted verb categories. Validity(verb, type) holds
-# when the type's accepted set intersects the lead verb's category set. Types
-# ABSENT from this map are exempt from the creation gate — `epic` is a container
-# whose title is never verb-gated (preserves the ED-1511 exemption). Decouples
-# verbs from types: a new verb touches only its own `category`, a new type only
-# this map — O(verbs)+O(types), not the O(verbs×types) a per-pair table would be.
-_TYPE_ACCEPTS: dict[str, frozenset[str]] = {
-    "todo":       frozenset({"action"}),
-    "bugfix":     frozenset({"action"}),
-    "research":   frozenset({"investigation"}),
-    "brainstorm": frozenset({"investigation"}),
-    # E-2664: a plan task becomes a todo or bugfix, so its title is theirs.
-    "plan":       frozenset({"action"}),
-}
+# E-1658: per-task-type accepted verb category. Validity(verb, type) holds when
+# the type's category is among the lead verb's categories. A type declaring
+# `none` (an epic is a container whose title is never verb-gated, preserving the
+# ED-1511 exemption; a release is named for what it ships) is exempt. E-2323:
+# each type declares it (tasktype title_verb_category), so a new verb touches
+# only its own `category`, a new type only its own row.
+def _type_accepts(task_type: str | None) -> frozenset[str] | None:
+    """The verb categories the type's title accepts; None when exempt."""
+    if not task_type or task_type not in task_types.TASK_TYPES:
+        return None
+    category = task_types.get("title_verb_category", task_type)
+    return None if category == "none" else frozenset({category})
 
 
 def _require_verb_category_for_type(title: str | None, task_type: str | None):
     """E-1658 creation gate: a task's title lead verb must carry a category the
-    task's `--type` accepts. `epic` (and any type absent from `_TYPE_ACCEPTS`) is
+    task's `--type` accepts. A type declaring no category (epic, release) is
     exempt. Unregistered or `--force`-passed verbs default to the 'action'
     category (see `matchers.verb_categories`).
 
@@ -3404,7 +3412,7 @@ def _require_verb_category_for_type(title: str | None, task_type: str | None):
     `--type` or a title led by a verb the type accepts, and a genuinely dual verb
     should carry both categories rather than an escape hatch (bypasses get
     taken)."""
-    accepts = _TYPE_ACCEPTS.get(task_type or "")
+    accepts = _type_accepts(task_type)
     if accepts is None:
         return
     from endless.matchers import verb_categories
@@ -3427,7 +3435,9 @@ def _require_verb_category_for_type(title: str | None, task_type: str | None):
             f"accepts only {accepts_str} verbs.\n"
             f"  Lead the title with an {accepts_str} verb, or set --type to one that "
             f"accepts {cats_str} work "
-            f"(investigation → research/brainstorm; action → todo/bugfix)."
+            f"(investigation → "
+            f"{'/'.join(task_types.with_('title_verb_category', 'investigation'))}; "
+            f"action → {'/'.join(_plan_target_types())})."
         ),
     )
 
@@ -3449,7 +3459,8 @@ def _require_verb_category_for_type(title: str | None, task_type: str | None):
 # excluded — they self-complete via child-status derivation, with no interactive
 # completion step where an outcome could be supplied. Other types reaching
 # 'completed' via an investigation verb are not forced to carry an outcome.
-_OUTCOME_REQUIRED_TYPES = ("research", "brainstorm")
+#
+# E-2323: asked of the type's declared deliverable (`outcome`), not its name.
 
 
 # E-2016 put `unreviewed` in front of `completed` for these same two types, and
@@ -3475,7 +3486,7 @@ def _require_outcome_for_completed(
     E-2016: also required at `unreviewed`, which is where the outcome is
     written for those types."""
     if (status in _OUTCOME_REQUIRED_STATUSES
-            and (task_type or "") in _OUTCOME_REQUIRED_TYPES
+            and task_types.has("deliverable", "outcome", task_type)
             and not (outcome and outcome.strip())):
         verb = "completing" if status == "completed" else "submitting"
         # NO-REPORT: the outcome is the findings the session just produced, so
@@ -3515,23 +3526,22 @@ def _require_outcome_for_completed(
 # table — transitions.go governs only `task update --status`.
 _FINDINGS_LANE = (*statuses.get("review-track"), "completed")
 
-_TYPE_FORBIDDEN_STATUSES = {
-    "research":   statuses.get("verification-track"),
-    "epic":       statuses.get("verification-track"),
-    # E-1657/ED-1516: brainstorm's deliverable is the synthesis (information,
-    # not testable behavior), so like research it terminates via 'completed
-    # --outcome' and never goes through user-testable verification.
-    "brainstorm": statuses.get("verification-track"),
-    # E-1658: implementation types finish via the verification lane and are
-    # refused the whole findings lane, `completed` included.
-    "todo":       _FINDINGS_LANE,
-    "bugfix":     _FINDINGS_LANE,
-    # E-2664: a plan task finishes in neither lane. Approving converts it to
-    # its do type first, which then finishes through that type's lane.
-    "plan":       (*statuses.get("verification-track"), *_FINDINGS_LANE),
-    # E-2687: a release finishes through the verification lane like a todo.
-    "release":    _FINDINGS_LANE,
-}
+# E-2323: keyed on the lane the type declares (tasktype.Lane), not on its name.
+#   - review and direct lanes (research, brainstorm, epic): never user-testable
+#     verification (E-1657/ED-1516) — they terminate via 'completed'.
+#   - verification lane (todo, bugfix, release): refused the whole findings
+#     lane, `completed` included (E-1658).
+#   - no lane (plan): finishes in neither. Approving converts it to its do type
+#     first, which then finishes through that type's lane (E-2664).
+def _type_forbidden_statuses(task_type: str | None) -> tuple[str, ...]:
+    if not task_type or task_type not in task_types.TASK_TYPES:
+        return ()
+    lane = task_types.get("lane", task_type)
+    if lane == "verification":
+        return _FINDINGS_LANE
+    if lane in ("review", "direct"):
+        return statuses.get("verification-track")
+    return (*statuses.get("verification-track"), *_FINDINGS_LANE)
 
 
 def _require_status_allowed_for_type(status: str | None, task_type: str | None):
@@ -3546,10 +3556,10 @@ def _require_status_allowed_for_type(status: str | None, task_type: str | None):
     This is a type-correctness invariant, not a soft policy: the fix for a
     rejected flip is to change the task type, not to override the gate (so
     there is no --force bypass, matching E-1577's hard gate)."""
-    forbidden = _TYPE_FORBIDDEN_STATUSES.get(task_type or "")
+    forbidden = _type_forbidden_statuses(task_type)
     if not forbidden or status not in forbidden:
         return
-    if task_type == "plan":
+    if _is_plan_task(task_type):
         raise agent_help.no_report(
             f"A plan task cannot be set to status {status!r}: it is planned, "
             f"approved and converted to its do type before any work is reported. "
@@ -3568,7 +3578,9 @@ def _require_status_allowed_for_type(status: str | None, task_type: str | None):
     if status in _FINDINGS_LANE:
         raise agent_help.no_report(
             f"Task type {task_type!r} cannot be set to status {status!r}. "
-            f"{status!r} is for research and brainstorm work, whose deliverable "
+            f"{status!r} is for "
+            f"{' and '.join(task_types.with_('deliverable', 'outcome'))} work, "
+            f"whose deliverable "
             f"is an outcome someone has to read; {task_type} tasks are gated by "
             f"'unverified' instead. "
             f"Use --status unverified, or change the task type.",
@@ -3649,8 +3661,10 @@ def _require_a_replacement_for_superseded(item_id: int, status: str | None):
 
 def _refuse_cascade_across_typed_descendants(item_id: int, status: str):
     """E-1577: when --cascade would set 'assumed'/'confirmed' on a subtree,
-    refuse loudly if any descendant is research/epic. Naming offenders
-    matches the 'loud failure on invalid state' rule."""
+    refuse loudly if any descendant's type does not finish through the
+    verification lane (E-2323: asked of its declared lane, so brainstorm and
+    plan descendants are refused too, as their own status gate would). Naming
+    offenders matches the 'loud failure on invalid state' rule."""
     if status not in statuses.get("verification-terminal"):
         return
     offenders = db.query(
@@ -3664,7 +3678,7 @@ def _refuse_cascade_across_typed_descendants(item_id: int, status: str):
         "FROM live_tasks t "
         "LEFT JOIN task_types tt ON tt.id = t.type_id "
         "WHERE  t.id IN (SELECT id FROM tree) "
-        "  AND  COALESCE(tt.slug, '') IN ('research', 'epic') "
+        "  AND  tt.id IS NOT NULL AND tt.lane != 'verification' "
         "  AND  t.id != ?",
         (item_id, item_id),
     )
@@ -3676,7 +3690,7 @@ def _refuse_cascade_across_typed_descendants(item_id: int, status: str):
         # replace the one cascade.
         raise agent_help.no_report(
             f"Cannot cascade status {status!r}: subtree contains "
-            f"research/epic descendant(s) that reject this terminal: {lines}. "
+            f"descendant(s) whose type rejects this terminal: {lines}. "
             f"Handle those separately with --status completed.",
             "Apply the status without --cascade and handle the listed "
             "descendants in their own lane",
@@ -4285,7 +4299,7 @@ def approve_item(item_id: int, complexity: str | None = None,
 
     row = _read_for_rating(item_id)
     current = row["status"]
-    is_plan_task = _task_type_slug(item_id) == "plan"
+    is_plan_task = _is_plan_task(_task_type_slug(item_id))
     target_type = None
     if becomes and not is_plan_task:
         raise agent_help.no_report(
@@ -4410,7 +4424,7 @@ def _require_plan_target(item_id: int, current: str, becomes: str | None) -> str
             f"Cannot approve {tid}: nobody has proposed the type this plan task "
             f"becomes. {NOTHING_CHANGED}",
             f"Name it: endless task approve {tid} --becomes "
-            f"<{'|'.join(_PLAN_TARGET_TYPES)}>",
+            f"<{'|'.join(_plan_target_types())}>",
         )
     return target
 
@@ -5592,22 +5606,25 @@ def _open_questions_for_show(item_id: int) -> list[dict]:
 # written by whoever files the task — and a plan task joins them, since its
 # deliverable is the plan itself. Context is background again and no longer
 # starts a research or brainstorm task.
-_FRAMING_SUFFICES_TYPES = frozenset({"brainstorm", "research", "epic", "plan"})
-
-# The content slot that frames each such type.
-_FRAMING_FIELD = {"brainstorm": "brief", "research": "brief", "plan": "brief",
-                  "epic": "context"}
+#
+# E-2323: framing suffices for exactly the collaborative types — worked in
+# discussion with the user rather than from a plan — and each type declares the
+# slot that frames it, so neither is a list of names here.
+def _framing_suffices(task_type: str | None) -> bool:
+    return task_types.has("interaction", "collaborative", task_type)
 
 
 def _framing_field(task_type: str | None) -> str:
     """The content slot whose text frames a task of this type (E-2664)."""
-    return _FRAMING_FIELD.get(task_type or "", "context")
+    if not task_type or task_type not in task_types.TASK_TYPES:
+        return "context"
+    return task_types.get("framing_field", task_type)
 
 
 def _has_sufficient_framing(task_type: str | None, content: dict) -> bool:
     """Whether a task with no plan is still startable on its framing (E-1994)."""
     return (
-        task_type in _FRAMING_SUFFICES_TYPES
+        _framing_suffices(task_type)
         and bool((content.get(_framing_field(task_type)) or "").strip())
     )
 
@@ -5630,7 +5647,7 @@ def _require_not_plan_task(item_id: int, verb: str) -> None:
     other way to start a session ahead of the work, and spawning a plan task
     already does that.
     """
-    if _task_type_slug(item_id) != "plan":
+    if not _is_plan_task(_task_type_slug(item_id)):
         return
     tid = task_id_display(item_id)
     if verb == "claim":
@@ -5789,9 +5806,9 @@ def _require_spawnable(item_id: int, verb: str, require_plan: bool = True,
     framed = _has_sufficient_framing(task_type, content)
     # E-2301: for a type whose framing suffices, the plan is not the only way
     # in, so the refusal names the framing route too.
-    framing_route = task_type in _FRAMING_SUFFICES_TYPES
+    framing_route = _framing_suffices(task_type)
     field = _framing_field(task_type)
-    if require_plan and not plan and not framed and task_type == "plan":
+    if require_plan and not plan and not framed and _is_plan_task(task_type):
         # E-2664: a plan task's plan is what its session writes; only the
         # brief can be missing, and nothing else will do.
         problems.append(
@@ -5891,7 +5908,7 @@ def _require_spawnable(item_id: int, verb: str, require_plan: bool = True,
         )
     # A missing plan is the opposite: writing it is the work, and the message
     # names the call that attaches it.
-    if task_type == "plan":
+    if _is_plan_task(task_type):
         raise agent_help.no_report(
             f"Cannot {verb} {tid}: it is a plan task with no brief. "
             f"{NOTHING_CHANGED}",
@@ -6807,8 +6824,8 @@ def _plan_update_becomes(item_id: int, row: dict, task_type: str | None,
     effective = task_type if task_type is not None else current
     if becomes is not None:
         _require_plan_task_fields(effective, "x", becomes, NOTHING_CHANGED)
-    if task_type == "plan" and current != "plan":
-        if current not in _PLAN_TARGET_TYPES or row["status"] != "unplanned":
+    if _is_plan_task(task_type) and not _is_plan_task(current):
+        if not task_types.is_("plan_target", current) or row["status"] != "unplanned":
             raise agent_help.no_report(
                 f"Only an unplanned todo or bugfix can become a plan task; "
                 f"{tid} is a {current or 'untyped'} task at {row['status']}. "
@@ -6817,9 +6834,9 @@ def _plan_update_becomes(item_id: int, row: dict, task_type: str | None,
             )
         effective_brief = brief if brief is not None else row.get("brief")
         if not (effective_brief or "").strip():
-            _require_plan_task_fields("plan", None, None, NOTHING_CHANGED)
+            _require_plan_task_fields(task_type, None, None, NOTHING_CHANGED)
         return becomes if becomes is not None else current
-    if task_type is not None and task_type != "plan" and current == "plan":
+    if task_type is not None and not _is_plan_task(task_type) and _is_plan_task(current):
         return becomes if becomes is not None else ""
     return becomes
 
@@ -6887,7 +6904,7 @@ def update_plan(
     # E-2711: retyping onto a todo or bugfix needs a plan, stored or given in
     # this call, or the task has no route to one. Writing a too-short plan to
     # one is refused too; clearing a plan stays allowed.
-    if task_type in _PLAN_TARGET_TYPES and task_type != row[0]["type"]:
+    if task_types.is_("plan_target", task_type) and task_type != row[0]["type"]:
         require_do_task_plan(
             task_type, plan if plan is not None else row[0]["plan"],
             NOTHING_CHANGED, on_update=True)
@@ -7167,7 +7184,7 @@ def update_plan(
         _add("becomes", becomes or None)
 
     if task_type is not None:
-        valid_types = ("todo", "bugfix", "research", "epic", "brainstorm", "plan", "release")
+        valid_types = task_types.TASK_TYPES
         if task_type not in valid_types:
             raise agent_help.no_report(
                 f"Invalid task type {task_type!r}. "
@@ -7190,7 +7207,7 @@ def update_plan(
     # this update wins; otherwise the stored one satisfies it — so a task that
     # was research before can be retyped to research again without restating
     # why, and `--clear justification` in the same call leaves nothing to pass.
-    if task_type == "research":
+    if task_types.is_("requires_justification", task_type):
         if parent_id is not None:
             effective_parent = None if parent_id == PARENT_NONE else parent_id
         else:
@@ -7366,7 +7383,7 @@ def _agent_promotion_held(task_type: str | None, status: str,
     return (
         bool((plan or "").strip())
         and status in _PRE_JUDGMENT_STATUSES
-        and task_type != "epic"
+        and not task_types.has("deliverable", "descendants", task_type)
         and agent_help.agent_facing()
     )
 
@@ -8252,7 +8269,7 @@ def _render_detail_human(
     click.echo(f"{label('Title:')} {val(item['title'])}")
     click.echo(f"{label('Project:')} {val(item['project_name'])}")
     type_text = val(item['type'])
-    if item["type"] == "plan":
+    if _is_plan_task(item["type"]):
         # E-2664: what the plan task becomes once its plan is approved.
         becomes = _becomes_slug(item["id"])
         type_text += click.style(
@@ -8431,7 +8448,6 @@ def _branch_for_worktree(wt_path) -> str | None:
         return None
 
 
-_HANDOFF_TYPES = frozenset({"todo", "bugfix", "research", "epic", "brainstorm", "plan", "release"})
 
 # The collapsed bucket every terminal status folds into in the children-state
 # breakdown (E-1567): todo/bugfix land on confirmed/assumed, research/epic on
@@ -8537,7 +8553,8 @@ def render_handoff(spawned_id: int, title: str,
     import subprocess
     from endless.event_bridge import _resolve_endless_go
 
-    effective_type = task_type if task_type in _HANDOFF_TYPES else "todo"
+    # Each type has its own handoff; an absent or unknown type renders todo's.
+    effective_type = task_type if task_type in task_types.TASK_TYPES else "todo"
     child_rows = db.query(
         "SELECT count(*) AS n FROM task_tree WHERE effective_parent_id = ?",
         (spawned_id,),
@@ -8565,7 +8582,7 @@ def render_handoff(spawned_id: int, title: str,
         # E-2687: release guidance renders only in a project that opted in.
         "releases": _releases_on_for_task(spawned_id),
         "drafting": drafting,
-        "framing_suffices": effective_type in _FRAMING_SUFFICES_TYPES,
+        "framing_suffices": _framing_suffices(effective_type),
         # E-2664: the do type a plan task is proposed to become, or "".
         "becomes": _becomes_slug(spawned_id) or "",
     }
@@ -8905,7 +8922,7 @@ def spawn_plan(item_id: int, project_name: str | None = None,
     # (which picks the ledger they land in). The launch below already takes
     # the project id from the task and the cwd from the worktree.
     _, proj_name, project_root = _task_project(item_id, "spawn")
-    if item["type_slug"] == "plan":
+    if _is_plan_task(item["type_slug"]):
         # E-2664: a plan task is planned before it is started. Its session is
         # bound by its working directory, as a primed one is, and nothing is
         # claimed: the task stays unplanned until its plan is attached, and the
@@ -9585,14 +9602,14 @@ def _require_ships_in_ends(src: int, tgt: int) -> None:
     in a release, or work shipping in a todo, is a link that gates the wrong
     thing.
     """
-    if _task_type_slug(tgt) != "release":
+    if not task_types.is_("collects_shipments", _task_type_slug(tgt)):
         raise agent_help.no_report(
             f"{task_id_display(tgt)} is not a release task, so nothing can ship "
             f"in it. {NOTHING_CHANGED}",
             "Link to a task of type release, or use blocked_by for an ordinary "
             "dependency",
         )
-    if _task_type_slug(src) == "release":
+    if task_types.is_("collects_shipments", _task_type_slug(src)):
         raise agent_help.no_report(
             f"{task_id_display(src)} is a release task; a release does not ship "
             f"in another release. {NOTHING_CHANGED}",

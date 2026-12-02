@@ -19,6 +19,7 @@ import (
 
 	"github.com/mikeschinkel/endless/internal/faults"
 	"github.com/mikeschinkel/endless/internal/taskstatus"
+	"github.com/mikeschinkel/endless/internal/tasktype"
 )
 
 // DefaultWorktreeTTL is the fallback grace period applied when a project's
@@ -413,7 +414,7 @@ func AnnotateSessionStatusUnsettled(ctx context.Context, rows []SessionStatusRow
 		rows[i].UnsettledKnown = d.UnsettledKnown()
 	}
 	for i := range rows {
-		if rows[i].TypeSlug == "epic" {
+		if tasktype.PropsOf(rows[i].TypeSlug).Deliverable == tasktype.DeliverableDescendants {
 			annotateEpicWorkProduct(ctx, &rows[i], verdicts)
 		}
 	}
@@ -499,10 +500,10 @@ func epicDescendants(epicID int64) ([]epicDescendant, error) {
 			FROM task_tree t JOIN sub s ON t.effective_parent_id = s.id
 			WHERE s.depth < 32
 		)
-		SELECT DISTINCT t.id, t.project_id, t.status, COALESCE(tt.slug = 'epic', 0)
+		SELECT DISTINCT t.id, t.project_id, t.status, COALESCE(tt.deliverable = ?, 0)
 		FROM sub s
 		JOIN tasks t ON t.id = s.id
-		LEFT JOIN task_types tt ON tt.id = t.type_id`, epicID)
+		LEFT JOIN task_types tt ON tt.id = t.type_id`, epicID, string(tasktype.DeliverableDescendants))
 	if err != nil {
 		return nil, fmt.Errorf("read descendants of epic E-%d: %w", epicID, err)
 	}

@@ -200,7 +200,7 @@ func IsShipped(status, typeSlug string, landed bool) bool {
 	if landed {
 		return true
 	}
-	return status == taskstatus.Completed && (typeSlug == "research" || typeSlug == "brainstorm")
+	return status == taskstatus.Completed && tasktype.PropsOf(typeSlug).Deliverable == tasktype.DeliverableOutcome
 }
 
 // IsTerminal reports whether a status is a terminus rather than a verb.

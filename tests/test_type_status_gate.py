@@ -3,7 +3,7 @@
 `research` and `epic` tasks never go through user-testable verification — epics
 auto-derive to `completed` (E-1541), research ends in `completed --outcome`
 (ED-1502). The gate (`_require_status_allowed_for_type` +
-`_TYPE_FORBIDDEN_STATUSES` in `task_cmd`) rejects `unverified`/`assumed`/`confirmed`
+`_type_forbidden_statuses` in `task_cmd`) rejects `unverified`/`assumed`/`confirmed`
 for those types at every write path that can set a status. This file covers the
 `unverified` rejection added by E-1579 and guards the `assumed`/`confirmed`
 rejection inherited from E-1577.

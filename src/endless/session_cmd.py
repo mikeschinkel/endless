@@ -9,6 +9,7 @@ from pathlib import Path
 import click
 
 from endless import agent_help, db, provenance, rowcap, session_states, statuses
+from endless import task_types
 from endless.project_path import match_project_row, resolved
 
 
@@ -1014,7 +1015,7 @@ def _recover_dropped_worktree(
     # E-2405: rebuilt in the task's own project's repository, not cwd's.
     _, _, project_root = _task_project(task_id, "recover the worktree of")
 
-    if task_type == "epic":
+    if task_types.has("deliverable", "descendants", task_type):
         raise agent_help.no_report(
             f"E-{task_id} is an epic — a container with no worktree or session "
             f"of its own, so there is nothing to reopen. Pick a child task "
