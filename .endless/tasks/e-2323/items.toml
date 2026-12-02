@@ -100,3 +100,8 @@ statement = "Does not change the ledger event format or any task's stored type"
 id = "P18"
 kind = "exclusion"
 statement = "Does not add a branch-pattern or default-database property, and does not change branch naming or --db resolution"
+
+[[item]]
+id = "P19"
+kind = "deliverable"
+statement = "A --cascade to assumed or confirmed refuses every descendant whose type is outside the verification lane, so brainstorm and plan descendants are refused as well as research and epic"
