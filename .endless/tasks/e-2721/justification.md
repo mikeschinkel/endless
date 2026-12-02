@@ -1,0 +1,1 @@
+A throwaway prototype answers a yes/no the secrets design depends on; no do-task exists yet to fold it into.
