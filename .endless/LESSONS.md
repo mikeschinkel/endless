@@ -8305,3 +8305,7 @@ On E-2714 I wrote a verify.toml sh check 'git diff ... | grep -c tealeaves' with
 ### [2026-12-01] Reconcile again after any code change made after handing over a verify
 Working E-2687, a land failed on a rebase conflict. I rebased, fixed it, committed, and handed Mike the verify command again without reconciling, so task verify refused: the code changed since the last reconciliation. Mike said I always forget this on a second verify. The reason: once the task sits at unverified (or the system resets it there from unlanded), my own status change never passes through the reconcile gate, so nothing stops me. Any commit after the reconciliation (a rebase, a conflict fix, a regenerated file) needs revisit -> reconcile (answer_holds with a reason for answered items) -> underway -> unverified before I hand over the verify command.
 - **Project**: endless
+
+### [2026-12-02] Make hardware-touch requests audible, not just text
+While testing YubiKey touch-gated signing in E-2721, I asked Mike in chat text to touch the key; he missed it and two runs timed out. He asked me to make it more obvious with a sound. A terminal escape (BEL) from my Bash does not reach his tty because my output is captured; what worked was running 'say "touch your YubiKey"' plus an osascript notification with a sound immediately before each signature, after warning him first. Also check his speaker is on. Applies when a test needs a physical action from Mike within a timeout window.
+- **Project**: endless
