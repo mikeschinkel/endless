@@ -291,7 +291,13 @@ def prime_env(monkeypatch, tmp_path):
         monkeypatch.setattr(worktree_cmd, "_project_root", lambda: tmp_path)
         monkeypatch.setattr(worktree_cmd, "create_task_worktree", lambda i, r: (wt, True))
         monkeypatch.setattr(task_cmd, "render_handoff", fake_render)
-        monkeypatch.setattr(subprocess, "run", lambda cmd, **kw: calls.append(list(cmd)))
+        # E-2323: the task-type table is a Go read the launch path makes; it
+        # answers for real, and every other call is captured.
+        real_run = subprocess.run
+        monkeypatch.setattr(
+            subprocess, "run",
+            lambda cmd, **kw: (real_run(cmd, **kw) if "task-type" in cmd
+                               else calls.append(list(cmd))))
     return calls, rendered, wt, arm
 
 

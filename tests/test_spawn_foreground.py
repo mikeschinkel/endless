@@ -62,8 +62,13 @@ def fg_env(monkeypatch):
                         lambda *a, **k: "sess-1")
 
     calls = []
-    monkeypatch.setattr(subprocess, "run",
-                        lambda cmd, **kw: calls.append(list(cmd)))
+    # E-2323: the task-type table is a Go read the spawn path makes; it
+    # answers for real, and every other call is captured.
+    real_run = subprocess.run
+    monkeypatch.setattr(
+        subprocess, "run",
+        lambda cmd, **kw: (real_run(cmd, **kw) if "task-type" in cmd
+                           else calls.append(list(cmd))))
     return calls
 
 
