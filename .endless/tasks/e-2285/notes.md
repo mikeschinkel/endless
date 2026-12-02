@@ -89,3 +89,9 @@ What E-2490 already ships for it to call:
 - `git_hooks.report` (opt-in, default on, either config file) turns the report off. The check must honor it; it is registered, not suggestable.
 
 Fix tier: advice only for husky and other managers (Endless never edits their files, ED-1641); confirm for the rest, by re-running `endless project init`, which is idempotent.
+
+
+
+## Scope added by E-2698 (Mike's decision)
+
+Add a credentials security check. It reports which presence tier each publishing credential profile uses and nags the user up the ladder (see E-2698's outcome for the tiers): none configured; device-flow approval in the browser; Keychain with Touch ID; a hardware key (YubiKey PIV with touch, or an ssh-agent key behind confirmation); unverified helpers or a PAT in a file, flagged. It also advises what to tell browser and desktop automation (the Claude Chrome extension, Claude Desktop Computer Use) so an agent cannot approve a credential request: block github.com/login/device. Advice only: doctor cannot change those settings.
