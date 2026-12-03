@@ -65,7 +65,7 @@ Scope is credentials on the developer's machine. Secrets inside CI runners (Acti
 - **ED-1692:** publishing commands call the GitHub REST API directly, not gh (accepted).
 - **ED-1693:** publishing credentials are configured in user scope, never in a repo (accepted).
 - **ED-1694:** credential backends are tiered by whether Endless can verify human presence (accepted, on condition that onboarding stays low-friction).
-- **ED-1695:** publishing commands are human-only first; agent runs with prior approval come later, once Endless' developer is comfortable with the workflow (proposed; reworded as Mike asked).
+- **ED-1695:** publishing commands are human-only first; agent runs with prior approval come later, once Endless' developer is comfortable with the workflow (accepted).
 
 ## Follow-ups
 
