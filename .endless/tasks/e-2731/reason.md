@@ -1,0 +1,1 @@
+Mike chose a go-ghutil module built on top of google/go-github (Q8 C, Q10 C), so the work moved to that new project as E-2732; Endless never builds its own internal/githubapi client to extract.
