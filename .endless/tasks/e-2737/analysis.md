@@ -8,10 +8,10 @@
 
 **The gate reruns the bind instead of reading a stored reason (Q2-A).** Rerunning needs no new state and reports the cause as it is now. A `sessions` column would need a migration and could be stale. `user-machine.jsonl` is documented as write-only and best-effort, so reading it back would change its contract. The SessionStart reason is still in that log.
 
-**Backoff 200/400/800 ms (Q4-A).** Each SQLite statement already waits up to 5 s for a lock (`busy_timeout`), so plain contention is already absorbed before a retry runs. A long schedule would stall a start that fails for good, and the gate now catches longer causes at the next tool call.
+**Retry for up to 15 s of wall-clock time.** Mike first chose the short schedule (Q4-A), then changed it. A delayed start costs far less than a failed bind, which takes the user's time and attention and the agent's tokens to diagnose. A cause that will clear on its own (database contention, a sibling write, a previous process in the same pane still letting go of the worktree lock) clears well within 15 s. One that lasts longer is not transient, and the gate's attempt at the next tool call covers it. The budget is measured in wall-clock time, not attempts, because each attempt may itself wait up to 5 s on `busy_timeout`.
 
 **Faults only for unexplained declines (Q3-A).** A declined bind with a DB error or an unreadable holder list is a defect. A fault makes it visible in triage and in E-2589's outage display, beyond one machine's log. A lock held by a live session, or E-2418's refusals, are situations with a stated reason, not defects. E-2418 already files its own present-holder fault.
 
 **`heldElsewhere` stops failing open.** It let the bind proceed when holders could not be read, because refusing would strand the session. With retries, a stated reason and a gate that tries again, the session is no longer stranded. Binding past an unread holder list risks the very second claimant E-2418 prevents.
 
-**Hook time limit.** Claude Code gives a command hook 60 s by default, and the Endless hooks set no `timeout`. The SessionStart hook is synchronous, so its retry delay is added directly to session start. That is why the SessionStart budget stays near 1.4 s and longer causes are left to the gate.
+**Hook time limit.** Claude Code gives a command hook 60 s by default, and the Endless hooks set no `timeout`. The SessionStart hook is synchronous, so its retry delay is added directly to session start. The 15 s budget stays well inside the 60 s limit, so no `timeout` setting is needed.
