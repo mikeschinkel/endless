@@ -1,0 +1,1 @@
+Objective: move the Actions client E-2723 builds in internal/githubapi (dispatch a workflow, follow the run it returns through the runs and jobs endpoints) into a reusable go-pkgs module, so another Go program can import it. Mike chose to keep it in Endless first and file this for later. Success: Endless imports the module and internal/githubapi is gone.
