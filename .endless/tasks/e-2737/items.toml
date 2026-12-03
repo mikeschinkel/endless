@@ -11,7 +11,7 @@ verify = "go test ./internal/hookcmd/..."
 [[item]]
 id = "P2"
 kind = "deliverable"
-statement = "At SessionStart a retryable decline (lock held by a live other session, project path failed, holders read failed, bind write failed) is retried up to three times at 200, 400 and 800 ms"
+statement = "At SessionStart a retryable decline (lock held by a live other session, project path failed, holders read failed, bind write failed) is retried with exponential backoff from 250 ms, each wait capped at 4 s, until 15 s of wall-clock time has passed since the first attempt"
 verify = "go test ./internal/hookcmd/... (retry schedule test with a stubbed sleep)"
 
 [[item]]
