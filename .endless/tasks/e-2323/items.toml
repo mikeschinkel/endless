@@ -107,3 +107,10 @@ kind = "deliverable"
 statement = "task confirm and task assume no longer take --cascade; each settles one task, and the E-1577 cascade refusal is gone"
 verify = "endless task confirm <id> --cascade exits 2 with 'No such option'; tests/test_research_gate.py::test_settling_verbs_take_no_cascade"
 detail = "Mike's call: the cascade skipped each descendant's landing, verification and epic roll-up, and the ledger shows one use, a throwaway test. The Go executor and projector still honor a recorded cascade so that entry replays."
+
+[[item]]
+id = "P21"
+kind = "deliverable"
+statement = "The lane that ends at completed in one step is named completion, not direct, so every lane is named for what finishes it"
+verify = "endless-go task-type with lane completion prints epic; TestPropertiesTable"
+detail = "Mike's call while settling ED-1696."
