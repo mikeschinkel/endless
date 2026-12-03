@@ -39,7 +39,7 @@ const maxAncestorDepth = 32
 // parent(s) of the mutated task: a status change passes the changed task's
 // parent; a move passes both the old and new parents; a delete passes the
 // deleted task's former parent. The changed task itself is never re-derived, so
-// an explicit status set on it (e.g. a cascade confirm) is preserved.
+// an explicit status set on it (e.g. a confirm) is preserved.
 //
 // A single seen-set is shared across all parentIDs to dedupe common ancestors
 // and to guard cycles alongside the depth cap. emit may be nil (projector /

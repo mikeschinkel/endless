@@ -347,6 +347,8 @@ func replayTaskStatusChanged(db *sql.DB, evt *Event, result *ProjectResult) erro
 		completedAt = &ts
 	}
 
+	// No endless verb sends Cascade since E-2323 removed `task confirm|assume
+	// --cascade`; it stays so ledger entries recorded before then still apply.
 	if p.Cascade {
 		_, err := db.Exec(
 			`WITH RECURSIVE tree(id) AS (

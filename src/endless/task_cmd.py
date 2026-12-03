@@ -3659,44 +3659,6 @@ def _require_a_replacement_for_superseded(item_id: int, status: str | None):
     )
 
 
-def _refuse_cascade_across_typed_descendants(item_id: int, status: str):
-    """E-1577: when --cascade would set 'assumed'/'confirmed' on a subtree,
-    refuse loudly if any descendant's type does not finish through the
-    verification lane (E-2323: asked of its declared lane, so brainstorm and
-    plan descendants are refused too, as their own status gate would). Naming
-    offenders matches the 'loud failure on invalid state' rule."""
-    if status not in statuses.get("verification-terminal"):
-        return
-    offenders = db.query(
-        "WITH RECURSIVE tree(id) AS ("
-        "  SELECT id FROM live_tasks WHERE id = ?"
-        "  UNION ALL"
-        "  SELECT t.id FROM live_tasks t JOIN tree ON t.parent_id = tree.id"
-        ") "
-        "SELECT t.id, COALESCE(t.title, t.description) AS title, "
-        "       COALESCE(tt.slug, '') AS type "
-        "FROM live_tasks t "
-        "LEFT JOIN task_types tt ON tt.id = t.type_id "
-        "WHERE  t.id IN (SELECT id FROM tree) "
-        "  AND  tt.id IS NOT NULL AND tt.lane != 'verification' "
-        "  AND  t.id != ?",
-        (item_id, item_id),
-    )
-    if offenders:
-        lines = ", ".join(
-            f"{task_id_display(r['id'])} ({r['type']})" for r in offenders
-        )
-        # NO-REPORT: the refusal names the offenders and the two calls that
-        # replace the one cascade.
-        raise agent_help.no_report(
-            f"Cannot cascade status {status!r}: subtree contains "
-            f"descendant(s) whose type rejects this terminal: {lines}. "
-            f"Handle those separately with --status completed.",
-            "Apply the status without --cascade and handle the listed "
-            "descendants in their own lane",
-        )
-
-
 # E-1772: the agent-driven wind-down transitions on which we nudge the agent to
 # stop composing freeform handoffs and route all further reporting through the
 # `endless task report <id>` steering-prompt command (E-1771). Deliberately
@@ -3779,7 +3741,7 @@ def _refuse_settling_landed(item_id: int, status: str, target: str) -> None:
         f"E-{item_id}` (see `endless guide tasks/post-land`)")
 
 
-def complete_item(item_id: int, cascade: bool = False, outcome: str | None = None):
+def complete_item(item_id: int, outcome: str | None = None):
     """Mark a task as confirmed."""
     from endless.event_bridge import emit_event
 
@@ -3798,10 +3760,8 @@ def complete_item(item_id: int, cascade: bool = False, outcome: str | None = Non
 
     _require_status_allowed_for_type("confirmed", row[0]["type"])
     _refuse_settling_landed(item_id, row[0]["status"], "confirmed")
-    if cascade:
-        _refuse_cascade_across_typed_descendants(item_id, "confirmed")
 
-    if row[0]["status"] == "confirmed" and not cascade:
+    if row[0]["status"] == "confirmed":
         click.echo(
             click.style("•", fg="cyan")
             + f" Item {task_id_display(item_id)} is already confirmed"
@@ -3812,7 +3772,6 @@ def complete_item(item_id: int, cascade: bool = False, outcome: str | None = Non
     payload = {
         "old_status": row[0]["status"],
         "new_status": "confirmed",
-        "cascade": cascade,
     }
     if outcome:
         payload["outcome"] = outcome
@@ -3830,26 +3789,10 @@ def complete_item(item_id: int, cascade: bool = False, outcome: str | None = Non
     changes = [("status", row[0]["status"], "confirmed")]
     if outcome:
         changes.append(("outcome", None, outcome))
-    suffix = None
-    if cascade:
-        # E-2161: the descent walks effective_parent_id, so the number reported
-        # is the number of LIVE tasks the cascade actually changed. The executor
-        # cascades over `tasks`, following parent_id through removed rows too; a
-        # live-only walk on parent_id stopped at the first removed task and
-        # reported 0 descendants for work it had just rewritten.
-        count = db.scalar(
-            "WITH RECURSIVE tree(id) AS ("
-            "  SELECT id FROM task_tree WHERE id = ?"
-            "  UNION ALL"
-            "  SELECT t.id FROM task_tree t JOIN tree ON t.effective_parent_id = tree.id"
-            ") SELECT count(*) FROM tree",
-            (item_id,),
-        ) or 1
-        suffix = f"(cascaded to {count - 1} descendant(s))"
-    _emit_field_changes(item_id, row[0]["title"], changes, suffix=suffix)
+    _emit_field_changes(item_id, row[0]["title"], changes)
 
 
-def assume_item(item_id: int, cascade: bool = False, outcome: str | None = None):
+def assume_item(item_id: int, outcome: str | None = None):
     """Mark a task as assumed (believed complete, not yet verified)."""
     from endless.event_bridge import emit_event
 
@@ -3868,13 +3811,11 @@ def assume_item(item_id: int, cascade: bool = False, outcome: str | None = None)
 
     _require_status_allowed_for_type("assumed", row[0]["type"])
     _refuse_settling_landed(item_id, row[0]["status"], "assumed")
-    if cascade:
-        _refuse_cascade_across_typed_descendants(item_id, "assumed")
     if row[0]["status"] != "assumed":
         from endless import plan_items
         plan_items.require_gate(item_id, "move to assumed", to="assumed")
 
-    if row[0]["status"] == "assumed" and not cascade:
+    if row[0]["status"] == "assumed":
         click.echo(
             click.style("•", fg="cyan")
             + f" Item {task_id_display(item_id)} is already assumed"
@@ -3885,7 +3826,6 @@ def assume_item(item_id: int, cascade: bool = False, outcome: str | None = None)
     payload = {
         "old_status": row[0]["status"],
         "new_status": "assumed",
-        "cascade": cascade,
     }
     if outcome:
         payload["outcome"] = outcome
@@ -3903,23 +3843,7 @@ def assume_item(item_id: int, cascade: bool = False, outcome: str | None = None)
     changes = [("status", row[0]["status"], "assumed")]
     if outcome:
         changes.append(("outcome", None, outcome))
-    suffix = None
-    if cascade:
-        # E-2161: the descent walks effective_parent_id, so the number reported
-        # is the number of LIVE tasks the cascade actually changed. The executor
-        # cascades over `tasks`, following parent_id through removed rows too; a
-        # live-only walk on parent_id stopped at the first removed task and
-        # reported 0 descendants for work it had just rewritten.
-        count = db.scalar(
-            "WITH RECURSIVE tree(id) AS ("
-            "  SELECT id FROM task_tree WHERE id = ?"
-            "  UNION ALL"
-            "  SELECT t.id FROM task_tree t JOIN tree ON t.effective_parent_id = tree.id"
-            ") SELECT count(*) FROM tree",
-            (item_id,),
-        ) or 1
-        suffix = f"(cascaded to {count - 1} descendant(s))"
-    _emit_field_changes(item_id, row[0]["title"], changes, suffix=suffix)
+    _emit_field_changes(item_id, row[0]["title"], changes)
     _maybe_emit_report_reminder(
         item_id, row[0]["status"], "assumed", bool(outcome and outcome.strip())
     )

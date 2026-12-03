@@ -378,6 +378,8 @@ func execTaskStatusChanged(db dbQuerier, evt *Event, emit DerivedEmitter) (*Exec
 		completedAt = &ts
 	}
 
+	// No endless verb sends Cascade since E-2323 removed `task confirm|assume
+	// --cascade`; it stays so ledger entries recorded before then still apply.
 	if p.Cascade {
 		_, err := db.Exec(
 			`WITH RECURSIVE tree(id) AS (
@@ -423,7 +425,7 @@ func execTaskStatusChanged(db dbQuerier, evt *Event, emit DerivedEmitter) (*Exec
 
 	// E-1541: the changed task's status may alter its parent epic chain.
 	// Recompute from the parent up; the changed task itself is never
-	// re-derived, so an explicit set (e.g. a cascade confirm) is preserved.
+	// re-derived, so an explicit set (e.g. a confirm) is preserved.
 	if parentID, ok, err := taskEffectiveParentID(db, mustParseInt64(taskID)); err != nil {
 		return nil, err
 	} else if ok {

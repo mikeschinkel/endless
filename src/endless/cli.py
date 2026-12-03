@@ -3972,40 +3972,36 @@ def task_verify(item_id, keep):
 
 @task_cmd.command("confirm")
 @click.argument("item_ids", type=TASK_ID, nargs=-1, required=True)
-@click.option("--cascade", is_flag=True,
-              help="Also confirm all descendants")
 @click.option("--outcome", default=None,
-              help="Outcome — what was confirmed (inline; applies to root only on cascade)")
+              help="Outcome — what was confirmed (inline)")
 @click.option("--outcome-file", default=None,
               help="Load the outcome from a file")
 @click.option("--allow-path", "allow_paths", multiple=True,
               help="Regex matching an absolute path to permit in inline content "
                    "(repeatable; escape hatch for the path gate).")
-def task_complete(item_ids, cascade, outcome, outcome_file, allow_paths):
+def task_complete(item_ids, outcome, outcome_file, allow_paths):
     """Confirm one or more tasks."""
     from endless.task_cmd import complete_item
     outcome = _resolve_content_flag(outcome, outcome_file, "outcome", allow_paths)
     for item_id in item_ids:
-        complete_item(item_id, cascade=cascade, outcome=outcome)
+        complete_item(item_id, outcome=outcome)
 
 
 @task_cmd.command("assume")
 @click.argument("item_ids", type=TASK_ID, nargs=-1, required=True)
-@click.option("--cascade", is_flag=True,
-              help="Also assume all descendants")
 @click.option("--outcome", default=None,
-              help="Outcome — what was assumed (inline; applies to root only on cascade)")
+              help="Outcome — what was assumed (inline)")
 @click.option("--outcome-file", default=None,
               help="Load the outcome from a file")
 @click.option("--allow-path", "allow_paths", multiple=True,
               help="Regex matching an absolute path to permit in inline content "
                    "(repeatable; escape hatch for the path gate).")
-def task_assume(item_ids, cascade, outcome, outcome_file, allow_paths):
+def task_assume(item_ids, outcome, outcome_file, allow_paths):
     """Assume one or more tasks (believed complete, not yet verified)."""
     from endless.task_cmd import assume_item
     outcome = _resolve_content_flag(outcome, outcome_file, "outcome", allow_paths)
     for item_id in item_ids:
-        assume_item(item_id, cascade=cascade, outcome=outcome)
+        assume_item(item_id, outcome=outcome)
 
 
 @task_cmd.command("report")

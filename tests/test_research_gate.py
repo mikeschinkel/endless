@@ -500,41 +500,23 @@ def test_plain_task_still_accepts_confirmed_and_assumed(seeded_project_at_cwd):
     assert row2[0]["status"] == "assumed"
 
 
-# ---------- E-1577: cascade refuses across research/epic descendants ----------
+# ---------- E-2323: confirm and assume settle one task, never a subtree ----------
 
 
-def test_cascade_confirm_refused_when_research_descendant(seeded_project_at_cwd):
-    """`task confirm --cascade` on a parent with a research descendant
-    refuses loudly and names the offender."""
-    parent = _add_task("Implement X", task_type="todo")
-    epic = _add_task("Anchor", task_type="epic", status="underway")
-    research = _add_task(
-        "Research subtree", task_type="research", parent_id=parent,
-    )
-    # epic just for the seeded_project (research-gate doesn't fire on _add_task)
-    _ = epic
-    with pytest.raises(click.ClickException) as exc:
-        task_cmd.complete_item(parent, cascade=True)
-    msg = exc.value.message.lower()
-    assert "cascade" in msg
-    assert "research" in msg
-    assert f"e-{research}" in msg.lower()
+@pytest.mark.parametrize("verb", ["confirm", "assume"])
+def test_settling_verbs_take_no_cascade(seeded_project_at_cwd, verb):
+    """`--cascade` stamped a terminal onto every descendant, skipping each
+    one's own landing and verification and every epic's roll-up. E-2323
+    removed it: the flag is unknown, and nothing in the subtree changes."""
+    from click.testing import CliRunner
+    from endless.cli import main
 
-
-def test_cascade_assume_refused_when_epic_descendant(seeded_project_at_cwd):
-    parent = _add_task("Implement Y", task_type="todo")
-    nested_epic = _add_task("Sub-epic", task_type="epic", parent_id=parent)
-    with pytest.raises(click.ClickException) as exc:
-        task_cmd.assume_item(parent, cascade=True)
-    msg = exc.value.message.lower()
-    assert "cascade" in msg
-    assert "epic" in msg
-    assert f"e-{nested_epic}" in msg.lower()
-
-
-def test_cascade_confirm_passes_when_no_typed_descendants(seeded_project_at_cwd):
     parent = _add_task("Implement Z", task_type="todo")
-    _add_task("Sub-task", task_type="todo", parent_id=parent)
-    task_cmd.complete_item(parent, cascade=True)
-    row = db.query("SELECT status FROM tasks WHERE id = ?", (parent,))
-    assert row[0]["status"] == "confirmed"
+    child = _add_task("Sub-task", task_type="todo", parent_id=parent)
+    result = CliRunner().invoke(main, ["task", verb, f"E-{parent}", "--cascade"])
+    assert result.exit_code == 2
+    assert "--cascade" in result.output
+    rows = db.query(
+        "SELECT status FROM tasks WHERE id IN (?, ?)", (parent, child),
+    )
+    assert all(r["status"] not in ("confirmed", "assumed") for r in rows)

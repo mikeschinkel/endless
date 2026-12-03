@@ -597,7 +597,6 @@ endless task reconcile <id> [--file <path>]          # todo/bugfix: reconcile th
 endless task update <id> --status unverified             # work done, reconciled and settled, awaiting verification
 endless task update <id> --status unreviewed --outcome "..."   # research/brainstorm: outcome written, awaiting the user's read
 endless task confirm <id> --outcome "..."            # user-only — sessions do not self-confirm
-endless task confirm <id> --cascade --outcome "..."  # confirm a task and descendants
 endless task assume <id> --outcome "..."             # believed complete, can't verify
 endless task decline <id> --reason "..."             # active decision not to do
 endless task update <id> --status obsolete --reason "..."    # no longer needed, nothing replaced it
