@@ -122,8 +122,8 @@ const (
 	// LaneReview: unreviewed → completed. Deliverable is an outcome nobody
 	// downstream catches wrong, so a self-declared finish is not the last word.
 	LaneReview Lane = "review"
-	// LaneDirect: straight to completed (an epic, whose status is derived).
-	LaneDirect Lane = "direct"
+	// LaneCompletion: straight to completed (an epic, whose status is derived).
+	LaneCompletion Lane = "completion"
 	// LaneNone: finishes in neither lane (plan).
 	LaneNone Lane = "none"
 )
@@ -291,7 +291,7 @@ func (p Properties) Lane() Lane {
 	case p.DoneSignal == DoneUnreviewed:
 		return LaneReview
 	case p.DoneSignal == DoneNone && p.Acceptance == AcceptCompleted:
-		return LaneDirect
+		return LaneCompletion
 	default:
 		return LaneNone
 	}

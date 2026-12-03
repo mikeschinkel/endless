@@ -138,7 +138,7 @@ type Transition struct {
 // travels the lane its properties choose.
 var implementation = tasktype.InLane(tasktype.LaneVerification)
 
-// review and direct split the FINDINGS lane by type (E-2016). The findings lane
+// review and completion split the FINDINGS lane by type (E-2016). The findings lane
 // is for work whose deliverable IS an outcome text; the verification lane
 // (unverified → confirmed/assumed, restricted to `implementation`) is its
 // complement for work whose deliverable is testable behavior. Every type
@@ -150,12 +150,12 @@ var implementation = tasktype.InLane(tasktype.LaneVerification)
 // a research task whose outcome changed materially through five rounds of the
 // user's correction AFTER the session had marked it completed.
 //
-// `direct` reaches `completed` in one step, and is now epic-only. Epic status is
+// `completion` reaches `completed` in one step, and is now epic-only. Epic status is
 // DERIVED from children (E-1541) and written directly, so an epic does not
 // travel this table in practice; the edge exists so the invariant test sees a
 // route to `completed` for it.
 //
-// E-1658 removed `todo`/`bugfix` from `direct`. The lane used to be verb-gated
+// E-1658 removed `todo`/`bugfix` from `direct` (now `completion`). The lane used to be verb-gated
 // so "an audit typed `todo`" could finish here, but E-1658 gates a task's type
 // against its title verb's CATEGORY at creation: a `todo` can no longer carry an
 // investigation verb, so an implementation type has no findings deliverable and
@@ -163,8 +163,8 @@ var implementation = tasktype.InLane(tasktype.LaneVerification)
 // completed-eligibility a TYPE rule rather than a verb one — the verb is a
 // creation-time nudge, not a status gate.
 var (
-	review = tasktype.InLane(tasktype.LaneReview)
-	direct = tasktype.InLane(tasktype.LaneDirect)
+	review     = tasktype.InLane(tasktype.LaneReview)
+	completion = tasktype.InLane(tasktype.LaneCompletion)
 )
 
 // transitionGroup is one readable band of the table. The bands, in order, ARE
@@ -287,8 +287,8 @@ var transitionGroups = []transitionGroup{
 			{From: Underway, To: Unreviewed, Actor: ActorAgent, Types: review, Label: "delivers the findings as an outcome"},
 			{From: Ready, To: Unreviewed, Actor: ActorAgent, Types: review, Label: "delivers the findings as an outcome"},
 			{From: Unreviewed, To: Completed, Actor: ActorUser, Types: review, Label: "reads the outcome and accepts it"},
-			{From: Underway, To: Completed, Actor: ActorAgent, Types: direct, Label: "delivers the findings as an outcome"},
-			{From: Ready, To: Completed, Actor: ActorAgent, Types: direct, Label: "delivers the findings as an outcome"},
+			{From: Underway, To: Completed, Actor: ActorAgent, Types: completion, Label: "delivers the findings as an outcome"},
+			{From: Ready, To: Completed, Actor: ActorAgent, Types: completion, Label: "delivers the findings as an outcome"},
 		},
 	},
 	{

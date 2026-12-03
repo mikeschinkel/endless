@@ -271,7 +271,7 @@ func TestPropertiesTable(t *testing.T) {
 		tasktype.TaskTypeTask:       {"landed", "plan-driven", "merge", "unverified", "confirmed-or-assumed", "verification"},
 		tasktype.TaskTypeBug:        {"landed", "plan-driven", "merge", "unverified", "confirmed-or-assumed", "verification"},
 		tasktype.TaskTypeRelease:    {"landed", "plan-driven", "merge", "unverified", "confirmed-or-assumed", "verification"},
-		tasktype.TaskTypeEpic:       {"descendants", "collaborative", "merge", "none", "completed", "direct"},
+		tasktype.TaskTypeEpic:       {"descendants", "collaborative", "merge", "none", "completed", "completion"},
 		tasktype.TaskTypeResearch:   {"outcome", "collaborative", "nothing", "unreviewed", "completed", "review"},
 		tasktype.TaskTypeBrainstorm: {"outcome", "collaborative", "nothing", "unreviewed", "completed", "review"},
 		tasktype.TaskTypePlan:       {"none", "collaborative", "nothing", "none", "none", "none"},

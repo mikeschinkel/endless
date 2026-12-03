@@ -3527,7 +3527,7 @@ def _require_outcome_for_completed(
 _FINDINGS_LANE = (*statuses.get("review-track"), "completed")
 
 # E-2323: keyed on the lane the type declares (tasktype.Lane), not on its name.
-#   - review and direct lanes (research, brainstorm, epic): never user-testable
+#   - review and completion lanes (research, brainstorm, epic): never user-testable
 #     verification (E-1657/ED-1516) — they terminate via 'completed'.
 #   - verification lane (todo, bugfix, release): refused the whole findings
 #     lane, `completed` included (E-1658).
@@ -3539,7 +3539,7 @@ def _type_forbidden_statuses(task_type: str | None) -> tuple[str, ...]:
     lane = task_types.get("lane", task_type)
     if lane == "verification":
         return _FINDINGS_LANE
-    if lane in ("review", "direct"):
+    if lane in ("review", "completion"):
         return statuses.get("verification-track")
     return (*statuses.get("verification-track"), *_FINDINGS_LANE)
 
