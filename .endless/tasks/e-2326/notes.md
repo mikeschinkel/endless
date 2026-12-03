@@ -1,3 +1,5 @@
 Open, not agreed scope (Mike, during E-2323): this task's context gives experiments an experiment/NNNN branch. That came from the E-2230 synthesis, not from Mike, and gives no reason. task/NNNN works for every type, since the task's type is on its row (ED-1587), and E-2323 dropped branch pattern as a type property. A different prefix needs a strong justification put to Mike when planning.
 
 Lane names (Mike, during E-2323; ED-1696): where this task's context says "findings lane", read the review lane (unreviewed, then completed). Experiment and prototype join review; tool joins verification. Keep-or-discard is declared separately from the lane.
+
+Kept work's location (Mike, during E-2325): a kept prototype's or tool's directory goes to `.endless/tasks/e-NNNN/keep/` through `endless worktree keep`, which E-2325 built — not to `.endless/prototypes/` or `.endless/tools/`. Those per-type directories came from the E-2230 synthesis without Mike's input; `.endless/tasks/e-NNNN` suffices for every type.
