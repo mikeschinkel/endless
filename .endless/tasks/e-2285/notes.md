@@ -95,3 +95,7 @@ Fix tier: advice only for husky and other managers (Endless never edits their fi
 ## Scope added by E-2698 (Mike's decision)
 
 Add a credentials security check. It reports which presence tier each publishing credential profile uses and nags the user up the ladder (see E-2698's outcome for the tiers): none configured; device-flow approval in the browser; Keychain with Touch ID; a hardware key (YubiKey PIV with touch, or an ssh-agent key behind confirmation); unverified helpers or a PAT in a file, flagged. It also advises what to tell browser and desktop automation (the Claude Chrome extension, Claude Desktop Computer Use) so an agent cannot approve a credential request: block github.com/login/device. Advice only: doctor cannot change those settings.
+
+## Scope added by E-2723 (Mike's decision, Q7 A)
+
+Report credential-profile clashes. Profiles live one per file in the user's secrets directory, and each lists the repo patterns it serves. Report every exact tie (two profiles whose most specific patterns match a repo equally; publishing refuses these) as a problem, and every overlap (one profile wins by being more specific) as information naming the winner. `endless secrets check` reports the same; no other command checks, and no job does.
