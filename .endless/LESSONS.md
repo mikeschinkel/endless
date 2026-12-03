@@ -8325,3 +8325,7 @@ While planning E-2323 (declare task-type properties in one table), I treated the
 ### [2026-12-03] Weigh startup delay against the cost of a failed bind
 While planning E-2737 (retrying a declined session bind at SessionStart), I treated retry delay at session start as the main cost and kept the retry budget near 1.4 s. Mike corrected this: waiting even 30 seconds costs much less than a failed bind, which then takes the user's time and attention and the agent's tokens to diagnose. When weighing a retry budget for this bind, count the cost of the failure it prevents, not only the delay it adds.
 - **Project**: endless
+
+### [2026-12-03] Don't claim one option is the only one that meets a need
+While planning E-2328 (show tasks waiting for the user first in the session monitor), I recommended replacing the row's action icon, including ● this, with the waiting icon, and claimed that only this option answered 'is this session done?'. Mike rejected all four options. He said the claim seemed wrong and could produce a false positive, and pointed to a simpler design I had not offered: an existing column (the phase column, where ✓ marks a finished task) could carry a glyph meaning 'not marked complete yet'. Lesson: before offering options, look for existing columns or signals that could carry the new state, and don't support a recommendation by claiming it is the only option that works unless I have checked.
+- **Project**: endless
