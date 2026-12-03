@@ -17,7 +17,7 @@ The cwd bind becomes one function that returns a typed outcome instead of `nil`,
 
 ### SessionStart: retry with a short bounded backoff
 
-`maybeCwdBind` runs `attemptCwdBind`. For a retryable outcome it waits and tries again at 200 ms, 400 ms and 800 ms: three retries, about 1.4 s worst case. A final outcome (`bound`, `not-a-task-worktree`, `bound-elsewhere`, `held-elsewhere`) stops the loop at once. When retries run out on a retryable outcome:
+`maybeCwdBind` runs `attemptCwdBind`. For a retryable outcome it waits and tries again with exponential backoff: 250 ms, doubling each time, each wait capped at 4 s (250 ms, 500 ms, 1 s, 2 s, 4 s, 4 s, …). It stops once 15 s of wall-clock time has passed since the first attempt. That clock includes time spent inside attempts, such as a statement waiting on `busy_timeout`, and no wait is started that would end past the 15 s deadline. A final outcome (`bound`, `not-a-task-worktree`, `bound-elsewhere`, `held-elsewhere`) stops the loop at once. When retries run out on a retryable outcome:
 
 - The session is told why, through additionalContext for the agent and systemMessage for the user, as `writeCwdBindRefusal` already does. The text names the reason, and names the holding session (ES id, tmux pane, PID) when the lock is the reason. It tells the agent that the next tool call will try the bind again, and how to bind by hand.
 - `releaseOwnWorktreeLock` is NOT called. The session stays in its worktree and the gate may still bind it.
