@@ -87,21 +87,25 @@ func gitLog(t *testing.T, root string) []string {
 	return strings.Split(s, "\n")
 }
 
-// The 2026-11-08 drift, closed: an emit whose apply fails — here a
-// task.landed for a task that does not exist, refused at its INSERT — exits
-// non-zero with the apply's error, writes no ledger line, makes no commit and
-// changes nothing in the database.
+// The 2026-11-08 drift, closed: an emit whose apply fails — here a task made
+// its own parent, refused inside the apply — exits non-zero with the apply's
+// error, writes no ledger line, makes no commit and changes nothing in the
+// database. (The drift itself was a task.landed for a task that does not
+// exist; since E-2216 that is refused before the apply, because a missing
+// task has no project to record the event in — see
+// TestEventEmit_MissingEntityIsRefused.)
 func TestEmit_FailedApplyLeavesNothing(t *testing.T) {
-	cfgDir, projectRoot := t.TempDir(), t.TempDir()
+	cfgDir, projectRoot := t.TempDir(), resolvedTempDir(t)
 	dbPath := initSchemaDB(t, cfgDir)
 	initGitRepo(t, projectRoot)
+	seedProjectTask(t, dbPath, "proj-void", projectRoot, 1, "one")
 
-	out, code := runGo(t, personEnv(), emitArgs(cfgDir, projectRoot, "proj-void", string(events.KindTaskLanded), "999",
-		`{"base_branch":"main","merge_commit_sha":"abc123"}`)...)
+	out, code := runGo(t, personEnv(), emitArgs(cfgDir, projectRoot, "proj-void", string(events.KindTaskFieldsUpdated), "1",
+		`{"fields":{"parent_id":1}}`)...)
 	if code == 0 {
-		t.Fatalf("emit of a landing for a task that does not exist exited 0:\n%s", out)
+		t.Fatalf("emit making a task its own parent exited 0:\n%s", out)
 	}
-	if !strings.Contains(out, "insert task_landing") {
+	if !strings.Contains(out, "cannot be its own parent") {
 		t.Errorf("output does not carry the apply's error:\n%s", out)
 	}
 	if _, err := os.Stat(filepath.Join(projectRoot, ".endless", events.LedgerDirName)); !os.IsNotExist(err) {
@@ -118,21 +122,21 @@ func TestEmit_FailedApplyLeavesNothing(t *testing.T) {
 		t.Fatal(err)
 	}
 	defer db.Close()
-	var n int
-	if err := db.QueryRow("SELECT count(*) FROM task_landings").Scan(&n); err != nil {
+	var parent sql.NullInt64
+	if err := db.QueryRow("SELECT parent_id FROM tasks WHERE id = 1").Scan(&parent); err != nil {
 		t.Fatal(err)
 	}
-	if n != 0 {
-		t.Errorf("task_landings = %d rows, want 0", n)
+	if parent.Valid {
+		t.Errorf("tasks.parent_id = %d after a failed apply, want NULL", parent.Int64)
 	}
 }
 
 // A successful emit writes the line and commits the segment, after the apply.
 func TestEmit_SuccessWritesLineAndCommits(t *testing.T) {
-	cfgDir, projectRoot := t.TempDir(), t.TempDir()
+	cfgDir, projectRoot := t.TempDir(), resolvedTempDir(t)
 	dbPath := initSchemaDB(t, cfgDir)
 	initGitRepo(t, projectRoot)
-	seedTaskRow(t, dbPath, "proj-void", 1, "one")
+	seedProjectTask(t, dbPath, "proj-void", projectRoot, 1, "one")
 
 	out, code := runGo(t, personEnv(), emitArgs(cfgDir, projectRoot, "proj-void", string(events.KindTaskStatusChanged), "1",
 		`{"old_status":"ready","new_status":"underway"}`)...)
@@ -180,10 +184,10 @@ func voidArgs(cfgDir, projectRoot, segment, reason string, offsets ...int64) []s
 // and offset of its line, for voiding.
 func seededLedger(t *testing.T) (cfgDir, projectRoot, dbPath, segment string, offset int64) {
 	t.Helper()
-	cfgDir, projectRoot = t.TempDir(), t.TempDir()
+	cfgDir, projectRoot = t.TempDir(), resolvedTempDir(t)
 	dbPath = initSchemaDB(t, cfgDir)
 	initGitRepo(t, projectRoot)
-	seedTaskRow(t, dbPath, "proj-void", 1, "one")
+	seedProjectTask(t, dbPath, "proj-void", projectRoot, 1, "one")
 	out, code := runGo(t, personEnv(), emitArgs(cfgDir, projectRoot, "proj-void", string(events.KindTaskStatusChanged), "1",
 		`{"old_status":"ready","new_status":"underway"}`)...)
 	if code != 0 {
