@@ -1,0 +1,1 @@
+E-2756 adds remote verify over SSH (endless task verify --host <dest>). Its remote runs are recorded but cannot enforce that a required platform passed. Mike chose to defer enforcement until remote verify has been in use.
