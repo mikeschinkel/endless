@@ -1,0 +1,1 @@
+Its candidate list came from MEMORY.md, which this project no longer uses; promoting lessons into features or docs is now the lessons pipeline's job (E-2007, E-2056, E-2057).
