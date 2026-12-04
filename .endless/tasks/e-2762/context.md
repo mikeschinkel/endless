@@ -1,1 +1,3 @@
 E-2756 adds remote verify over SSH (endless task verify --host <dest>). Its remote runs are recorded but cannot enforce that a required platform passed. Mike chose to defer enforcement until remote verify has been in use.
+
+Mike raised a question for this task's planning: should required hosts live only in a task's verify.toml, or should the project's .endless config also list them, so every task in a project such as go-dt requires them without an agent remembering to add them to each suite?
