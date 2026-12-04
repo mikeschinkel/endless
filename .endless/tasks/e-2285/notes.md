@@ -99,3 +99,7 @@ Add a credentials security check. It reports which presence tier each publishing
 ## Scope added by E-2723 (Mike's decision, Q7 A)
 
 Report credential-profile clashes. Profiles live one per file in the user's secrets directory, and each lists the repo patterns it serves. Report every exact tie (two profiles whose most specific patterns match a repo equally; publishing refuses these) as a problem, and every overlap (one profile wins by being more specific) as information naming the winner. `endless secrets check` reports the same; no other command checks, and no job does.
+
+## Scope added by E-2755 (Mike's decision)
+
+Recommend updating Git. While planning E-2755 (a homelab Windows VM for running Go test suites, which installs the Git for Windows release matching the Mac's `git --version`), we noted that Apple's bundled git (the one macOS ships) lags upstream and misses security fixes. Mike: that gives an incentive to install Git from Homebrew, and doctor should recommend that product users do too. This check reports a git on PATH that is behind upstream, such as Apple's bundled git, and recommends updating it, for example by installing Git from Homebrew. Its fix tier and severity are open for this task's planning.
