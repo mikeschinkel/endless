@@ -8333,3 +8333,7 @@ While planning E-2328 (show tasks waiting for the user first in the session moni
 ### [2026-12-04] Generated boilerplate and reusable workflows compose
 Planning E-2689's release.yml rollout, I called a shared reusable-workflow repo 'a second way of solving the same problem' as gomion's workflow templates. Mike: they are orthogonal and composable. A reusable-workflow repo holds tested GitHub Actions logic; templates centralize generating the per-repo boilerplate, which can then shrink to thin callers. Before calling two mechanisms redundant, check whether one generates what the other provides.
 - **Project**: endless
+
+### [2026-12-04] Investigate a refusal's cause before following its remedy
+E-2186 land, 2026-10-03: the land gate refused with 'main gained migrations — renumber yours', and every session was hitting it. Mike said to investigate instead of accepting the error message. The real cause was a git pull --rebase that rewrote main; the gate's renaming step would have duplicated main's own migrations. When a refusal is hitting many sessions at once, or its diagnosis does not match what the branch actually changed (this branch added no migrations), check the evidence (git diff main...HEAD, reflog) before following its prescribed steps.
+- **Project**: endless
