@@ -8341,3 +8341,7 @@ E-2186 land, 2026-10-03: the land gate refused with 'main gained migrations — 
 ### [2026-12-04] Give one recommendation, not a hedge between two
 E-2186, 2026-10-04: asked whether to wait for E-2232 or run E-2233 in parallel, I answered 'run them in parallel' and then 'have it build step 3 after E-2232 lands'. Mike pointed out the two conflict and asked which it was. When asked to choose between options, pick one and give the reason; put any caveat inside that choice rather than recommending both.
 - **Project**: endless
+
+### [2026-12-04] Link a planned task to the task that provides what verifying it needs
+While planning E-2756 (remote verify over SSH, first target a Windows VM), I filed three follow-ups as blocked by E-2756 but never linked E-2756 itself as blocked by E-2755, the homelab task that sets up the Windows VM, even though the brief named that VM as the first host and verifying the work needs it. Mike caught it. When planning a task whose verification depends on something another task provides (a host, a service, a fixture), record the blocked_by link while planning, not only the links to follow-ups.
+- **Project**: endless
