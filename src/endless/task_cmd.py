@@ -7157,7 +7157,6 @@ def update_plan(
             "Pass at least one field flag and retry",
         )
 
-    _, proj_name = _resolve_project(None)
     if fields:
         emit_event(
             kind="task.fields_updated",
@@ -7165,8 +7164,12 @@ def update_plan(
             entity_id=str(item_id),
             payload={"fields": fields},
         )
+    # A release this creates belongs to the task's project, the one
+    # _decide_release_on_update chose it in, never cwd's (E-2216).
     from endless import releases
-    releases.apply(item_id, release_join, proj_name)
+    releases.apply(item_id, release_join, db.scalar(
+        "SELECT p.name FROM live_tasks t JOIN projects p ON p.id = t.project_id "
+        "WHERE t.id = ?", (item_id,)))
 
     # E-2120: audience-gate the status render. An agent is shown the fields it
     # ASKED to change; a status entry it did not ask for — the E-1993

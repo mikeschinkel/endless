@@ -5,6 +5,7 @@ first ("here") on a task that belongs to the second ("there"). The worktree,
 the hook and the events all belong to the task's project, never to cwd's.
 """
 
+import json
 import subprocess
 from pathlib import Path
 
@@ -130,8 +131,19 @@ def test_spawn_tags_its_events_with_the_tasks_project(two_projects, launch,
                                                       emitted):
     task_cmd.spawn_plan(two_projects["task_id"])
 
-    assert ("task.status_changed", "there") in emitted
-    assert all(p == "there" for _, p in emitted), emitted
+    # E-2216: the CLI names no project for an event about an existing task;
+    # endless-go takes it — and the ledger — from the task itself. Any other
+    # event names the task's project, never cwd's.
+    assert ("task.status_changed", None) in emitted
+    assert all(p in (None, "there") for _, p in emitted), emitted
+    recorded = [json.loads(line)
+                for seg in (two_projects["there"] / ".endless" / "db-ledger").glob("*.jsonl")
+                for line in seg.read_text().splitlines() if line.strip()]
+    assert any(e["kind"] == "task.status_changed" and e["project"] == "there"
+               for e in recorded), recorded
+    assert not (two_projects["here"] / ".endless" / "db-ledger").exists() or not any(
+        "task.status_changed" in seg.read_text()
+        for seg in (two_projects["here"] / ".endless" / "db-ledger").glob("*.jsonl"))
 
 
 def test_spawn_runs_the_tasks_projects_hook(two_projects, launch):

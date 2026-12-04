@@ -99,7 +99,7 @@ def _patch_land(monkeypatch, main, worktree, recorded, verdicts):
 
     monkeypatch.setattr(worktree_cmd, "_mirror_verdicts", fake_verdicts)
 
-    def fake_record(item_id, proj_name, branch, base_branch, canonical,
+    def fake_record(item_id, branch, base_branch, canonical,
                     merge_sha, endless_go_bin=None):
         recorded["merge_sha"] = merge_sha
 
