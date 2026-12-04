@@ -1,4 +1,4 @@
-Build `endless doctor`: a command that looks at how a machine and its projects are set up *before* something fails, reports what is wrong, and separately suggests opt-in settings with the reason for each. It replaces the scattered after-the-fact surfaces (`errors list`, `worktree check`, `jobs list`) as the one place to look when something feels off.
+Build `endless doctor`: a command that looks at how a machine and its projects are set up *before* something fails, reports what is wrong, and separately suggests opt-in settings with the reason for each. It also folds in what `errors list`, `worktree check` and `jobs list` report today, so it is the one place to look when something feels off. Those commands stay.
 
 What Mike has already settled (in the E-2258 brainstorm and in later sessions; details in Context and Notes):
 
