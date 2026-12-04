@@ -8337,3 +8337,7 @@ Planning E-2689's release.yml rollout, I called a shared reusable-workflow repo 
 ### [2026-12-04] Investigate a refusal's cause before following its remedy
 E-2186 land, 2026-10-03: the land gate refused with 'main gained migrations — renumber yours', and every session was hitting it. Mike said to investigate instead of accepting the error message. The real cause was a git pull --rebase that rewrote main; the gate's renaming step would have duplicated main's own migrations. When a refusal is hitting many sessions at once, or its diagnosis does not match what the branch actually changed (this branch added no migrations), check the evidence (git diff main...HEAD, reflog) before following its prescribed steps.
 - **Project**: endless
+
+### [2026-12-04] Give one recommendation, not a hedge between two
+E-2186, 2026-10-04: asked whether to wait for E-2232 or run E-2233 in parallel, I answered 'run them in parallel' and then 'have it build step 3 after E-2232 lands'. Mike pointed out the two conflict and asked which it was. When asked to choose between options, pick one and give the reason; put any caveat inside that choice rather than recommending both.
+- **Project**: endless
