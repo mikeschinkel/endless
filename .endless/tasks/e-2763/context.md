@@ -1,0 +1,1 @@
+E-2756 names a host by its SSH destination and passes it straight to the system ssh; Endless keeps no host registry. Until this lands, destinations are set up by hand.
