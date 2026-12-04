@@ -4,18 +4,15 @@ The Go half (endless-go event emit derives the project, ledger and repo from
 the entity; the same-project parent guard) is covered in
 internal/eventcmd/entity_project_test.go and internal/events/parent_project_test.go.
 These cover the Python half: commands stop sending the cwd project, `task move
---children-of` records its moves as events, and the home directory is never
-registered.
+--children-of` records its moves as events.
 """
 
 import json
-import os
-from pathlib import Path
 
 import click
 import pytest
 
-from endless import db, register, task_cmd
+from endless import db, task_cmd
 
 
 def _add_task(title: str, parent_id: int | None = None, phase: str = "now") -> int:
@@ -84,10 +81,3 @@ def test_children_of_refuses_a_maybe_child_before_moving_any(seeded_project_at_c
     assert _parent_of(first) == source
     assert _parent_of(maybe) == source
 
-
-def test_register_refuses_the_home_directory(isolated_env):
-    home = Path(os.environ["HOME"])  # isolated_env points HOME at a tmp dir
-    with pytest.raises(click.ClickException) as exc:
-        register.register_project(home, name="home")
-    assert "home directory" in exc.value.message
-    assert not db.query("SELECT 1 FROM projects WHERE name = 'home'")

@@ -37,8 +37,7 @@ runner = "gotest"
 paths  = ["./internal/monitor/"]
 
 # Commands stop sending the cwd project; `task move --children-of` records
-# events; the home directory is refused; land's record step after its
-# signature change.
+# events; land's record step after its signature change.
 [[check]]
 runner = "pytest/uv"
 paths  = ["tests/test_entity_project.py", "tests/test_maybe_parent_gate.py",

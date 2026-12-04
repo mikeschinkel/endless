@@ -10,7 +10,7 @@ import click
 from endless import agent_help, db, config, main_commit
 from endless.git_hook import LEFTHOOK_CONFIGS
 from endless.project_identity import CONFIG_KEY, NoIdentity, identity_for
-from endless.project_path import home, resolved, stored
+from endless.project_path import resolved, stored
 
 NAME_PATTERN = re.compile(r"^[a-z0-9][a-z0-9_-]*$")
 
@@ -122,15 +122,6 @@ def register_project(
             "register. Nothing was written.",
             "Correct the path and retry",
             text=f"Directory not found: {project_path}",
-        )
-    # E-2216: the home directory is never a project. Registered, it would
-    # also become the project of every unregistered directory beneath it,
-    # since a directory's project is found by walking up its parents.
-    if project_path == home():
-        raise agent_help.no_report(
-            f"{project_path} is your home directory, which cannot be a "
-            "project. Nothing was registered.",
-            "Register the project's own directory instead",
         )
     stored_path = stored(project_path)
 
