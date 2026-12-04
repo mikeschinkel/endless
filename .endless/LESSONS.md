@@ -8329,3 +8329,7 @@ While planning E-2737 (retrying a declined session bind at SessionStart), I trea
 ### [2026-12-03] Don't claim one option is the only one that meets a need
 While planning E-2328 (show tasks waiting for the user first in the session monitor), I recommended replacing the row's action icon, including ● this, with the waiting icon, and claimed that only this option answered 'is this session done?'. Mike rejected all four options. He said the claim seemed wrong and could produce a false positive, and pointed to a simpler design I had not offered: an existing column (the phase column, where ✓ marks a finished task) could carry a glyph meaning 'not marked complete yet'. Lesson: before offering options, look for existing columns or signals that could carry the new state, and don't support a recommendation by claiming it is the only option that works unless I have checked.
 - **Project**: endless
+
+### [2026-12-04] Generated boilerplate and reusable workflows compose
+Planning E-2689's release.yml rollout, I called a shared reusable-workflow repo 'a second way of solving the same problem' as gomion's workflow templates. Mike: they are orthogonal and composable. A reusable-workflow repo holds tested GitHub Actions logic; templates centralize generating the per-repo boilerplate, which can then shrink to thin callers. Before calling two mechanisms redundant, check whether one generates what the other provides.
+- **Project**: endless
