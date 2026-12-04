@@ -1,0 +1,1 @@
+E-2756 adds remote verify for product projects and skips the steps only Endless's own suites need: sandbox reset, the tmux fixture and the as_agent environment file. Mike chose to defer self-development on a remote host until remote verify works for product projects.
