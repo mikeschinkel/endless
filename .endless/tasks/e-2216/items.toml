@@ -57,6 +57,7 @@ kind = "deliverable"
 statement = "The misattributed ledger lines sit in their owning projects' ledgers, the project registered at $HOME is unregistered, and ~/.endless is gone"
 verify = "python3 .endless/tasks/e-2216/relocate_misattributed.py reports 0 lines to move"
 detail = "One-time cleanup, after the land; Mike reviews the ledger diffs before each repo's commit"
+post_land = true
 
 [[item]]
 id = "P10"
