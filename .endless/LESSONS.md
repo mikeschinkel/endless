@@ -8345,3 +8345,7 @@ E-2186, 2026-10-04: asked whether to wait for E-2232 or run E-2233 in parallel, 
 ### [2026-12-04] Link a planned task to the task that provides what verifying it needs
 While planning E-2756 (remote verify over SSH, first target a Windows VM), I filed three follow-ups as blocked by E-2756 but never linked E-2756 itself as blocked by E-2755, the homelab task that sets up the Windows VM, even though the brief named that VM as the first host and verifying the work needs it. Mike caught it. When planning a task whose verification depends on something another task provides (a host, a service, a fixture), record the blocked_by link while planning, not only the links to follow-ups.
 - **Project**: endless
+
+### [2026-12-05] Commit only in your own worktree; other projects' files go through their own tasks
+While finishing E-2216's post-land ledger cleanup (218 misattributed lines moved across 27 repos), I offered to commit each repo's ledger files myself with git commit -o. Mike: I CANNOT commit in each repo; I am only allowed to commit in MY worktree. Each project needs its own task to commit its own files, found or filed per ED-1550 (merge with an existing task vs. file a new one). So a change that lands files in another project's repo is handed to that project as a task, not committed by the session that made it.
+- **Project**: endless
