@@ -2,6 +2,8 @@ package events
 
 import (
 	"fmt"
+	"github.com/mikeschinkel/endless/internal/delivery"
+	"github.com/mikeschinkel/endless/internal/taskdelivery"
 	"strings"
 
 	"github.com/mikeschinkel/endless/internal/rating"
@@ -65,6 +67,39 @@ type TaskCreatedPayload struct {
 	// changes nothing that ships, so it never auto-joins a release, at filing
 	// or on a later promotion. Projected into tasks.no_release.
 	NoRelease bool `json:"no_release,omitempty"`
+
+	// Delivery (E-2787) is the task's own delivery, as an internal/delivery
+	// slug, or absent to inherit the project's default (else the type's).
+	Delivery *string `json:"delivery,omitempty"`
+}
+
+// deliveryID is tasks.delivery_id for this payload: NULL when absent or "".
+func (p TaskCreatedPayload) deliveryID() (any, error) {
+	if p.Delivery == nil || *p.Delivery == "" {
+		return nil, nil
+	}
+	d, err := delivery.Parse(*p.Delivery)
+	if err != nil {
+		return nil, refusal.NoReport(err.Error(), "Name one of those deliveries with --delivery")
+	}
+	return int(d), nil
+}
+
+// ValidateDelivery refuses a delivery the task's type does not allow: for a
+// plan task with a becomes type, that type's set (E-2787).
+func ValidateDelivery(tt, becomes tasktype.TaskType, d delivery.Delivery) error {
+	ok, set := taskdelivery.Allowed(tt, becomes, d)
+	if ok {
+		return nil
+	}
+	of := tt.String()
+	if tt.Props().ConvertsOnApproval && becomes != 0 {
+		of = fmt.Sprintf("%s (becoming %s)", tt, becomes)
+	}
+	return refusal.NoReport(
+		fmt.Sprintf("a %s task cannot have delivery %s: it allows %s", of, d, delivery.Join(set)),
+		"Name one of those deliveries with --delivery, or clear it with --delivery \"\"",
+	)
 }
 
 // noReleaseColumn is tasks.no_release for this payload.

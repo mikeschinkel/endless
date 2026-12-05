@@ -106,11 +106,14 @@ func TestReportedCase_UnplannedNeverClaimedToUnverified(t *testing.T) {
 // stops the guard and the table from drifting apart.
 func TestEveryTableEdgePasses(t *testing.T) {
 	for _, tr := range taskstatus.Transitions() {
-		tt := tasktype.TaskTypeTask
+		sub := taskstatus.SubjectOf(tasktype.TaskTypeTask)
 		if len(tr.Types) > 0 {
-			tt = tr.Types[0]
+			sub = taskstatus.SubjectOf(tr.Types[0])
 		}
-		if err := ValidateStatusTransition(tr.From, tr.To, tt); err != nil {
+		if len(tr.Deliveries) > 0 {
+			sub.Delivery = tr.Deliveries[0]
+		}
+		if err := ValidateStatusTransition(tr.From, tr.To, sub); err != nil {
 			t.Errorf("table edge %q -> %q refused: %v", tr.From, tr.To, err)
 		}
 	}
@@ -126,8 +129,8 @@ func TestEveryAbsentEdgeIsRefused(t *testing.T) {
 			if from == to {
 				continue // a no-op write, allowed by rule
 			}
-			want := taskstatus.TransitionAllowed(from, to, tasktype.TaskTypeTask)
-			err := ValidateStatusTransition(from, to, tasktype.TaskTypeTask)
+			want := taskstatus.TransitionAllowed(from, to, taskstatus.SubjectOf(tasktype.TaskTypeTask))
+			err := ValidateStatusTransition(from, to, taskstatus.SubjectOf(tasktype.TaskTypeTask))
 			if want && err != nil {
 				t.Errorf("%q -> %q is in the table but was refused: %v", from, to, err)
 			}
@@ -141,7 +144,7 @@ func TestEveryAbsentEdgeIsRefused(t *testing.T) {
 // TestRefusalNamesTheWayOut pins the half of the message that matters most to
 // the caller — usually an agent, which told only "no" will guess again.
 func TestRefusalNamesTheWayOut(t *testing.T) {
-	err := ValidateStatusTransition(taskstatus.Unplanned, taskstatus.Unverified, tasktype.TaskTypeTask)
+	err := ValidateStatusTransition(taskstatus.Unplanned, taskstatus.Unverified, taskstatus.SubjectOf(tasktype.TaskTypeTask))
 	if err == nil {
 		t.Fatal("unplanned -> unverified was accepted")
 	}

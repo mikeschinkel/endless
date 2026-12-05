@@ -22,6 +22,8 @@ import (
 	"database/sql"
 	"fmt"
 	"strings"
+
+	"github.com/mikeschinkel/endless/internal/delivery"
 )
 
 // TaskType is the closed enumeration of task type values.
@@ -78,16 +80,6 @@ const (
 	// brief or context rather than a plan, so the framing alone is enough to
 	// start it.
 	InteractionCollaborative Interaction = "collaborative"
-)
-
-// Retention is what a land does with the task's work.
-type Retention string
-
-const (
-	// RetentionMerge merges the task's branch to main.
-	RetentionMerge Retention = "merge"
-	// RetentionNothing means there is nothing to land: `worktree land` refuses.
-	RetentionNothing Retention = "nothing"
 )
 
 // DoneSignal is the status an agent sets to say "I am done; it is yours".
@@ -148,6 +140,10 @@ const (
 
 // Properties is everything a type declares. Each field states one fact about
 // the type; Lane, Lands and SettlesOnLand are derived from them, not declared.
+//
+// How finished work leaves Endless is not a type property: it is the task's
+// delivery (E-2787, internal/delivery). A type declares only which deliveries
+// it allows and which one a task of it gets by default.
 type Properties struct {
 	Slug   string // machine slug, matches task_types.slug
 	Label  string // human display string, matches task_types.label
@@ -156,9 +152,17 @@ type Properties struct {
 	Deliverable Deliverable
 	Isolation   Isolation
 	Interaction Interaction
-	Retention   Retention
 	DoneSignal  DoneSignal
 	Acceptance  Acceptance
+
+	// Deliveries is the set of deliveries a task of the type may have, and
+	// DefaultDelivery the one it gets when neither it nor its project names
+	// one. A plan task's delivery is the delivery of the task it becomes, so
+	// the plan type allows the union of its plan targets' sets
+	// (TestPlanDeliveriesAreItsTargets), and a plan task with a becomes type
+	// is checked against that type's set.
+	Deliveries      []delivery.Delivery
+	DefaultDelivery delivery.Delivery
 
 	// AutoSpawnable: the auto-spawn job (E-1814) may start a task of the type
 	// without anyone asking. Only work a person verifies afterwards qualifies.
@@ -204,7 +208,8 @@ var types = []struct {
 	{TaskTypeTask, Properties{
 		Slug: "todo", Label: "Todo", Letter: "T",
 		Deliverable: DeliverableLanded, Isolation: IsolationProjectWorktree,
-		Interaction: InteractionPlanDriven, Retention: RetentionMerge,
+		Interaction: InteractionPlanDriven,
+		Deliveries:  []delivery.Delivery{delivery.Land, delivery.PR, delivery.Upstream}, DefaultDelivery: delivery.Land,
 		DoneSignal: DoneUnverified, Acceptance: AcceptConfirmedOrAssumed,
 		AutoSpawnable: true, PlanTarget: true, RequiresVerifySuite: true,
 		MustItemize: true, ShipsInRelease: true,
@@ -213,7 +218,8 @@ var types = []struct {
 	{TaskTypeBug, Properties{
 		Slug: "bugfix", Label: "Bugfix", Letter: "F",
 		Deliverable: DeliverableLanded, Isolation: IsolationProjectWorktree,
-		Interaction: InteractionPlanDriven, Retention: RetentionMerge,
+		Interaction: InteractionPlanDriven,
+		Deliveries:  []delivery.Delivery{delivery.Land, delivery.PR, delivery.Upstream}, DefaultDelivery: delivery.Land,
 		DoneSignal: DoneUnverified, Acceptance: AcceptConfirmedOrAssumed,
 		AutoSpawnable: true, PlanTarget: true, RequiresVerifySuite: true,
 		MustItemize: true, ShipsInRelease: true,
@@ -222,7 +228,8 @@ var types = []struct {
 	{TaskTypeResearch, Properties{
 		Slug: "research", Label: "Research", Letter: "R",
 		Deliverable: DeliverableOutcome, Isolation: IsolationProjectWorktree,
-		Interaction: InteractionCollaborative, Retention: RetentionNothing,
+		Interaction: InteractionCollaborative,
+		Deliveries:  []delivery.Delivery{delivery.Outcome}, DefaultDelivery: delivery.Outcome,
 		DoneSignal: DoneUnreviewed, Acceptance: AcceptCompleted,
 		RequiresJustification: true,
 		FramingField:          FramingBrief, TitleVerbCategory: VerbInvestigation, TitleNeedsLeadVerb: true,
@@ -230,21 +237,24 @@ var types = []struct {
 	{TaskTypeEpic, Properties{
 		Slug: "epic", Label: "Epic", Letter: "E",
 		Deliverable: DeliverableDescendants, Isolation: IsolationProjectWorktree,
-		Interaction: InteractionCollaborative, Retention: RetentionMerge,
+		Interaction: InteractionCollaborative,
+		Deliveries:  []delivery.Delivery{delivery.Land}, DefaultDelivery: delivery.Land,
 		DoneSignal: DoneNone, Acceptance: AcceptCompleted,
 		FramingField: FramingContext, TitleVerbCategory: VerbExempt, TitleNeedsLeadVerb: true,
 	}},
 	{TaskTypeBrainstorm, Properties{
 		Slug: "brainstorm", Label: "Brainstorm", Letter: "B",
 		Deliverable: DeliverableOutcome, Isolation: IsolationProjectWorktree,
-		Interaction: InteractionCollaborative, Retention: RetentionNothing,
+		Interaction: InteractionCollaborative,
+		Deliveries:  []delivery.Delivery{delivery.Outcome}, DefaultDelivery: delivery.Outcome,
 		DoneSignal: DoneUnreviewed, Acceptance: AcceptCompleted,
 		FramingField: FramingBrief, TitleVerbCategory: VerbInvestigation, TitleNeedsLeadVerb: true,
 	}},
 	{TaskTypePlan, Properties{
 		Slug: "plan", Label: "Plan", Letter: "P",
 		Deliverable: DeliverableNone, Isolation: IsolationProjectWorktree,
-		Interaction: InteractionCollaborative, Retention: RetentionNothing,
+		Interaction: InteractionCollaborative,
+		Deliveries:  []delivery.Delivery{delivery.Land, delivery.PR, delivery.Upstream}, DefaultDelivery: delivery.Land,
 		DoneSignal: DoneNone, Acceptance: AcceptNone,
 		ConvertsOnApproval: true,
 		// A plan task becomes a todo or bugfix, so its title is theirs.
@@ -254,7 +264,8 @@ var types = []struct {
 		// "R" is research's; a release is what ships, so "S".
 		Slug: "release", Label: "Release", Letter: "S",
 		Deliverable: DeliverableLanded, Isolation: IsolationProjectWorktree,
-		Interaction: InteractionPlanDriven, Retention: RetentionMerge,
+		Interaction: InteractionPlanDriven,
+		Deliveries:  []delivery.Delivery{delivery.Land}, DefaultDelivery: delivery.Land,
 		DoneSignal: DoneUnverified, Acceptance: AcceptConfirmedOrAssumed,
 		CollectsShipments: true,
 		FramingField:      FramingContext, TitleVerbCategory: VerbExempt, TitleNeedsLeadVerb: false,
@@ -297,10 +308,17 @@ func (p Properties) Lane() Lane {
 	}
 }
 
-// Lands reports whether `endless worktree land` accepts a task of the type at
-// all (E-2262): only when its retention has something to land.
+// Lands reports whether a task of the type has a branch of its own work to
+// deliver at all (E-2262): its deliverable is landed code, or an epic's
+// descendants. Whether `worktree land` merges it, or `worktree push` submits
+// it, is the task's delivery (E-2787).
 func (p Properties) Lands() bool {
-	return p.Retention != "" && p.Retention != RetentionNothing
+	return p.Deliverable == DeliverableLanded || p.Deliverable == DeliverableDescendants
+}
+
+// AllowsDelivery reports whether a task of the type may have delivery d.
+func (p Properties) AllowsDelivery(d delivery.Delivery) bool {
+	return delivery.Contains(p.Deliveries, d)
 }
 
 // SettlesOnLand reports whether a successful land sets a task of the type to
@@ -449,7 +467,6 @@ var Registry = []Property{
 	textProp("deliverable", func(p Properties) string { return string(p.Deliverable) }),
 	textProp("isolation", func(p Properties) string { return string(p.Isolation) }),
 	textProp("interaction", func(p Properties) string { return string(p.Interaction) }),
-	textProp("retention", func(p Properties) string { return string(p.Retention) }),
 	textProp("done_signal", func(p Properties) string { return string(p.DoneSignal) }),
 	textProp("acceptance", func(p Properties) string { return string(p.Acceptance) }),
 	textProp("lane", func(p Properties) string { return string(p.Lane()) }),
@@ -466,6 +483,8 @@ var Registry = []Property{
 	textProp("framing_field", func(p Properties) string { return string(p.FramingField) }),
 	textProp("title_verb_category", func(p Properties) string { return string(p.TitleVerbCategory) }),
 	boolProp("title_needs_lead_verb", func(p Properties) bool { return p.TitleNeedsLeadVerb }),
+	textProp("deliveries", func(p Properties) string { return delivery.Join(p.Deliveries) }),
+	textProp("default_delivery", func(p Properties) string { return p.DefaultDelivery.String() }),
 }
 
 // LookupProperty returns the named property, or false.

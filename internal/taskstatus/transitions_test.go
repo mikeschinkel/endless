@@ -1,6 +1,7 @@
 package taskstatus_test
 
 import (
+	"github.com/mikeschinkel/endless/internal/delivery"
 	"strings"
 	"testing"
 
@@ -91,7 +92,7 @@ func TestEveryTypeCanFinish(t *testing.T) {
 		for changed := true; changed; {
 			changed = false
 			for _, tr := range taskstatus.Transitions() {
-				if seen[tr.From] && !seen[tr.To] && tr.AppliesTo(tt) {
+				if seen[tr.From] && !seen[tr.To] && tr.AppliesTo(taskstatus.SubjectOf(tt)) {
 					seen[tr.To] = true
 					changed = true
 				}
@@ -169,7 +170,7 @@ func TestLabelDoesNotRepeatItsActor(t *testing.T) {
 func TestPlanAttachPromotionIsALegalEdge(t *testing.T) {
 	for _, from := range taskstatus.Get(taskstatus.PreJudgment) {
 		for _, tt := range tasktype.All() {
-			if !taskstatus.TransitionAllowed(from, taskstatus.Submitted, tt) {
+			if !taskstatus.TransitionAllowed(from, taskstatus.Submitted, taskstatus.SubjectOf(tt)) {
 				t.Errorf("%s -> submitted is refused for a %s task, but attaching a plan does exactly that",
 					from, tt)
 			}
@@ -209,7 +210,7 @@ func TestClaimPromotesMatchesClaimEdges(t *testing.T) {
 // TestTheReportedCaseIsRefused is the defect, at the table level: a session
 // holding one task set an `unplanned`, never-claimed task to `unverified`.
 func TestTheReportedCaseIsRefused(t *testing.T) {
-	if taskstatus.TransitionAllowed(taskstatus.Unplanned, taskstatus.Unverified, tasktype.TaskTypeTask) {
+	if taskstatus.TransitionAllowed(taskstatus.Unplanned, taskstatus.Unverified, taskstatus.SubjectOf(tasktype.TaskTypeTask)) {
 		t.Error("unplanned -> unverified is allowed; that is the transition this task exists to refuse")
 	}
 }
@@ -220,7 +221,11 @@ func TestTransitionAllowedWalksTheTable(t *testing.T) {
 		if len(tr.Types) > 0 {
 			tt = tr.Types[0]
 		}
-		if !taskstatus.TransitionAllowed(tr.From, tr.To, tt) {
+		sub := taskstatus.SubjectOf(tt)
+		if len(tr.Deliveries) > 0 {
+			sub.Delivery = tr.Deliveries[0]
+		}
+		if !taskstatus.TransitionAllowed(tr.From, tr.To, sub) {
 			t.Errorf("%q -> %q is in the table but TransitionAllowed says no", tr.From, tr.To)
 		}
 	}
@@ -232,7 +237,7 @@ func TestTransitionAllowedWalksTheTable(t *testing.T) {
 // flag outright.
 func TestSelfTransitionIsAlwaysAllowed(t *testing.T) {
 	for _, s := range taskstatus.Get(taskstatus.All) {
-		if !taskstatus.TransitionAllowed(s, s, tasktype.TaskTypeTask) {
+		if !taskstatus.TransitionAllowed(s, s, taskstatus.SubjectOf(tasktype.TaskTypeTask)) {
 			t.Errorf("%q -> %q (a no-op write) is refused", s, s)
 		}
 	}
@@ -242,16 +247,16 @@ func TestSelfTransitionIsAlwaysAllowed(t *testing.T) {
 // the vocabulary no longer has is not IN the lifecycle, so there is no edge to
 // check — and with no --force, refusing would strand it permanently.
 func TestUnknownFromStatusCanEscape(t *testing.T) {
-	if !taskstatus.TransitionAllowed("blocked", taskstatus.Obsolete, tasktype.TaskTypeTask) {
+	if !taskstatus.TransitionAllowed("blocked", taskstatus.Obsolete, taskstatus.SubjectOf(tasktype.TaskTypeTask)) {
 		t.Error("a row holding a retired status cannot be moved to a real one — it is stranded forever")
 	}
-	if taskstatus.TransitionAllowed("blocked", "nonsense", tasktype.TaskTypeTask) {
+	if taskstatus.TransitionAllowed("blocked", "nonsense", taskstatus.SubjectOf(tasktype.TaskTypeTask)) {
 		t.Error("the escape hatch let a task escape to a status that does not exist")
 	}
 }
 
 func TestUnknownToStatusIsRefused(t *testing.T) {
-	if taskstatus.TransitionAllowed(taskstatus.Ready, "in_progress", tasktype.TaskTypeTask) {
+	if taskstatus.TransitionAllowed(taskstatus.Ready, "in_progress", taskstatus.SubjectOf(tasktype.TaskTypeTask)) {
 		t.Error("a status outside the vocabulary was accepted as a destination")
 	}
 }
@@ -264,12 +269,12 @@ func TestTypeRestrictedLaneRefusesTheOtherTypes(t *testing.T) {
 		tasktype.TaskTypeResearch, tasktype.TaskTypeEpic, tasktype.TaskTypeBrainstorm,
 	}
 	for _, tt := range findings {
-		if taskstatus.TransitionAllowed(taskstatus.Underway, taskstatus.Unverified, tt) {
+		if taskstatus.TransitionAllowed(taskstatus.Underway, taskstatus.Unverified, taskstatus.SubjectOf(tt)) {
 			t.Errorf("a %s task may reach `unverified`, but it never goes through user verification", tt)
 		}
 	}
 	for _, tt := range []tasktype.TaskType{tasktype.TaskTypeTask, tasktype.TaskTypeBug} {
-		if !taskstatus.TransitionAllowed(taskstatus.Underway, taskstatus.Unverified, tt) {
+		if !taskstatus.TransitionAllowed(taskstatus.Underway, taskstatus.Unverified, taskstatus.SubjectOf(tt)) {
 			t.Errorf("a %s task cannot report implementation done", tt)
 		}
 	}
@@ -281,23 +286,23 @@ func TestTypeRestrictedLaneRefusesTheOtherTypes(t *testing.T) {
 // session declaring its own outcome finished.
 func TestReviewGateIsMandatoryForFindingsTypes(t *testing.T) {
 	for _, tt := range []tasktype.TaskType{tasktype.TaskTypeResearch, tasktype.TaskTypeBrainstorm} {
-		if taskstatus.TransitionAllowed(taskstatus.Underway, taskstatus.Completed, tt) {
+		if taskstatus.TransitionAllowed(taskstatus.Underway, taskstatus.Completed, taskstatus.SubjectOf(tt)) {
 			t.Errorf("a %s task can still jump straight to `completed`, skipping the review gate", tt)
 		}
-		if taskstatus.TransitionAllowed(taskstatus.Ready, taskstatus.Completed, tt) {
+		if taskstatus.TransitionAllowed(taskstatus.Ready, taskstatus.Completed, taskstatus.SubjectOf(tt)) {
 			t.Errorf("a %s task can still jump from `ready` to `completed`, skipping the review gate", tt)
 		}
 		for _, from := range []string{taskstatus.Underway, taskstatus.Ready} {
-			if !taskstatus.TransitionAllowed(from, taskstatus.Unreviewed, tt) {
+			if !taskstatus.TransitionAllowed(from, taskstatus.Unreviewed, taskstatus.SubjectOf(tt)) {
 				t.Errorf("a %s task cannot reach `unreviewed` from %q", tt, from)
 			}
 		}
-		if !taskstatus.TransitionAllowed(taskstatus.Unreviewed, taskstatus.Completed, tt) {
+		if !taskstatus.TransitionAllowed(taskstatus.Unreviewed, taskstatus.Completed, taskstatus.SubjectOf(tt)) {
 			t.Errorf("a %s task cannot leave `unreviewed` for `completed`", tt)
 		}
 		// The gate has to be escapable downward too, or a wrong outcome is
 		// stuck: E-1817 took five rounds of correction.
-		if !taskstatus.TransitionAllowed(taskstatus.Unreviewed, taskstatus.Revisit, tt) {
+		if !taskstatus.TransitionAllowed(taskstatus.Unreviewed, taskstatus.Revisit, taskstatus.SubjectOf(tt)) {
 			t.Errorf("a %s task cannot be sent back from `unreviewed` — a wrong outcome would be stranded", tt)
 		}
 	}
@@ -310,10 +315,10 @@ func TestReviewGateIsMandatoryForFindingsTypes(t *testing.T) {
 // deliverable, so completed-eligibility is a type rule, not a verb one.
 func TestReviewGateRefusesImplementationTypes(t *testing.T) {
 	for _, tt := range []tasktype.TaskType{tasktype.TaskTypeTask, tasktype.TaskTypeBug} {
-		if taskstatus.TransitionAllowed(taskstatus.Underway, taskstatus.Unreviewed, tt) {
+		if taskstatus.TransitionAllowed(taskstatus.Underway, taskstatus.Unreviewed, taskstatus.SubjectOf(tt)) {
 			t.Errorf("a %s task may reach `unreviewed`, but it is gated by `unverified`", tt)
 		}
-		if taskstatus.TransitionAllowed(taskstatus.Underway, taskstatus.Completed, tt) {
+		if taskstatus.TransitionAllowed(taskstatus.Underway, taskstatus.Completed, taskstatus.SubjectOf(tt)) {
 			t.Errorf("a %s task may reach `completed`, but implementation types terminate via the verification lane", tt)
 		}
 	}
@@ -338,17 +343,17 @@ func TestEveryTypeFinishesViaExactlyOneLane(t *testing.T) {
 		// to its do type, which then finishes through that type's lane — so it
 		// must be in neither, or it could be reported done unplanned.
 		if tt == tasktype.TaskTypePlan {
-			if taskstatus.TransitionAllowed(taskstatus.Underway, taskstatus.Unverified, tt) ||
-				taskstatus.TransitionAllowed(taskstatus.Underway, taskstatus.Unreviewed, tt) ||
-				taskstatus.TransitionAllowed(taskstatus.Underway, taskstatus.Completed, tt) {
+			if taskstatus.TransitionAllowed(taskstatus.Underway, taskstatus.Unverified, taskstatus.SubjectOf(tt)) ||
+				taskstatus.TransitionAllowed(taskstatus.Underway, taskstatus.Unreviewed, taskstatus.SubjectOf(tt)) ||
+				taskstatus.TransitionAllowed(taskstatus.Underway, taskstatus.Completed, taskstatus.SubjectOf(tt)) {
 				t.Errorf("a plan task can finish as a plan task; it must convert first")
 			}
 			continue
 		}
-		verification := taskstatus.TransitionAllowed(taskstatus.Underway, taskstatus.Unverified, tt)
-		viaGate := taskstatus.TransitionAllowed(taskstatus.Underway, taskstatus.Unreviewed, tt) &&
-			taskstatus.TransitionAllowed(taskstatus.Unreviewed, taskstatus.Completed, tt)
-		direct := taskstatus.TransitionAllowed(taskstatus.Underway, taskstatus.Completed, tt)
+		verification := taskstatus.TransitionAllowed(taskstatus.Underway, taskstatus.Unverified, taskstatus.SubjectOf(tt))
+		viaGate := taskstatus.TransitionAllowed(taskstatus.Underway, taskstatus.Unreviewed, taskstatus.SubjectOf(tt)) &&
+			taskstatus.TransitionAllowed(taskstatus.Unreviewed, taskstatus.Completed, taskstatus.SubjectOf(tt))
+		direct := taskstatus.TransitionAllowed(taskstatus.Underway, taskstatus.Completed, taskstatus.SubjectOf(tt))
 		findings := viaGate || direct
 		switch {
 		case viaGate && direct:
@@ -366,7 +371,7 @@ func TestEveryTypeFinishesViaExactlyOneLane(t *testing.T) {
 // ---------------------------------------------------------------------------
 
 func TestReachableFromIsInVocabularyOrder(t *testing.T) {
-	got := taskstatus.ReachableFrom(taskstatus.Unverified, tasktype.TaskTypeTask)
+	got := taskstatus.ReachableFrom(taskstatus.Unverified, taskstatus.SubjectOf(tasktype.TaskTypeTask))
 	// `obsolete` is here because E-2144 removed the gate that refused it on
 	// reported work: the axis is whether anything REPLACED the work, not whether
 	// it was reported. It sorts last, which is what this test is actually about.
@@ -377,7 +382,7 @@ func TestReachableFromIsInVocabularyOrder(t *testing.T) {
 }
 
 func TestReachableFromRespectsType(t *testing.T) {
-	got := taskstatus.ReachableFrom(taskstatus.Unverified, tasktype.TaskTypeResearch)
+	got := taskstatus.ReachableFrom(taskstatus.Unverified, taskstatus.SubjectOf(tasktype.TaskTypeResearch))
 	for _, s := range got {
 		if s == taskstatus.Confirmed || s == taskstatus.Assumed {
 			t.Errorf("ReachableFrom(unverified, research) offers %q, which research never uses", s)
@@ -390,7 +395,7 @@ func TestReachableFromATerminalStatusIsNotEmptyForReversibleOnes(t *testing.T) {
 	// deliberate `task update --status`. That is only true if the table gives
 	// them somewhere to go.
 	for _, s := range taskstatus.Get(taskstatus.ReopenRefused) {
-		if len(taskstatus.ReachableFrom(s, tasktype.TaskTypeTask)) == 0 {
+		if len(taskstatus.ReachableFrom(s, taskstatus.SubjectOf(tasktype.TaskTypeTask))) == 0 {
 			t.Errorf("%q has no reversal edge, so the documented reversal is impossible", s)
 		}
 	}
@@ -505,24 +510,24 @@ func TestLandedEdges(t *testing.T) {
 	todo := tasktype.TaskTypeTask
 	for _, to := range []string{taskstatus.Assumed, taskstatus.Revisit, taskstatus.Declined,
 		taskstatus.Obsolete, taskstatus.Superseded, taskstatus.Underway} {
-		if !taskstatus.TransitionAllowed(taskstatus.Landed, to, todo) {
+		if !taskstatus.TransitionAllowed(taskstatus.Landed, to, taskstatus.SubjectOf(todo)) {
 			t.Errorf("landed → %s should be allowed", to)
 		}
 	}
-	if !taskstatus.TransitionAllowed(taskstatus.Unlanded, taskstatus.Landed, todo) {
+	if !taskstatus.TransitionAllowed(taskstatus.Unlanded, taskstatus.Landed, taskstatus.SubjectOf(todo)) {
 		t.Error("unlanded → landed should be allowed")
 	}
 	for _, tt := range []tasktype.TaskType{tasktype.TaskTypeTask, tasktype.TaskTypeBug} {
-		if !taskstatus.TransitionAllowed(taskstatus.Landed, taskstatus.Underway, tt) {
+		if !taskstatus.TransitionAllowed(taskstatus.Landed, taskstatus.Underway, taskstatus.SubjectOf(tt)) {
 			t.Errorf("landed → underway should be allowed for a %s", tt)
 		}
 	}
 	for _, to := range []string{taskstatus.Confirmed, taskstatus.Unverified, taskstatus.Unlanded} {
-		if taskstatus.TransitionAllowed(taskstatus.Landed, to, todo) {
+		if taskstatus.TransitionAllowed(taskstatus.Landed, to, taskstatus.SubjectOf(todo)) {
 			t.Errorf("landed → %s should be refused", to)
 		}
 	}
-	if taskstatus.TransitionAllowed(taskstatus.Landed, taskstatus.Assumed, tasktype.TaskTypeResearch) {
+	if taskstatus.TransitionAllowed(taskstatus.Landed, taskstatus.Assumed, taskstatus.SubjectOf(tasktype.TaskTypeResearch)) {
 		t.Error("a research task never lands, so it has no landed → assumed edge")
 	}
 	for _, tr := range taskstatus.Transitions() {
@@ -535,5 +540,45 @@ func TestLandedEdges(t *testing.T) {
 		if tr.To == taskstatus.Landed && tr.Actor == taskstatus.ActorAgent {
 			t.Errorf("%s → landed is an agent's edge; only the land sets landed", tr.From)
 		}
+	}
+}
+
+// TestDeliveryEdges pins the delivery-scoped end of the verification lane
+// (E-2787): a task whose delivery submits externally goes unlanded → awaiting
+// and never lands; one that merges locally lands and never reaches awaiting.
+func TestDeliveryEdges(t *testing.T) {
+	todo := tasktype.TaskTypeTask
+	land := taskstatus.Subject{Type: todo, Delivery: delivery.Land}
+	for _, d := range []delivery.Delivery{delivery.PR, delivery.Upstream} {
+		sub := taskstatus.Subject{Type: todo, Delivery: d}
+		for _, e := range [][2]taskstatus.Status{
+			{taskstatus.Unlanded, taskstatus.Awaiting},
+			{taskstatus.Awaiting, taskstatus.Underway},
+			{taskstatus.Awaiting, taskstatus.Merged},
+			{taskstatus.Awaiting, taskstatus.Declined},
+			{taskstatus.Awaiting, taskstatus.Revisit},
+			{taskstatus.Merged, taskstatus.Revisit},
+		} {
+			if !taskstatus.TransitionAllowed(e[0], e[1], sub) {
+				t.Errorf("%s: %s -> %s refused", sub, e[0], e[1])
+			}
+		}
+		for _, to := range []taskstatus.Status{taskstatus.Assumed, taskstatus.Landed} {
+			if taskstatus.TransitionAllowed(taskstatus.Unlanded, to, sub) {
+				t.Errorf("%s: unlanded -> %s allowed; a submitted task does not land", sub, to)
+			}
+		}
+	}
+	for _, to := range []taskstatus.Status{taskstatus.Awaiting} {
+		if taskstatus.TransitionAllowed(taskstatus.Unlanded, to, land) {
+			t.Errorf("land: unlanded -> %s allowed", to)
+		}
+	}
+	if !taskstatus.TransitionAllowed(taskstatus.Unlanded, taskstatus.Assumed, land) {
+		t.Error("land: unlanded -> assumed refused")
+	}
+	if taskstatus.TransitionAllowed(taskstatus.Unlanded, taskstatus.Awaiting,
+		taskstatus.Subject{Type: tasktype.TaskTypeResearch, Delivery: delivery.PR}) {
+		t.Error("research reaches awaiting")
 	}
 }

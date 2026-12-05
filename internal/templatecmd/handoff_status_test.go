@@ -65,11 +65,11 @@ func TestHandoffStatusInstructionsAreLegalTransitions(t *testing.T) {
 						t.Errorf("handoff instructs `--status %s`, which is not a status at all", status)
 						continue
 					}
-					if !taskstatus.TransitionAllowed(taskstatus.Underway, status, tt) {
+					if !taskstatus.TransitionAllowed(taskstatus.Underway, status, taskstatus.SubjectOf(tt)) {
 						t.Errorf("handoff instructs `--status %s`, which a %s task cannot reach "+
 							"from `underway` — the executor will refuse it. Reachable: %s",
 							status, typ,
-							strings.Join(taskstatus.ReachableFrom(taskstatus.Underway, tt), ", "))
+							strings.Join(taskstatus.ReachableFrom(taskstatus.Underway, taskstatus.SubjectOf(tt)), ", "))
 					}
 				}
 			})

@@ -92,6 +92,15 @@ const (
 	Unverified Status = "unverified"
 	Unlanded   Status = "unlanded"
 	Landed     Status = "landed"
+	// Awaiting (E-2787): the work was submitted to someone outside Endless (a
+	// pull request for the user's team, or upstream for a maintainer), and the
+	// task waits on them to review, merge or close it. Only a task whose
+	// delivery submits externally reaches it. It still blocks dependents: the
+	// work is not merged.
+	Awaiting Status = "awaiting"
+	// Merged (E-2787): the external party merged the submission. Terminal;
+	// it releases dependents.
+	Merged     Status = "merged"
 	Unreviewed Status = "unreviewed"
 	Confirmed  Status = "confirmed"
 	Assumed    Status = "assumed"
@@ -243,8 +252,9 @@ const (
 	// terminal status.)
 	Terminal
 
-	// VerificationTerminal are the two ways user-testable work finishes:
-	// verified by the user, or believed done pending natural use. Together with
+	// VerificationTerminal are the ways user-testable work finishes: verified
+	// by the user, believed done pending natural use, or (E-2787) merged by
+	// the external party it was submitted to. Together with
 	// `unverified` they are VerificationTrack, which the tests assert.
 	VerificationTerminal
 
@@ -283,34 +293,34 @@ const (
 var groups = map[Group][]Status{
 	All: {
 		Unplanned, Submitted, Ready, Underway,
-		Unverified, Unlanded, Landed, Unreviewed, Confirmed, Assumed, Completed,
+		Unverified, Unlanded, Landed, Awaiting, Unreviewed, Confirmed, Assumed, Merged, Completed,
 		Revisit, Declined, Obsolete, Superseded,
 	},
 	Actionable:    {Unplanned, Ready, Revisit},
-	NotActionable: {Submitted, Underway, Unverified, Unlanded, Landed, Unreviewed, Confirmed, Assumed, Completed, Declined, Obsolete, Superseded},
-	Active:        {Underway, Unverified, Unlanded, Landed, Unreviewed},
+	NotActionable: {Submitted, Underway, Unverified, Unlanded, Landed, Awaiting, Unreviewed, Confirmed, Assumed, Merged, Completed, Declined, Obsolete, Superseded},
+	Active:        {Underway, Unverified, Unlanded, Landed, Awaiting, Unreviewed},
 	AwaitsUser:    {Unverified, Unlanded, Unreviewed, Submitted},
 	ClaimPromotes: {Unplanned, Submitted, Ready, Revisit},
 	Open:          {Unplanned, Submitted, Ready, Underway},
 	ChildrenStateOrder: {
-		Unplanned, Submitted, Ready, Underway, Revisit, Unverified, Unlanded, Landed, Unreviewed,
+		Unplanned, Submitted, Ready, Underway, Revisit, Unverified, Unlanded, Landed, Awaiting, Unreviewed,
 	},
 	DerivationPrecedence: {Underway, Ready, Submitted, Unplanned},
 	DescriptionResetFrom: {},
 	PreJudgment:          {Unplanned},
 	ReopenRefused:        {Declined, Obsolete, Superseded},
-	Reopenable:           {Confirmed, Assumed, Completed},
+	Reopenable:           {Confirmed, Assumed, Merged, Completed},
 	ReviewTrack:          {Unreviewed},
 	SessionPending:       {Unplanned, Submitted, Ready, Underway, Revisit},
-	SetsCompletedAt:      {Confirmed, Completed},
-	Settled:              {Unverified, Unlanded, Landed, Unreviewed, Confirmed, Assumed, Completed, Declined, Obsolete, Superseded},
-	Reported:             {Unverified, Unlanded, Landed, Unreviewed, Confirmed, Assumed, Completed},
+	SetsCompletedAt:      {Confirmed, Merged, Completed},
+	Settled:              {Unverified, Unlanded, Landed, Awaiting, Unreviewed, Confirmed, Assumed, Merged, Completed, Declined, Obsolete, Superseded},
+	Reported:             {Unverified, Unlanded, Landed, Awaiting, Unreviewed, Confirmed, Assumed, Merged, Completed},
 	ReportedTerminal:     {Confirmed, Assumed, Completed},
 	StickyOverride:       {Revisit, Declined, Obsolete, Superseded},
 	SubmittableFrom:      {Unplanned, Revisit},
-	Terminal:             {Confirmed, Assumed, Completed, Declined, Obsolete, Superseded},
-	VerificationTerminal: {Confirmed, Assumed},
-	VerificationTrack:    {Unverified, Unlanded, Landed, Confirmed, Assumed},
+	Terminal:             {Confirmed, Assumed, Merged, Completed, Declined, Obsolete, Superseded},
+	VerificationTerminal: {Confirmed, Assumed, Merged},
+	VerificationTrack:    {Unverified, Unlanded, Landed, Awaiting, Confirmed, Assumed, Merged},
 	Abandoned:            {Declined, Obsolete, Superseded},
 }
 
@@ -354,6 +364,8 @@ var labels = map[Status]string{
 	Unverified: "Unverified",
 	Unlanded:   "Unlanded",
 	Landed:     "Landed",
+	Awaiting:   "Awaiting",
+	Merged:     "Merged",
 	Unreviewed: "Unreviewed",
 	Confirmed:  "Confirmed",
 	Assumed:    "Assumed",
@@ -381,6 +393,10 @@ var labels = map[Status]string{
 // ⇣ (landed) is its pair: across, with more to do on the far side — the
 // post-land items (E-2444).
 //
+// ⧗ (awaiting, E-2787) is an hourglass: the work is out of Endless's hands and
+// time passes on someone else's clock. ⋈ (merged) is a join: the submission
+// joined the receiver's branch.
+//
 // ☐ (unreviewed) is the deliberate pair to ☑ (unverified): the same box, not
 // yet ticked. The two gates are siblings — one asks "does it work", the other
 // "has the user read it" — and the glyphs say so at a glance (E-2016).
@@ -392,6 +408,8 @@ var glyphs = map[Status]string{
 	Unverified: "☑",
 	Unlanded:   "⇥",
 	Landed:     "⇣",
+	Awaiting:   "⧗",
+	Merged:     "⋈",
 	Unreviewed: "☐",
 	Confirmed:  "✔",
 	Assumed:    "✓",

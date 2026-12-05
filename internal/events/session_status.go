@@ -321,6 +321,7 @@ func renderTasksGrouped(b *strings.Builder, body string) {
 		"Unverified": nil,
 		"Unlanded":   nil,
 		"Landed":     nil,
+		"Awaiting":   nil,
 		"Unreviewed": nil,
 	}
 	if body != "" {
@@ -331,7 +332,7 @@ func renderTasksGrouped(b *strings.Builder, body string) {
 			)
 		}
 	}
-	for _, heading := range []string{"Resolved", "Pending", "Unverified", "Unlanded", "Landed", "Unreviewed"} {
+	for _, heading := range []string{"Resolved", "Pending", "Unverified", "Unlanded", "Landed", "Awaiting", "Unreviewed"} {
 		b.WriteString("## ")
 		b.WriteString(heading)
 		b.WriteString("\n")
@@ -375,6 +376,8 @@ func statusToDisposition(status string) string {
 		return "Unlanded"
 	case status == taskstatus.Landed:
 		return "Landed"
+	case status == taskstatus.Awaiting:
+		return "Awaiting"
 	case status == taskstatus.Unreviewed:
 		return "Unreviewed"
 	default:

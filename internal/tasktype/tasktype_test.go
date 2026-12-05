@@ -2,6 +2,7 @@ package tasktype_test
 
 import (
 	"database/sql"
+	"github.com/mikeschinkel/endless/internal/delivery"
 	"strings"
 	"testing"
 
@@ -262,28 +263,80 @@ func TestPropertiesTable(t *testing.T) {
 	type row struct {
 		deliverable tasktype.Deliverable
 		interaction tasktype.Interaction
-		retention   tasktype.Retention
 		done        tasktype.DoneSignal
 		accept      tasktype.Acceptance
 		lane        tasktype.Lane
 	}
 	want := map[tasktype.TaskType]row{
-		tasktype.TaskTypeTask:       {"landed", "plan-driven", "merge", "unverified", "confirmed-or-assumed", "verification"},
-		tasktype.TaskTypeBug:        {"landed", "plan-driven", "merge", "unverified", "confirmed-or-assumed", "verification"},
-		tasktype.TaskTypeRelease:    {"landed", "plan-driven", "merge", "unverified", "confirmed-or-assumed", "verification"},
-		tasktype.TaskTypeEpic:       {"descendants", "collaborative", "merge", "none", "completed", "completion"},
-		tasktype.TaskTypeResearch:   {"outcome", "collaborative", "nothing", "unreviewed", "completed", "review"},
-		tasktype.TaskTypeBrainstorm: {"outcome", "collaborative", "nothing", "unreviewed", "completed", "review"},
-		tasktype.TaskTypePlan:       {"none", "collaborative", "nothing", "none", "none", "none"},
+		tasktype.TaskTypeTask:       {"landed", "plan-driven", "unverified", "confirmed-or-assumed", "verification"},
+		tasktype.TaskTypeBug:        {"landed", "plan-driven", "unverified", "confirmed-or-assumed", "verification"},
+		tasktype.TaskTypeRelease:    {"landed", "plan-driven", "unverified", "confirmed-or-assumed", "verification"},
+		tasktype.TaskTypeEpic:       {"descendants", "collaborative", "none", "completed", "completion"},
+		tasktype.TaskTypeResearch:   {"outcome", "collaborative", "unreviewed", "completed", "review"},
+		tasktype.TaskTypeBrainstorm: {"outcome", "collaborative", "unreviewed", "completed", "review"},
+		tasktype.TaskTypePlan:       {"none", "collaborative", "none", "none", "none"},
 	}
 	for _, tt := range tasktype.All() {
 		p := tt.Props()
-		got := row{p.Deliverable, p.Interaction, p.Retention, p.DoneSignal, p.Acceptance, p.Lane()}
+		got := row{p.Deliverable, p.Interaction, p.DoneSignal, p.Acceptance, p.Lane()}
 		if got != want[tt] {
 			t.Errorf("%s properties = %+v, want %+v", tt, got, want[tt])
 		}
 		if p.Isolation != tasktype.IsolationProjectWorktree {
 			t.Errorf("%s isolation = %q, want project-worktree", tt, p.Isolation)
+		}
+	}
+}
+
+// TestDeliveriesTable pins which deliveries each type allows and its default
+// (E-2787). Delivery replaced Retention: how finished work leaves Endless is
+// the task's delivery, and the type only bounds it.
+func TestDeliveriesTable(t *testing.T) {
+	want := map[tasktype.TaskType][2]string{
+		tasktype.TaskTypeTask:       {"land,pr,upstream", "land"},
+		tasktype.TaskTypeBug:        {"land,pr,upstream", "land"},
+		tasktype.TaskTypePlan:       {"land,pr,upstream", "land"},
+		tasktype.TaskTypeEpic:       {"land", "land"},
+		tasktype.TaskTypeRelease:    {"land", "land"},
+		tasktype.TaskTypeResearch:   {"outcome", "outcome"},
+		tasktype.TaskTypeBrainstorm: {"outcome", "outcome"},
+	}
+	for _, tt := range tasktype.All() {
+		p := tt.Props()
+		got := [2]string{delivery.Join(p.Deliveries), p.DefaultDelivery.String()}
+		if got != want[tt] {
+			t.Errorf("%s deliveries = %v, want %v", tt, got, want[tt])
+		}
+		if !p.AllowsDelivery(p.DefaultDelivery) {
+			t.Errorf("%s does not allow its own default %s", tt, p.DefaultDelivery)
+		}
+	}
+}
+
+// TestPlanDeliveriesAreItsTargets: a plan task's delivery is the delivery of
+// the task it becomes, so the plan type allows exactly the union of its plan
+// targets' sets, and nothing more.
+func TestPlanDeliveriesAreItsTargets(t *testing.T) {
+	union := map[delivery.Delivery]bool{}
+	for _, tt := range tasktype.All() {
+		if tt.PlanTarget() {
+			for _, d := range tt.Props().Deliveries {
+				union[d] = true
+			}
+		}
+	}
+	for _, tt := range tasktype.All() {
+		p := tt.Props()
+		if !p.ConvertsOnApproval {
+			continue
+		}
+		if len(p.Deliveries) != len(union) {
+			t.Errorf("%s allows %s, want the union of its targets' sets", tt, delivery.Join(p.Deliveries))
+		}
+		for _, d := range p.Deliveries {
+			if !union[d] {
+				t.Errorf("%s allows %s, which no plan target allows", tt, d)
+			}
 		}
 	}
 }

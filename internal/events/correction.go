@@ -956,7 +956,11 @@ func taskStatusGate(db dbQuerier, row, values map[string]any, status string) []s
 		}
 	}
 	taskID, _ := row["id"].(int64)
-	if err := ValidateStatusTransition(current, status, tt); err != nil {
+	sub, serr := statusSubject(db, taskID, tt, values)
+	if serr != nil {
+		return []string{serr.Error()}
+	}
+	if err := ValidateStatusTransition(current, status, sub); err != nil {
 		problems = append(problems, err.Error())
 	}
 	if err := ValidateLandedSettle(current, status, taskID); err != nil {

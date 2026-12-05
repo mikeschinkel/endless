@@ -47,6 +47,10 @@ type Name int
 // which a session starts from in place of a plan. Context stays background.
 // Appended to the iota list rather than inserted, so no existing constant's
 // value moves; display order is `all`'s, not the constants'.
+//
+// Denial (E-2787) is what the external party wrote when they closed a
+// submitted pull request without merging it: the maintainer's or team's own
+// words, kept apart from Reason, which is the user's. It follows Reason.
 const (
 	Justification Name = iota + 1
 	Context
@@ -56,10 +60,11 @@ const (
 	Reason
 	Notes
 	Brief
+	Denial
 )
 
 // all is the canonical set in display order.
-var all = []Name{Justification, Brief, Context, Analysis, Plan, Outcome, Reason, Notes}
+var all = []Name{Justification, Brief, Context, Analysis, Plan, Outcome, Reason, Denial, Notes}
 
 // slugs is the stored token per kind: task_content.name, the CLI flag, and the
 // mirror file stem.
@@ -72,6 +77,7 @@ var slugs = map[Name]string{
 	Reason:        "reason",
 	Notes:         "notes",
 	Brief:         "brief",
+	Denial:        "denial",
 }
 
 // labels is the human display string per kind — the heading a task's section
@@ -85,6 +91,7 @@ var labels = map[Name]string{
 	Reason:        "Reason",
 	Notes:         "Notes",
 	Brief:         "Brief",
+	Denial:        "Denial",
 }
 
 // String returns the human label ("Plan"), the heading a section renders

@@ -6,6 +6,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"github.com/mikeschinkel/endless/internal/delivery"
 	"log"
 	"os"
 	"path/filepath"
@@ -786,6 +787,14 @@ func DB() (*sql.DB, error) {
 		if hasTable(dbConn, "task_types") {
 			if err := tasktype.VerifyIntegrity(dbConn); err != nil {
 				dbErr = fmt.Errorf("task_types integrity check on %s: %w", path, err)
+				dbConn = nil
+				return
+			}
+		}
+		// E-2787: same fail-closed contract for the deliveries enum mirror.
+		if hasTable(dbConn, "deliveries") {
+			if err := delivery.VerifyIntegrity(dbConn); err != nil {
+				dbErr = fmt.Errorf("deliveries integrity check on %s: %w", path, err)
 				dbConn = nil
 				return
 			}

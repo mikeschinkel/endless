@@ -56,6 +56,7 @@ import (
 	"slices"
 	"strings"
 
+	"github.com/mikeschinkel/endless/internal/delivery"
 	"github.com/mikeschinkel/endless/internal/tasktype"
 )
 
@@ -118,6 +119,12 @@ type Transition struct {
 	// is what catches a type left with no way to reach a terminal status.
 	Types []tasktype.TaskType
 
+	// Deliveries restricts the edge to tasks whose resolved delivery is one of
+	// these (E-2787). EMPTY MEANS EVERY DELIVERY. Like Types, each list is
+	// derived from what deliveries declare (delivery.InWhere), never written
+	// as names, so a new delivery takes the edges its properties choose.
+	Deliveries []delivery.Delivery
+
 	// Label is the PREDICATE of the rendered edge label — the actor supplies
 	// the subject. "approves" renders as "user approves". Never repeat the
 	// actor here; TestLabelDoesNotRepeatItsActor refuses it.
@@ -166,6 +173,38 @@ var (
 	review     = tasktype.InLane(tasktype.LaneReview)
 	completion = tasktype.InLane(tasktype.LaneCompletion)
 )
+
+// mergesLocally and submitsExternally split the end of the verification lane
+// by delivery (E-2787): work that `worktree land` merges into this project,
+// and work that `worktree push` submits to someone outside Endless, who merges
+// or closes it while the task waits in `awaiting`.
+var (
+	mergesLocally     = delivery.InWhere(func(p delivery.Properties) bool { return p.MergesLocally })
+	submitsExternally = delivery.InWhere(func(p delivery.Properties) bool { return p.SubmitsExternally })
+)
+
+// Subject is what an edge's restrictions are checked against: the task's
+// type and its resolved delivery. A zero Delivery matches only edges that
+// name no delivery.
+type Subject struct {
+	Type     tasktype.TaskType
+	Delivery delivery.Delivery
+}
+
+// SubjectOf is a Subject with the type's default delivery: what a task gets
+// when neither it nor its project names one.
+func SubjectOf(tt tasktype.TaskType) Subject {
+	return Subject{Type: tt, Delivery: tt.Props().DefaultDelivery}
+}
+
+// String names the subject for messages: the type, and its delivery when it
+// is not the type's default ("todo with delivery pr").
+func (s Subject) String() string {
+	if s.Delivery == 0 || s.Delivery == s.Type.Props().DefaultDelivery {
+		return s.Type.String()
+	}
+	return s.Type.String() + " with delivery " + s.Delivery.String()
+}
 
 // transitionGroup is one readable band of the table. The bands, in order, ARE
 // the reading order of the generated diagram — entry, happy path, reopening,
@@ -251,7 +290,7 @@ var transitionGroups = []transitionGroup{
 		Name: "Landing — a passing user verify unlocks the land, and the land settles it",
 		Transitions: []Transition{
 			{From: Unverified, To: Unlanded, Actor: ActorUser, Types: implementation, Label: "passes verify in their own context"},
-			{From: Unlanded, To: Assumed, Actor: ActorUser, Types: implementation, Label: "lands the work"},
+			{From: Unlanded, To: Assumed, Actor: ActorUser, Types: implementation, Deliveries: mergesLocally, Label: "lands the work"},
 			{From: Unlanded, To: Unverified, Actor: ActorSystem, Types: implementation, Label: "resets when the branch moves past the passed commit, or a later user verify fails"},
 		},
 	},
@@ -270,9 +309,26 @@ var transitionGroups = []transitionGroup{
 		// `task update --status` is refused the edge (ValidateLandedReopen).
 		Name: "Post-land — a land with post-land items open holds the task until they settle",
 		Transitions: []Transition{
-			{From: Unlanded, To: Landed, Actor: ActorUser, Types: implementation, Label: "lands the work with post-land items open"},
+			{From: Unlanded, To: Landed, Actor: ActorUser, Types: implementation, Deliveries: mergesLocally, Label: "lands the work with post-land items open"},
 			{From: Landed, To: Assumed, Actor: ActorSystem, Types: implementation, Label: "settles when no post-land item is open"},
 			{From: Landed, To: Underway, Actor: ActorUser, Types: implementation, Label: "approves a reopen for code the post-land work needs"},
+		},
+	},
+	{
+		// E-2787. A task whose delivery submits externally does not land: the
+		// user's `worktree push` sends it from `unlanded` (so the user's own
+		// verify passed first) to `awaiting`, where it waits on the external
+		// party. A review that asks for changes sends it back to `underway`,
+		// and the next round runs the same lane again and appends to the same
+		// pull request. A merge settles it as `merged`; a close without merge
+		// is the external party declining it, with their closing text kept as
+		// `close_comment`.
+		Name: "Submitting — work delivered outside Endless waits on whoever merges it",
+		Transitions: []Transition{
+			{From: Unlanded, To: Awaiting, Actor: ActorUser, Types: implementation, Deliveries: submitsExternally, Label: "submits the work"},
+			{From: Awaiting, To: Underway, Actor: ActorSystem, Types: implementation, Deliveries: submitsExternally, Label: "records a review asking for changes"},
+			{From: Awaiting, To: Merged, Actor: ActorSystem, Types: implementation, Deliveries: submitsExternally, Label: "records the merge"},
+			{From: Awaiting, To: Declined, Actor: ActorSystem, Types: implementation, Deliveries: submitsExternally, Label: "records a close without merge"},
 		},
 	},
 	{
@@ -303,9 +359,11 @@ var transitionGroups = []transitionGroup{
 			{From: Unverified, To: Revisit, Actor: ActorUser, Label: "reopens — verification failed"},
 			{From: Unlanded, To: Revisit, Actor: ActorUser, Label: "reopens — the verified work is wrong after all"},
 			{From: Landed, To: Revisit, Actor: ActorUser, Label: "reopens — landed work found wrong"},
+			{From: Awaiting, To: Revisit, Actor: ActorUser, Label: "reopens — the submitted work is wrong after all"},
 			{From: Unreviewed, To: Revisit, Actor: ActorUser, Label: "reopens — the outcome needs more work"},
 			{From: Confirmed, To: Revisit, Actor: ActorUser, Label: "reopens — finished work found wrong"},
 			{From: Assumed, To: Revisit, Actor: ActorUser, Label: "reopens — finished work found wrong"},
+			{From: Merged, To: Revisit, Actor: ActorUser, Label: "reopens — finished work found wrong"},
 			{From: Completed, To: Revisit, Actor: ActorUser, Label: "reopens — finished work found wrong"},
 		},
 	},
@@ -327,6 +385,7 @@ var transitionGroups = []transitionGroup{
 			{From: Unreviewed, To: Declined, Actor: ActorUser, Label: "declines — the reported work is not being kept"},
 			{From: Confirmed, To: Declined, Actor: ActorUser, Label: "declines — the reported work is not being kept"},
 			{From: Assumed, To: Declined, Actor: ActorUser, Label: "declines — the reported work is not being kept"},
+			{From: Merged, To: Declined, Actor: ActorUser, Label: "declines — the reported work is not being kept"},
 			{From: Completed, To: Declined, Actor: ActorUser, Label: "declines — the reported work is not being kept"},
 		},
 	},
@@ -367,9 +426,11 @@ var transitionGroups = []transitionGroup{
 			{From: Unverified, To: Obsolete, Actor: ActorUser, Label: "retires — the reported work is no longer in use"},
 			{From: Unlanded, To: Obsolete, Actor: ActorUser, Label: "retires — the reported work is no longer in use"},
 			{From: Landed, To: Obsolete, Actor: ActorUser, Label: "retires — the reported work is no longer in use"},
+			{From: Awaiting, To: Obsolete, Actor: ActorUser, Label: "retires — the reported work is no longer in use"},
 			{From: Unreviewed, To: Obsolete, Actor: ActorUser, Label: "retires — the reported work is no longer in use"},
 			{From: Confirmed, To: Obsolete, Actor: ActorUser, Label: "retires — the reported work is no longer in use"},
 			{From: Assumed, To: Obsolete, Actor: ActorUser, Label: "retires — the reported work is no longer in use"},
+			{From: Merged, To: Obsolete, Actor: ActorUser, Label: "retires — the reported work is no longer in use"},
 			{From: Completed, To: Obsolete, Actor: ActorUser, Label: "retires — the reported work is no longer in use"},
 		},
 	},
@@ -407,6 +468,7 @@ var transitionGroups = []transitionGroup{
 			{From: Underway, To: Superseded, Actor: ActorUser, Label: "supersedes — another task took it over"},
 			{From: Revisit, To: Superseded, Actor: ActorUser, Label: "supersedes — another task took it over"},
 			{From: Landed, To: Superseded, Actor: ActorUser, Label: "supersedes — another task took it over"},
+			{From: Awaiting, To: Superseded, Actor: ActorUser, Label: "supersedes — another task took it over"},
 		},
 	},
 	{
@@ -440,17 +502,17 @@ func Transitions() []Transition {
 	return out
 }
 
-// AppliesTo reports whether t governs a task of type tt. An empty Types means
-// every type, which is the common case.
-func (t Transition) AppliesTo(tt tasktype.TaskType) bool {
-	if len(t.Types) == 0 {
-		return true
+// AppliesTo reports whether t governs the subject: its type is in Types and
+// its delivery in Deliveries, an empty list meaning every one.
+func (t Transition) AppliesTo(sub Subject) bool {
+	if len(t.Types) > 0 && !slices.Contains(t.Types, sub.Type) {
+		return false
 	}
-	return slices.Contains(t.Types, tt)
+	return len(t.Deliveries) == 0 || slices.Contains(t.Deliveries, sub.Delivery)
 }
 
 // TransitionAllowed reports whether from → to is an edge of the lifecycle for a
-// task of type tt.
+// task of the subject's type and delivery.
 //
 // A self-transition is always allowed: it changes nothing, and `task update`
 // genuinely writes one — --keep-status pins the current status into the payload
@@ -462,7 +524,7 @@ func (t Transition) AppliesTo(tt tasktype.TaskType) bool {
 // there is no edge to check — and refusing would strand the row permanently,
 // with no command able to move it back to a status the system knows. `to` is
 // still checked, so the escape leads somewhere real.
-func TransitionAllowed(from, to Status, tt tasktype.TaskType) bool {
+func TransitionAllowed(from, to Status, sub Subject) bool {
 	if from == to {
 		return true
 	}
@@ -470,20 +532,20 @@ func TransitionAllowed(from, to Status, tt tasktype.TaskType) bool {
 		return Valid(to)
 	}
 	for _, t := range Transitions() {
-		if t.From == from && t.To == to && t.AppliesTo(tt) {
+		if t.From == from && t.To == to && t.AppliesTo(sub) {
 			return true
 		}
 	}
 	return false
 }
 
-// ReachableFrom returns the statuses a task of type tt may legally move to
+// ReachableFrom returns the statuses a task of the subject may legally move to
 // from `from`, in vocabulary order. It backs the refusal message: the caller's
 // next move belongs in the refusal, not in the docs.
-func ReachableFrom(from Status, tt tasktype.TaskType) []Status {
+func ReachableFrom(from Status, sub Subject) []Status {
 	reachable := map[Status]bool{}
 	for _, t := range Transitions() {
-		if t.From == from && t.AppliesTo(tt) {
+		if t.From == from && t.AppliesTo(sub) {
 			reachable[t.To] = true
 		}
 	}
@@ -542,12 +604,23 @@ func RenderMermaid() string {
 // thing that can be written.
 func (t Transition) EdgeLabel() string {
 	label := t.Actor.String() + " " + t.Label
-	if len(t.Types) == 0 {
+	var scope []string
+	if len(t.Types) > 0 {
+		slugs := make([]string, len(t.Types))
+		for i, tt := range t.Types {
+			slugs[i] = tt.String()
+		}
+		scope = append(scope, strings.Join(slugs, "/"))
+	}
+	if len(t.Deliveries) > 0 {
+		slugs := make([]string, len(t.Deliveries))
+		for i, d := range t.Deliveries {
+			slugs[i] = d.String()
+		}
+		scope = append(scope, "delivery "+strings.Join(slugs, "/"))
+	}
+	if len(scope) == 0 {
 		return label
 	}
-	slugs := make([]string, len(t.Types))
-	for i, tt := range t.Types {
-		slugs[i] = tt.String()
-	}
-	return label + " (" + strings.Join(slugs, "/") + ")"
+	return label + " (" + strings.Join(scope, "; ") + ")"
 }

@@ -58,6 +58,18 @@ type EndlessConfig struct {
 	// internal/releases.
 	Releases OptInText `json:"releases,omitempty"`
 
+	// Delivery is the project's default delivery (E-2787): where a task's
+	// finished work goes when the task names none, one of the
+	// internal/delivery slugs. A task's type must allow it, else the type's
+	// own default applies. Project-only: see internal/taskdelivery.
+	Delivery string `json:"delivery,omitempty"`
+
+	// ReceiverUsesEndless says whether the people who merge this project's
+	// submitted work use Endless (E-2787): "on", "off" or unset, which keeps
+	// each delivery's own default (pr: on, upstream: off). When off, a
+	// submission needs a clean branch free of Endless (E-2789). Project-only.
+	ReceiverUsesEndless OptInText `json:"receiver_uses_endless,omitempty"`
+
 	// Layered fields.
 	//
 	// Tracking is one of "enforce", "track", "off", or "" (inherit).

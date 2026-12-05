@@ -129,7 +129,7 @@ func VerifyStates(db *sql.DB, taskID int64) ([]VerifyState, error) {
 		s.Lands = tt.Lands()
 		s.RequiresVerifySuite = tt.RequiresVerifySuite()
 		s.SettlesOnLand = tt.SettlesOnLand()
-		s.UnlandedLane = taskstatus.TransitionAllowed(taskstatus.Unverified, taskstatus.Unlanded, tt)
+		s.UnlandedLane = taskstatus.TransitionAllowed(taskstatus.Unverified, taskstatus.Unlanded, taskstatus.SubjectOf(tt))
 		states = append(states, s)
 	}
 	if err = rows.Err(); err != nil {

@@ -3,6 +3,8 @@ package events
 import (
 	"database/sql"
 	"fmt"
+	"github.com/mikeschinkel/endless/internal/delivery"
+	"github.com/mikeschinkel/endless/internal/taskdelivery"
 	"strconv"
 	"strings"
 
@@ -42,12 +44,12 @@ import (
 // reachable from the current one, so the caller's next move is in the refusal
 // rather than in the docs. That matters more here than usual: the caller is
 // usually an agent, and an agent told only "no" will guess again.
-func ValidateStatusTransition(from, to taskstatus.Status, tt tasktype.TaskType) error {
-	if taskstatus.TransitionAllowed(from, to, tt) {
+func ValidateStatusTransition(from, to taskstatus.Status, sub taskstatus.Subject) error {
+	if taskstatus.TransitionAllowed(from, to, sub) {
 		return nil
 	}
 
-	reachable := taskstatus.ReachableFrom(from, tt)
+	reachable := taskstatus.ReachableFrom(from, sub)
 	if len(reachable) == 0 {
 		// A terminal status with no outbound edge for this type. Naming an
 		// empty list would read as a rendering bug, so say what is true.
@@ -59,7 +61,7 @@ func ValidateStatusTransition(from, to taskstatus.Status, tt tasktype.TaskType) 
 		return refusal.ReportIf(
 			fmt.Sprintf(
 				"events: %q is not a legal status change from %q — %q is a terminal status for a %s task, with no transition out of it",
-				to, from, from, tt),
+				to, from, from, sub),
 			"no reopen route open to you moves this task out of its terminal status",
 			"take the reopen route that does apply and retry",
 			"reopening work the lifecycle treats as finished is the user's call",
@@ -71,7 +73,7 @@ func ValidateStatusTransition(from, to taskstatus.Status, tt tasktype.TaskType) 
 	return refusal.ReportIf(
 		fmt.Sprintf(
 			"events: %q is not a legal status change from %q for a %s task (`endless guide` has the lifecycle); reachable from %q: %s",
-			to, from, tt, from, strings.Join(reachable, ", ")),
+			to, from, sub, from, strings.Join(reachable, ", ")),
 		"every route to the status you want runs through one only the user may set, such as the human-approved `ready`",
 		"move through a reachable status you may set yourself, and retry",
 		"approving that step is the user's to give",
@@ -276,4 +278,26 @@ func taskStatusAndType(db dbQuerier, taskID any) (taskstatus.Status, tasktype.Ta
 		tt = tasktype.TaskType(typeID.Int64)
 	}
 	return status, tt, nil
+}
+
+// statusSubject is what a status change on taskID is judged against: its
+// effective type and its resolved delivery (E-2787). A delivery written by the
+// same update counts, as the type does, because the row lands as one write.
+// `delivery` in fields is a slug, or "" / nil to inherit.
+func statusSubject(db dbQuerier, taskID any, effectiveType tasktype.TaskType, fields map[string]any) (taskstatus.Subject, error) {
+	td, err := taskdelivery.ForTask(db, taskID)
+	if err != nil {
+		return taskstatus.Subject{}, refusal.Faultf("events: load task delivery: %s", err).Cause(err)
+	}
+	own := td.Own
+	if v, ok := fields["delivery"]; ok {
+		own = 0
+		if str, _ := v.(string); str != "" {
+			if d, perr := delivery.Parse(str); perr == nil {
+				own = d
+			}
+		}
+	}
+	res := taskdelivery.Resolve(effectiveType, td.Becomes, own, taskdelivery.ProjectConfig(td.Root))
+	return taskstatus.Subject{Type: effectiveType, Delivery: res.Delivery}, nil
 }

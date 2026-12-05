@@ -26,20 +26,31 @@ INSERT INTO process_kinds (id, slug, label) VALUES
     (2, 'pid',  'OS process')
 ON CONFLICT(id) DO UPDATE SET slug = excluded.slug, label = excluded.label;
 
-INSERT INTO task_types (id, slug, label, deliverable, isolation, interaction, retention, done_signal, acceptance, lane, auto_spawnable, lands, requires_verify_suite, settles_on_land, plan_target, converts_on_approval, must_itemize, ships_in_release, collects_shipments, requires_justification, framing_field, title_verb_category, title_needs_lead_verb) VALUES
-    (1, 'todo', 'Todo', 'landed', 'project-worktree', 'plan-driven', 'merge', 'unverified', 'confirmed-or-assumed', 'verification', 1, 1, 1, 1, 1, 0, 1, 1, 0, 0, 'context', 'action', 1),
-    (2, 'bugfix', 'Bugfix', 'landed', 'project-worktree', 'plan-driven', 'merge', 'unverified', 'confirmed-or-assumed', 'verification', 1, 1, 1, 1, 1, 0, 1, 1, 0, 0, 'context', 'action', 1),
-    (3, 'research', 'Research', 'outcome', 'project-worktree', 'collaborative', 'nothing', 'unreviewed', 'completed', 'review', 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 'brief', 'investigation', 1),
-    (4, 'epic', 'Epic', 'descendants', 'project-worktree', 'collaborative', 'merge', 'none', 'completed', 'completion', 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 'context', 'none', 1),
-    (5, 'brainstorm', 'Brainstorm', 'outcome', 'project-worktree', 'collaborative', 'nothing', 'unreviewed', 'completed', 'review', 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 'brief', 'investigation', 1),
-    (6, 'plan', 'Plan', 'none', 'project-worktree', 'collaborative', 'nothing', 'none', 'none', 'none', 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 'brief', 'action', 1),
-    (7, 'release', 'Release', 'landed', 'project-worktree', 'plan-driven', 'merge', 'unverified', 'confirmed-or-assumed', 'verification', 0, 1, 0, 1, 0, 0, 0, 0, 1, 0, 'context', 'none', 0)
+INSERT INTO deliveries (id, slug, label, merges_locally, submits_externally, receiver_uses_endless, settles_as) VALUES
+    (1, 'land', 'Land', 1, 0, 0, 'assumed'),
+    (2, 'pr', 'Pull request', 0, 1, 1, 'merged'),
+    (3, 'upstream', 'Upstream', 0, 1, 0, 'merged'),
+    (4, 'outcome', 'Outcome', 0, 0, 0, 'completed')
+ON CONFLICT(id) DO UPDATE SET slug = excluded.slug,
+    label = excluded.label,
+    merges_locally = excluded.merges_locally,
+    submits_externally = excluded.submits_externally,
+    receiver_uses_endless = excluded.receiver_uses_endless,
+    settles_as = excluded.settles_as;
+
+INSERT INTO task_types (id, slug, label, deliverable, isolation, interaction, done_signal, acceptance, lane, auto_spawnable, lands, requires_verify_suite, settles_on_land, plan_target, converts_on_approval, must_itemize, ships_in_release, collects_shipments, requires_justification, framing_field, title_verb_category, title_needs_lead_verb, deliveries, default_delivery) VALUES
+    (1, 'todo', 'Todo', 'landed', 'project-worktree', 'plan-driven', 'unverified', 'confirmed-or-assumed', 'verification', 1, 1, 1, 1, 1, 0, 1, 1, 0, 0, 'context', 'action', 1, 'land,pr,upstream', 'land'),
+    (2, 'bugfix', 'Bugfix', 'landed', 'project-worktree', 'plan-driven', 'unverified', 'confirmed-or-assumed', 'verification', 1, 1, 1, 1, 1, 0, 1, 1, 0, 0, 'context', 'action', 1, 'land,pr,upstream', 'land'),
+    (3, 'research', 'Research', 'outcome', 'project-worktree', 'collaborative', 'unreviewed', 'completed', 'review', 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 'brief', 'investigation', 1, 'outcome', 'outcome'),
+    (4, 'epic', 'Epic', 'descendants', 'project-worktree', 'collaborative', 'none', 'completed', 'completion', 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 'context', 'none', 1, 'land', 'land'),
+    (5, 'brainstorm', 'Brainstorm', 'outcome', 'project-worktree', 'collaborative', 'unreviewed', 'completed', 'review', 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 'brief', 'investigation', 1, 'outcome', 'outcome'),
+    (6, 'plan', 'Plan', 'none', 'project-worktree', 'collaborative', 'none', 'none', 'none', 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 'brief', 'action', 1, 'land,pr,upstream', 'land'),
+    (7, 'release', 'Release', 'landed', 'project-worktree', 'plan-driven', 'unverified', 'confirmed-or-assumed', 'verification', 0, 1, 0, 1, 0, 0, 0, 0, 1, 0, 'context', 'none', 0, 'land', 'land')
 ON CONFLICT(id) DO UPDATE SET slug = excluded.slug,
     label = excluded.label,
     deliverable = excluded.deliverable,
     isolation = excluded.isolation,
     interaction = excluded.interaction,
-    retention = excluded.retention,
     done_signal = excluded.done_signal,
     acceptance = excluded.acceptance,
     lane = excluded.lane,
@@ -55,7 +66,9 @@ ON CONFLICT(id) DO UPDATE SET slug = excluded.slug,
     requires_justification = excluded.requires_justification,
     framing_field = excluded.framing_field,
     title_verb_category = excluded.title_verb_category,
-    title_needs_lead_verb = excluded.title_needs_lead_verb;
+    title_needs_lead_verb = excluded.title_needs_lead_verb,
+    deliveries = excluded.deliveries,
+    default_delivery = excluded.default_delivery;
 
 INSERT INTO gate_kinds (id, slug, label) VALUES
     (1, 'revisit', 'Revisit'),

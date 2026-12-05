@@ -344,30 +344,57 @@ END;
 -- 00019, so they follow it on the same closing line.
 --
 -- E-2323: every other property in tasktype.Registry (deliverable, isolation,
--- interaction, retention, done_signal, acceptance, lane, and the declared
+-- interaction, done_signal, acceptance, lane, and the declared
 -- booleans and text facts after them) is mirrored the same way, spliced after
 -- settles_on_land by migration 00035. tasktype's table is the source; SQL
 -- filters on these columns instead of on a type's slug (ED-1623).
+-- Deliveries (E-2787). SQL mirror of the internal/delivery Go enum: where a
+-- task's finished work goes. Same ED-1506 shape and upsert reconcile as
+-- task_types; delivery.VerifyIntegrity fails closed on drift.
+CREATE TABLE IF NOT EXISTS deliveries (
+    id    INTEGER PRIMARY KEY,
+    slug  TEXT UNIQUE NOT NULL,
+    label TEXT NOT NULL,
+    merges_locally INTEGER NOT NULL DEFAULT 0,
+    submits_externally INTEGER NOT NULL DEFAULT 0,
+    receiver_uses_endless INTEGER NOT NULL DEFAULT 0,
+    settles_as TEXT NOT NULL DEFAULT ''
+);
+
+INSERT INTO deliveries (id, slug, label, merges_locally, submits_externally, receiver_uses_endless, settles_as) VALUES
+    (1, 'land', 'Land', 1, 0, 0, 'assumed'),
+    (2, 'pr', 'Pull request', 0, 1, 1, 'merged'),
+    (3, 'upstream', 'Upstream', 0, 1, 0, 'merged'),
+    (4, 'outcome', 'Outcome', 0, 0, 0, 'completed')
+ON CONFLICT(id) DO UPDATE SET slug = excluded.slug,
+    label = excluded.label,
+    merges_locally = excluded.merges_locally,
+    submits_externally = excluded.submits_externally,
+    receiver_uses_endless = excluded.receiver_uses_endless,
+    settles_as = excluded.settles_as;
+
+-- E-2787: retention is gone (how a land treats a task's work is the task's
+-- delivery now); deliveries and default_delivery, the set a type allows and
+-- the one its tasks get by default, are spliced on last by migration 00036.
 CREATE TABLE IF NOT EXISTS task_types (
     id    INTEGER PRIMARY KEY,
     slug  TEXT UNIQUE NOT NULL,
     label TEXT NOT NULL
-, auto_spawnable INTEGER NOT NULL DEFAULT 0, lands INTEGER NOT NULL DEFAULT 1, requires_verify_suite INTEGER NOT NULL DEFAULT 0, settles_on_land INTEGER NOT NULL DEFAULT 0, deliverable TEXT NOT NULL DEFAULT '', isolation TEXT NOT NULL DEFAULT '', interaction TEXT NOT NULL DEFAULT '', retention TEXT NOT NULL DEFAULT '', done_signal TEXT NOT NULL DEFAULT '', acceptance TEXT NOT NULL DEFAULT '', lane TEXT NOT NULL DEFAULT '', plan_target INTEGER NOT NULL DEFAULT 0, converts_on_approval INTEGER NOT NULL DEFAULT 0, must_itemize INTEGER NOT NULL DEFAULT 0, ships_in_release INTEGER NOT NULL DEFAULT 0, collects_shipments INTEGER NOT NULL DEFAULT 0, requires_justification INTEGER NOT NULL DEFAULT 0, framing_field TEXT NOT NULL DEFAULT '', title_verb_category TEXT NOT NULL DEFAULT '', title_needs_lead_verb INTEGER NOT NULL DEFAULT 1);
+, auto_spawnable INTEGER NOT NULL DEFAULT 0, lands INTEGER NOT NULL DEFAULT 1, requires_verify_suite INTEGER NOT NULL DEFAULT 0, settles_on_land INTEGER NOT NULL DEFAULT 0, deliverable TEXT NOT NULL DEFAULT '', isolation TEXT NOT NULL DEFAULT '', interaction TEXT NOT NULL DEFAULT '', done_signal TEXT NOT NULL DEFAULT '', acceptance TEXT NOT NULL DEFAULT '', lane TEXT NOT NULL DEFAULT '', plan_target INTEGER NOT NULL DEFAULT 0, converts_on_approval INTEGER NOT NULL DEFAULT 0, must_itemize INTEGER NOT NULL DEFAULT 0, ships_in_release INTEGER NOT NULL DEFAULT 0, collects_shipments INTEGER NOT NULL DEFAULT 0, requires_justification INTEGER NOT NULL DEFAULT 0, framing_field TEXT NOT NULL DEFAULT '', title_verb_category TEXT NOT NULL DEFAULT '', title_needs_lead_verb INTEGER NOT NULL DEFAULT 1, deliveries TEXT NOT NULL DEFAULT '', default_delivery TEXT NOT NULL DEFAULT '');
 
-INSERT INTO task_types (id, slug, label, deliverable, isolation, interaction, retention, done_signal, acceptance, lane, auto_spawnable, lands, requires_verify_suite, settles_on_land, plan_target, converts_on_approval, must_itemize, ships_in_release, collects_shipments, requires_justification, framing_field, title_verb_category, title_needs_lead_verb) VALUES
-    (1, 'todo', 'Todo', 'landed', 'project-worktree', 'plan-driven', 'merge', 'unverified', 'confirmed-or-assumed', 'verification', 1, 1, 1, 1, 1, 0, 1, 1, 0, 0, 'context', 'action', 1),
-    (2, 'bugfix', 'Bugfix', 'landed', 'project-worktree', 'plan-driven', 'merge', 'unverified', 'confirmed-or-assumed', 'verification', 1, 1, 1, 1, 1, 0, 1, 1, 0, 0, 'context', 'action', 1),
-    (3, 'research', 'Research', 'outcome', 'project-worktree', 'collaborative', 'nothing', 'unreviewed', 'completed', 'review', 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 'brief', 'investigation', 1),
-    (4, 'epic', 'Epic', 'descendants', 'project-worktree', 'collaborative', 'merge', 'none', 'completed', 'completion', 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 'context', 'none', 1),
-    (5, 'brainstorm', 'Brainstorm', 'outcome', 'project-worktree', 'collaborative', 'nothing', 'unreviewed', 'completed', 'review', 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 'brief', 'investigation', 1),
-    (6, 'plan', 'Plan', 'none', 'project-worktree', 'collaborative', 'nothing', 'none', 'none', 'none', 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 'brief', 'action', 1),
-    (7, 'release', 'Release', 'landed', 'project-worktree', 'plan-driven', 'merge', 'unverified', 'confirmed-or-assumed', 'verification', 0, 1, 0, 1, 0, 0, 0, 0, 1, 0, 'context', 'none', 0)
+INSERT INTO task_types (id, slug, label, deliverable, isolation, interaction, done_signal, acceptance, lane, auto_spawnable, lands, requires_verify_suite, settles_on_land, plan_target, converts_on_approval, must_itemize, ships_in_release, collects_shipments, requires_justification, framing_field, title_verb_category, title_needs_lead_verb, deliveries, default_delivery) VALUES
+    (1, 'todo', 'Todo', 'landed', 'project-worktree', 'plan-driven', 'unverified', 'confirmed-or-assumed', 'verification', 1, 1, 1, 1, 1, 0, 1, 1, 0, 0, 'context', 'action', 1, 'land,pr,upstream', 'land'),
+    (2, 'bugfix', 'Bugfix', 'landed', 'project-worktree', 'plan-driven', 'unverified', 'confirmed-or-assumed', 'verification', 1, 1, 1, 1, 1, 0, 1, 1, 0, 0, 'context', 'action', 1, 'land,pr,upstream', 'land'),
+    (3, 'research', 'Research', 'outcome', 'project-worktree', 'collaborative', 'unreviewed', 'completed', 'review', 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 'brief', 'investigation', 1, 'outcome', 'outcome'),
+    (4, 'epic', 'Epic', 'descendants', 'project-worktree', 'collaborative', 'none', 'completed', 'completion', 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 'context', 'none', 1, 'land', 'land'),
+    (5, 'brainstorm', 'Brainstorm', 'outcome', 'project-worktree', 'collaborative', 'unreviewed', 'completed', 'review', 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 'brief', 'investigation', 1, 'outcome', 'outcome'),
+    (6, 'plan', 'Plan', 'none', 'project-worktree', 'collaborative', 'none', 'none', 'none', 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 'brief', 'action', 1, 'land,pr,upstream', 'land'),
+    (7, 'release', 'Release', 'landed', 'project-worktree', 'plan-driven', 'unverified', 'confirmed-or-assumed', 'verification', 0, 1, 0, 1, 0, 0, 0, 0, 1, 0, 'context', 'none', 0, 'land', 'land')
 ON CONFLICT(id) DO UPDATE SET slug = excluded.slug,
     label = excluded.label,
     deliverable = excluded.deliverable,
     isolation = excluded.isolation,
     interaction = excluded.interaction,
-    retention = excluded.retention,
     done_signal = excluded.done_signal,
     acceptance = excluded.acceptance,
     lane = excluded.lane,
@@ -383,7 +410,9 @@ ON CONFLICT(id) DO UPDATE SET slug = excluded.slug,
     requires_justification = excluded.requires_justification,
     framing_field = excluded.framing_field,
     title_verb_category = excluded.title_verb_category,
-    title_needs_lead_verb = excluded.title_needs_lead_verb;
+    title_needs_lead_verb = excluded.title_needs_lead_verb,
+    deliveries = excluded.deliveries,
+    default_delivery = excluded.default_delivery;
 
 -- Rating levels (E-1813, implementing ED-1538/ED-1539). SQL mirrors of the
 -- rating.Level Go enum, one table per axis so each tasks column has its own FK
@@ -444,7 +473,13 @@ ON CONFLICT(id) DO UPDATE SET slug = excluded.slug, label = excluded.label;
 -- for 00033's ADD COLUMN.
 -- no_release (E-2687) is 1 on a task filed with `task add --no-release`: it
 -- changes nothing that ships, so it never auto-joins a release, at filing or on
--- a later promotion to `now`. Declared last for 00034's ADD COLUMN.
+-- a later promotion to `now`. Declared after becomes_type_id for 00034's ADD
+-- COLUMN.
+-- delivery_id, pr_url and waiting_on (E-2787), declared last for 00036's ADD
+-- COLUMN: the task's own delivery (NULL inherits the project's default, else
+-- the type's), the pull request its submission opened, and who an `awaiting`
+-- task waits on (forge logins, the role maintainers, or free text,
+-- comma-separated).
 CREATE TABLE IF NOT EXISTS tasks (
     id INTEGER PRIMARY KEY,
     project_id INTEGER NOT NULL,
@@ -465,6 +500,9 @@ CREATE TABLE IF NOT EXISTS tasks (
     verified_sha TEXT,
     becomes_type_id INTEGER REFERENCES task_types(id),
     no_release INTEGER NOT NULL DEFAULT 0,
+    delivery_id INTEGER REFERENCES deliveries(id),
+    pr_url TEXT,
+    waiting_on TEXT,
     FOREIGN KEY (project_id) REFERENCES projects(id) ON DELETE CASCADE,
     FOREIGN KEY (parent_id) REFERENCES tasks(id) ON DELETE SET NULL
 );

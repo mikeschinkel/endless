@@ -178,7 +178,7 @@ func check(db *sql.DB, taskID int64, fingerprint string, mode Mode, to string) (
 		return res, fmt.Errorf("look up E-%d: %w", taskID, err)
 	}
 	if to != "" {
-		if tt, err := tasktype.Parse(typ); err == nil && !taskstatus.TransitionAllowed(status, to, tt) {
+		if tt, err := tasktype.Parse(typ); err == nil && !taskstatus.TransitionAllowed(status, to, taskstatus.SubjectOf(tt)) {
 			res.Skipped = fmt.Sprintf("the lifecycle refuses %s → %s itself", status, to)
 			res.Pass = true
 			return res, nil

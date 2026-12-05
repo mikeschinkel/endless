@@ -121,6 +121,7 @@ func TestSessionDispositionsPartitionAll(t *testing.T) {
 		[]string{taskstatus.Unverified},
 		[]string{taskstatus.Unlanded},
 		[]string{taskstatus.Landed},
+		[]string{taskstatus.Awaiting},
 		[]string{taskstatus.Unreviewed},
 		taskstatus.Get(taskstatus.SessionPending),
 	)
@@ -132,7 +133,7 @@ func TestSessionDispositionsPartitionAll(t *testing.T) {
 // what was "plus unverified" is now "plus both gates".
 func TestSettledIsTerminalPlusTheGates(t *testing.T) {
 	want := append(taskstatus.Get(taskstatus.Terminal),
-		taskstatus.Unverified, taskstatus.Unlanded, taskstatus.Landed, taskstatus.Unreviewed)
+		taskstatus.Unverified, taskstatus.Unlanded, taskstatus.Landed, taskstatus.Awaiting, taskstatus.Unreviewed)
 	got := taskstatus.Get(taskstatus.Settled)
 	sort.Strings(want)
 	sort.Strings(got)
@@ -181,7 +182,7 @@ func TestTheTwoLanesAreDisjoint(t *testing.T) {
 // definitional relationship between groups: the verification track is the two
 // ways user-testable work finishes, plus the gate they pass through.
 func TestVerificationTrackIsItsTerminalsPlusUnverified(t *testing.T) {
-	want := append(taskstatus.Get(taskstatus.VerificationTerminal), taskstatus.Unverified, taskstatus.Unlanded, taskstatus.Landed)
+	want := append(taskstatus.Get(taskstatus.VerificationTerminal), taskstatus.Unverified, taskstatus.Unlanded, taskstatus.Landed, taskstatus.Awaiting)
 	got := taskstatus.Get(taskstatus.VerificationTrack)
 	sort.Strings(want)
 	sort.Strings(got)
@@ -389,30 +390,30 @@ func TestParseGroupRejectsUnknown(t *testing.T) {
 func TestGroupMembershipIsPinned(t *testing.T) {
 	want := map[string][]string{
 		"abandoned":              {"declined", "obsolete", "superseded"},
-		"all":                    {"unplanned", "submitted", "ready", "underway", "unverified", "unlanded", "landed", "unreviewed", "confirmed", "assumed", "completed", "revisit", "declined", "obsolete", "superseded"},
+		"all":                    {"unplanned", "submitted", "ready", "underway", "unverified", "unlanded", "landed", "awaiting", "unreviewed", "confirmed", "assumed", "merged", "completed", "revisit", "declined", "obsolete", "superseded"},
 		"actionable":             {"unplanned", "ready", "revisit"},
-		"not-actionable":         {"submitted", "underway", "unverified", "unlanded", "landed", "unreviewed", "confirmed", "assumed", "completed", "declined", "obsolete", "superseded"},
-		"active":                 {"underway", "unverified", "unlanded", "landed", "unreviewed"},
+		"not-actionable":         {"submitted", "underway", "unverified", "unlanded", "landed", "awaiting", "unreviewed", "confirmed", "assumed", "merged", "completed", "declined", "obsolete", "superseded"},
+		"active":                 {"underway", "unverified", "unlanded", "landed", "awaiting", "unreviewed"},
 		"awaits-user":            {"unverified", "unlanded", "unreviewed", "submitted"},
 		"claim-promotes":         {"unplanned", "submitted", "ready", "revisit"},
 		"open":                   {"unplanned", "submitted", "ready", "underway"},
-		"children-state-order":   {"unplanned", "submitted", "ready", "underway", "revisit", "unverified", "unlanded", "landed", "unreviewed"},
+		"children-state-order":   {"unplanned", "submitted", "ready", "underway", "revisit", "unverified", "unlanded", "landed", "awaiting", "unreviewed"},
 		"derivation-precedence":  {"underway", "ready", "submitted", "unplanned"},
 		"description-reset-from": {}, // retired by E-1993; empty on purpose
 		"pre-judgment":           {"unplanned"},
 		"reopen-refused":         {"declined", "obsolete", "superseded"},
-		"reopenable":             {"confirmed", "assumed", "completed"},
+		"reopenable":             {"confirmed", "assumed", "merged", "completed"},
 		"review-track":           {"unreviewed"},
 		"session-pending":        {"unplanned", "submitted", "ready", "underway", "revisit"},
-		"sets-completed-at":      {"confirmed", "completed"},
-		"settled":                {"unverified", "unlanded", "landed", "unreviewed", "confirmed", "assumed", "completed", "declined", "obsolete", "superseded"},
-		"reported":               {"unverified", "unlanded", "landed", "unreviewed", "confirmed", "assumed", "completed"},
+		"sets-completed-at":      {"confirmed", "merged", "completed"},
+		"settled":                {"unverified", "unlanded", "landed", "awaiting", "unreviewed", "confirmed", "assumed", "merged", "completed", "declined", "obsolete", "superseded"},
+		"reported":               {"unverified", "unlanded", "landed", "awaiting", "unreviewed", "confirmed", "assumed", "merged", "completed"},
 		"reported-terminal":      {"confirmed", "assumed", "completed"},
 		"sticky-override":        {"revisit", "declined", "obsolete", "superseded"},
 		"submittable-from":       {"unplanned", "revisit"},
-		"terminal":               {"confirmed", "assumed", "completed", "declined", "obsolete", "superseded"},
-		"verification-terminal":  {"confirmed", "assumed"},
-		"verification-track":     {"unverified", "unlanded", "landed", "confirmed", "assumed"},
+		"terminal":               {"confirmed", "assumed", "merged", "completed", "declined", "obsolete", "superseded"},
+		"verification-terminal":  {"confirmed", "assumed", "merged"},
+		"verification-track":     {"unverified", "unlanded", "landed", "awaiting", "confirmed", "assumed", "merged"},
 	}
 	for _, g := range taskstatus.AllGroups() {
 		slug := taskstatus.GroupSlug(g)

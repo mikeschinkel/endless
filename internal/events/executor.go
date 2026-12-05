@@ -4,6 +4,7 @@ import (
 	"database/sql"
 	"encoding/json"
 	"fmt"
+	"github.com/mikeschinkel/endless/internal/delivery"
 	"slices"
 	"strings"
 	"time"
@@ -293,11 +294,25 @@ func execTaskCreated(db dbQuerier, evt *Event, emit DerivedEmitter) (*ExecuteRes
 		)
 	}
 
+	deliveryID, err := p.deliveryID()
+	if err != nil {
+		return nil, err
+	}
+	if deliveryID != nil {
+		var becomes tasktype.TaskType
+		if id, ok := becomesID.(int); ok {
+			becomes = tasktype.TaskType(id)
+		}
+		if err = ValidateDelivery(typeID, becomes, delivery.Delivery(deliveryID.(int))); err != nil {
+			return nil, err
+		}
+	}
+
 	_, err = db.Exec(
-		`INSERT INTO tasks (id, project_id, phase, title, description, status, type_id, sort_order, parent_id, complexity_id, risk_id, prime_requested, becomes_type_id, no_release, created_at, updated_at)
-		 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+		`INSERT INTO tasks (id, project_id, phase, title, description, status, type_id, sort_order, parent_id, complexity_id, risk_id, prime_requested, becomes_type_id, no_release, delivery_id, created_at, updated_at)
+		 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
 		taskID, projectID, p.Phase, p.Title, p.Description, status, int(typeID),
-		sortOrder, p.ParentID, complexityID, riskID, primeRequested, becomesID, p.noReleaseColumn(), ts, ts,
+		sortOrder, p.ParentID, complexityID, riskID, primeRequested, becomesID, p.noReleaseColumn(), deliveryID, ts, ts,
 	)
 	if err != nil {
 		return nil, fmt.Errorf("events: insert task: %w", err)
@@ -488,6 +503,12 @@ func execTaskFieldsUpdated(db dbQuerier, evt *Event, emit DerivedEmitter) (*Exec
 		"becomes": "becomes_type_id",
 		// E-2687: `task update --no-release`; a JSON bool, stored 0/1.
 		"no_release": "no_release",
+		// E-2787: a delivery slug ("" or null inherits), the pull request a
+		// submission opened, and who an `awaiting` task waits on. "" or null
+		// clears each.
+		"delivery":   "delivery_id",
+		"pr_url":     "pr_url",
+		"waiting_on": "waiting_on",
 	}
 	for _, a := range rating.Axes() {
 		allowedFields[a.Field] = a.Column
@@ -561,6 +582,23 @@ func execTaskFieldsUpdated(db dbQuerier, evt *Event, emit DerivedEmitter) (*Exec
 				value = 1
 			}
 		}
+		if field == "delivery" {
+			slug, _ := value.(string)
+			if slug == "" {
+				value = nil
+			} else {
+				d, err := delivery.Parse(slug)
+				if err != nil {
+					return nil, refusal.NoReport(err.Error(), "Name one of those deliveries with --delivery")
+				}
+				value = int(d)
+			}
+		}
+		if field == "pr_url" || field == "waiting_on" {
+			if str, _ := value.(string); str == "" {
+				value = nil
+			}
+		}
 		if axis, ok := rating.AxisForField(field); ok {
 			v, err := axis.ColumnValue(value)
 			if err != nil {
@@ -570,6 +608,19 @@ func execTaskFieldsUpdated(db dbQuerier, evt *Event, emit DerivedEmitter) (*Exec
 		}
 		setClauses = append(setClauses, col+" = ?")
 		args = append(args, value)
+	}
+
+	// E-2787: a task's own delivery must be one its type allows. Judged as
+	// the row will be after this update, whenever the update touches the
+	// delivery, the type or the becomes type, so a type change cannot strand
+	// a delivery the new type refuses.
+	_, deliverySet := p.Fields["delivery"]
+	_, typeSet := p.Fields["type"]
+	_, becomesSet := p.Fields["becomes"]
+	if deliverySet || typeSet || becomesSet {
+		if err := validateUpdatedDelivery(db, taskID, p.Fields); err != nil {
+			return nil, err
+		}
 	}
 
 	// Reject a task that would be both maybe-phase and parented. Only
@@ -673,7 +724,14 @@ func execTaskFieldsUpdated(db dbQuerier, evt *Event, emit DerivedEmitter) (*Exec
 				effectiveType = tt
 			}
 		}
-		if err := ValidateStatusTransition(currentStatus, newStatus, effectiveType); err != nil {
+		// E-2787: the edges at the end of the verification lane depend on the
+		// task's delivery, judged like the type: as the row will be after this
+		// update, so a delivery set in the same call counts.
+		sub, serr := statusSubject(db, taskID, effectiveType, p.Fields)
+		if serr != nil {
+			return nil, serr
+		}
+		if err := ValidateStatusTransition(currentStatus, newStatus, sub); err != nil {
 			return nil, err
 		}
 		if err := ValidateLandedSettle(currentStatus, newStatus, mustParseInt64(taskID)); err != nil {
@@ -1188,4 +1246,53 @@ func nullIfEmpty(s string) any {
 		return nil
 	}
 	return s
+}
+
+// validateUpdatedDelivery checks the task's own delivery against its type as
+// they will stand after an update writing fields (E-2787). An inherited
+// delivery (NULL) is always valid: resolution falls back to the type's
+// default when the project's is not allowed.
+func validateUpdatedDelivery(db dbQuerier, taskID any, fields map[string]any) error {
+	var typeID, becomesID, deliveryID sql.NullInt64
+	if err := db.QueryRow(`SELECT type_id, becomes_type_id, delivery_id FROM tasks WHERE id = ?`,
+		taskID).Scan(&typeID, &becomesID, &deliveryID); err != nil {
+		return fmt.Errorf("events: load task for the delivery check: %w", err)
+	}
+	tt := tasktype.TaskTypeTask
+	if typeID.Valid {
+		tt = tasktype.TaskType(typeID.Int64)
+	}
+	if v, ok := fields["type"].(string); ok {
+		if parsed, err := tasktype.Parse(v); err == nil {
+			tt = parsed
+		}
+	}
+	var becomes tasktype.TaskType
+	if becomesID.Valid {
+		becomes = tasktype.TaskType(becomesID.Int64)
+	}
+	if v, ok := fields["becomes"]; ok {
+		becomes = 0
+		if str, _ := v.(string); str != "" {
+			if parsed, err := tasktype.Parse(str); err == nil {
+				becomes = parsed
+			}
+		}
+	}
+	var own delivery.Delivery
+	if deliveryID.Valid {
+		own = delivery.Delivery(deliveryID.Int64)
+	}
+	if v, ok := fields["delivery"]; ok {
+		own = 0
+		if str, _ := v.(string); str != "" {
+			if d, err := delivery.Parse(str); err == nil {
+				own = d
+			}
+		}
+	}
+	if own == 0 {
+		return nil
+	}
+	return ValidateDelivery(tt, becomes, own)
 }

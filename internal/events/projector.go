@@ -4,6 +4,7 @@ import (
 	"database/sql"
 	"encoding/json"
 	"fmt"
+	"github.com/mikeschinkel/endless/internal/delivery"
 	"os"
 	"path/filepath"
 	"strings"
@@ -270,11 +271,17 @@ func replayTaskCreated(db *sql.DB, evt *Event, result *ProjectResult) error {
 		becomesID = nil
 	}
 
+	// E-2787: replay tolerates an unknown delivery slug as "inherit".
+	deliveryID, err := p.deliveryID()
+	if err != nil {
+		deliveryID = nil
+	}
+
 	_, err = db.Exec(
-		`INSERT INTO tasks (id, project_id, phase, title, description, status, type_id, sort_order, parent_id, complexity_id, risk_id, becomes_type_id, no_release, created_at, updated_at)
-		 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+		`INSERT INTO tasks (id, project_id, phase, title, description, status, type_id, sort_order, parent_id, complexity_id, risk_id, becomes_type_id, no_release, delivery_id, created_at, updated_at)
+		 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
 		taskID, projectID, p.Phase, p.Title, p.Description, status, typeID,
-		sortOrder, p.ParentID, complexityID, riskID, becomesID, p.noReleaseColumn(), ts, ts,
+		sortOrder, p.ParentID, complexityID, riskID, becomesID, p.noReleaseColumn(), deliveryID, ts, ts,
 	)
 	if err != nil {
 		return fmt.Errorf("insert task %d: %w", taskID, err)
@@ -455,6 +462,10 @@ func replayTaskFieldsUpdated(db *sql.DB, evt *Event, result *ProjectResult) erro
 		"becomes": "becomes_type_id",
 		// E-2687: `task update --no-release`; a JSON bool, stored 0/1.
 		"no_release": "no_release",
+		// E-2787: see the executor.
+		"delivery":   "delivery_id",
+		"pr_url":     "pr_url",
+		"waiting_on": "waiting_on",
 	}
 	for _, a := range rating.Axes() {
 		allowedFields[a.Field] = a.Column
@@ -464,6 +475,18 @@ func replayTaskFieldsUpdated(db *sql.DB, evt *Event, result *ProjectResult) erro
 		col, ok := allowedFields[field]
 		if !ok {
 			continue
+		}
+		if field == "delivery" {
+			slug, _ := value.(string)
+			value = nil
+			if d, err := delivery.Parse(slug); err == nil {
+				value = int(d)
+			}
+		}
+		if field == "pr_url" || field == "waiting_on" {
+			if str, _ := value.(string); str == "" {
+				value = nil
+			}
 		}
 		if field == "becomes" {
 			slug, _ := value.(string)
