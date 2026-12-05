@@ -115,7 +115,7 @@ statement = "An awaiting task shows as waiting on the viewer when a waiting_on l
 [[item]]
 id = "P21"
 kind = "deliverable"
-statement = "endless pr sync <id> or --all reads each PR through gh and moves it: changes requested → underway, merged → merged, closed → declined with close_comment; otherwise it refreshes waiting_on"
+statement = "endless pr sync <id> or --all reads each PR through gh and moves it: changes requested → underway, merged → merged, closed → declined with close_comment; otherwise it refreshes waiting_on (requested reviewers, else maintainers)"
 
 [[item]]
 id = "P22"
