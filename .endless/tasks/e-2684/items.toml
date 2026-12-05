@@ -86,3 +86,9 @@ id = "P15"
 kind = "deliverable"
 statement = "The doc-mirrors sweep writes and commits nothing while the main checkout is on a branch other than the default, and a correction's mirror rewrite commits straight to the default branch"
 verify = "internal/docsweep offdefault_test.go"
+
+[[item]]
+id = "P16"
+kind = "deliverable"
+statement = "In a project that is not a git repository, an auto-committed file is still written in place and only the commit is refused"
+verify = "internal/events TestCommitChanges_OutsideGitWritesTheFileAndRefusesTheCommit"
