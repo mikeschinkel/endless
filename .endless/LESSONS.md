@@ -8349,3 +8349,7 @@ While planning E-2756 (remote verify over SSH, first target a Windows VM), I fil
 ### [2026-12-05] Commit only in your own worktree; other projects' files go through their own tasks
 While finishing E-2216's post-land ledger cleanup (218 misattributed lines moved across 27 repos), I offered to commit each repo's ledger files myself with git commit -o. Mike: I CANNOT commit in each repo; I am only allowed to commit in MY worktree. Each project needs its own task to commit its own files, found or filed per ED-1550 (merge with an existing task vs. file a new one). So a change that lands files in another project's repo is handed to that project as a task, not committed by the session that made it.
 - **Project**: endless
+
+### [2026-12-05] Brainstorm follow-ups: file one task per cause, not per component
+In the E-2768 brainstorm (Endless in forks of non-Endless projects) I filed seven follow-up tasks, one per component of the design (fork registration, clean branch, leak gate, review rounds, PR list...). Mike pointed me to ED-1550 and asked me to consolidate; they became three: parts of one path (submit upstream cleanly) are one task, a view over an attribute belongs with the attribute, and only work with a different blocker (forge sync, waiting on the secrets broker) stays separate. Before filing brainstorm follow-ups, check ED-1550's rule that several parts of one cause are one task, and split later during planning if a task proves too big.
+- **Project**: endless
