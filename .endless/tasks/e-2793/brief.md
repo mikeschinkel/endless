@@ -1,0 +1,1 @@
+The streamlining that makes upstream delivery compelling. Every outward step still needs the user's approval, but a review round is one decision instead of many manual steps. Configurable automation is deferred.
