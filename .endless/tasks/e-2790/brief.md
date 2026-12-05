@@ -1,0 +1,1 @@
+Endless as the user's PR manager: a planned PR must not get lost, which happened before this brainstorm. Include tasks still at plan stage that have not been submitted yet.
