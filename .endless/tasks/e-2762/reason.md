@@ -1,0 +1,1 @@
+E-2756 was redesigned so one verify runs a suite on every target it declares, in parallel, and moves the task to unlanded only when all of them pass. That is the required-host gate E-2762 asked for; its question about declaring targets in project config as well as verify.toml is answered in E-2756 (project config sets the default list, verify.toml may replace it).
