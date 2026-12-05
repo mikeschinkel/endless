@@ -8,12 +8,21 @@ struct literals, the same way `internal/tasktype` declares types, and the
 delivery declares the properties that code branches on (ED-1623), never its
 name:
 
-| delivery | merges_locally | submits_externally | needs_clean_branch | settles_as |
-|----------|----------------|--------------------|--------------------|------------|
-| land     | yes            | no                 | no                 | assumed    |
-| pr       | no             | yes                | no                 | merged     |
-| upstream | no             | yes                | yes                | merged     |
-| outcome  | no             | no                 | no                 | completed  |
+| delivery | merges_locally | submits_externally | receiver_uses_endless (default) | settles_as |
+|----------|----------------|--------------------|---------------------------------|------------|
+| land     | yes            | no                 | n/a                             | assumed    |
+| pr       | no             | yes                | yes                             | merged     |
+| upstream | no             | yes                | no                              | merged     |
+| outcome  | no             | no                 | n/a                             | completed  |
+
+Whether a submission needs a clean branch is not a property of the delivery
+on its own. It depends on whether the people who merge the work use Endless.
+A contractor may use Endless on a team that doesn't, and a project's upstream
+may itself use Endless (E-2220). So each delivery that submits externally
+declares only a default for `receiver_uses_endless`. A project overrides it in
+`.endless/config.json` (`"receiver_uses_endless": false`). A task needs a
+clean branch when its delivery submits externally and the resolved
+`receiver_uses_endless` is false.
 
 The task-type table drops `Retention`. Each type declares instead the set of
 deliveries it allows and its default delivery:
@@ -83,8 +92,10 @@ verify must pass first (Q3). On the first push for a `pr` task, it:
 A later push updates the same branch and PR, appending commits, and moves the
 task to `awaiting` again.
 
-For `upstream` delivery, `worktree push` refuses and names E-2789. The clean
-branch and leak gate belong to that task.
+When the task needs a clean branch (see above), whatever its delivery,
+`worktree push` refuses and names E-2789. The clean branch and the leak gate
+belong to that task. In this task, a push goes through only for a receiver
+that uses Endless.
 
 ## Who a task waits on
 
