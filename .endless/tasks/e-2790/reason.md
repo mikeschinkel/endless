@@ -1,0 +1,1 @@
+Folded into the delivery-attribute task: the cross-project PR list is a query over that attribute.
