@@ -172,3 +172,9 @@ statement = "Does not add a model of people beyond forge logins (E-2795)"
 id = "P32"
 kind = "exclusion"
 statement = "Does not support draft or early-feedback PRs submitted before your own verify passes"
+
+[[item]]
+id = "P33"
+kind = "deliverable"
+statement = "A task's resolved receiver_uses_endless is the project's .endless/config.json receiver_uses_endless when set, else its delivery's default"
+verify = "unit test: pr with the project set to false needs a clean branch; upstream with the project set to true does not"
