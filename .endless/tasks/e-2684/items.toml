@@ -75,3 +75,8 @@ statement = "Does not change commits Endless deliberately makes on a worktree br
 id = "P13"
 kind = "exclusion"
 statement = "Does not repair stray auto-commits already sitting on task branches"
+
+[[item]]
+id = "P14"
+kind = "exclusion"
+statement = "Does not change where a ledger segment commit lands while the main checkout is on a branch other than the default; that case is its own task"
