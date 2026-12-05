@@ -1,0 +1,1 @@
+When someone forks a project to contribute PRs back and the original project does not use Endless, a PR is highly unlikely to be accepted if it has been infected by Endless files. Brainstorm how Endless can be used with forked projects without alienating the maintainer.
