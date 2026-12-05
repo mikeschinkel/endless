@@ -92,3 +92,9 @@ id = "P16"
 kind = "deliverable"
 statement = "In a project that is not a git repository, an auto-committed file is still written in place and only the commit is refused"
 verify = "internal/events TestCommitChanges_OutsideGitWritesTheFileAndRefusesTheCommit"
+
+[[item]]
+id = "P17"
+kind = "deliverable"
+statement = "template render never creates the directory of a registered project path that no longer exists"
+verify = "materialize returns early on a missing project root"
