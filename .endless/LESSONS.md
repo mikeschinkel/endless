@@ -8357,3 +8357,7 @@ In the E-2768 brainstorm (Endless in forks of non-Endless projects) I filed seve
 ### [2026-12-05] Endless is used by teams: don't assume the user is the only internal party
 While planning E-2787 (delivery attribute: land, pr, upstream), I decided without asking that a task's status shows who it waits on: 'awaiting' meant the external party, any other status meant 'you'. Mike pointed out that Endless is meant to be used across team members. A task I file could be waiting on a teammate, and when that teammate looks at Endless it is waiting on them, not on an external party. So a status alone cannot say who a task waits on without tracking who. Scope: this was about the waiting/awaiting design in E-2787. It may generalize to other 'whose turn is it' designs, but Mike did not say so.
 - **Project**: endless
+
+### [2026-12-05] A PR's approver is often unknown upstream; waiting_on needs a maintainer role
+While planning E-2787, I designed waiting_on to hold forge logins filled from a PR's requested reviewers. Mike pointed out that for an upstream PR it is often unclear who will approve it, so there needs to be a way to say it waits on a maintainer of the repository rather than a named person. Scope: waiting_on in E-2787.
+- **Project**: endless
