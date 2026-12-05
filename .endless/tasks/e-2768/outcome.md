@@ -104,21 +104,25 @@ whole task tracker.
 
 Decisions: ED-1702, ED-1703.
 
-Tasks (plan → todo, phase next, cleaning up after E-2768):
+Tasks (plan → todo, phase next, cleaning up after E-2768). Seven were
+filed at first, then consolidated to three under ED-1550, which says
+several parts of one cause belong in one task:
 
-- E-2787 Add a delivery attribute to tasks: land, pr or upstream. This is
-  the foundation; E-2789, E-2790, E-2792 and E-2793 build on it.
-- E-2788 Register a fork with its upstream and an endless-main branch
-- E-2789 Build the clean branch a task submits upstream
-- E-2791 Gate an upstream push on a scan for Endless leakage
-- E-2792 Sync PR status from forges through a pluggable adapter
-- E-2790 List PRs across all projects
-- E-2793 Answer a maintainer's review with one approval
+- E-2787 Add a delivery attribute to tasks: land, pr or upstream. It
+  covers the lifecycle and the waiting state, plus the cross-project PR
+  list (folded in from E-2790). It precedes the other two.
+- E-2789 Submit a task upstream on a clean branch from a fork. It covers
+  fork registration, the clean branch, the leak gate and review rounds
+  (folded in from E-2788, E-2791 and E-2793).
+- E-2792 Sync PR status from forges through a pluggable adapter. It stays
+  separate because it alone waits on the secrets broker work.
 
 ## Open threads
 
 - The link verb for a split-off PR task ("split from"?) gets decided when
   E-2787 is built.
+- E-2789 may need splitting into smaller tasks when its plan is written.
+  Decide that during planning; it doesn't need separate tasks today.
 - A public fork carries its ledger publicly. E-2603 (secure Endless use in
   public repositories) and E-2605 (filter secrets from committed text)
   apply to every fork registered this way.
