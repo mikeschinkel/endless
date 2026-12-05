@@ -1,0 +1,1 @@
+Two layers. The deterministic gate blocks: Endless-owned paths, E-NNNN and ES-NNNN ids, 'Endless:' commit prefixes, task/ branch names. The agent review catches what patterns miss, such as a comment citing a task. Runs before every push of the clean branch, initial and iterations.
