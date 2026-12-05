@@ -77,7 +77,7 @@ verify must pass first (Q3). On the first push for a `pr` task, it:
 2. opens the PR with `gh pr create`, using a title and body drafted from the
    task and shown to you for approval
 3. records the PR URL in `tasks.pr_url`
-4. fills `waiting_on` from the PR's requested reviewers
+4. fills `waiting_on` (requested reviewers, else `maintainers`)
 5. moves the task to `awaiting`
 
 A later push updates the same branch and PR, appending commits, and moves the
@@ -88,15 +88,28 @@ branch and leak gate belong to that task.
 
 ## Who a task waits on
 
-`tasks.waiting_on` holds forge logins (comma-separated), or free text for
-someone without a forge account. `worktree push` and `pr sync` fill it from
-the PR's requested reviewers through `gh`. You can set it by hand with
-`task update --waiting-on`.
+`tasks.waiting_on` holds a list of entries. Each entry is one of three kinds:
 
-A viewer's own forge login (from `gh api user`, cached per machine) decides
-whether an `awaiting` task shows as waiting on that viewer or on someone else.
-A task in any status other than `awaiting` waits on whoever holds it, as it
-does today.
+- a forge login
+- the role `maintainers`, meaning whoever can merge into the PR's base
+  repository (the owner/repo taken from `pr_url`)
+- free text, for someone without a forge account
+
+`worktree push` and `pr sync` fill the list through `gh`. If the PR has
+requested reviewers, the list is their logins. If it has none, which is
+common upstream, where nobody yet knows who will review, the list is
+`maintainers`. You can set it by hand with `task update --waiting-on`.
+
+For each viewer, an `awaiting` task shows as waiting on them when:
+
+- one of its logins matches the viewer's own forge login (from `gh api user`),
+  or
+- it lists `maintainers` and the viewer can push to the base repository (from
+  `gh api repos/<owner>/<repo>`, its `permissions`)
+
+Both lookups are cached per machine. Otherwise the task shows as waiting on
+the named logins, or on "maintainers of <owner>/<repo>". A task in any status
+other than `awaiting` waits on whoever holds it, as it does today.
 
 ## Recording what happens to a PR: `endless pr sync [<id>|--all]`
 
@@ -105,7 +118,7 @@ does today.
 - state open, with changes requested → `underway`
 - state merged → `merged`
 - state closed → `declined`, with the closing comment as `close_comment`
-- otherwise, refreshes `waiting_on`
+- otherwise, refreshes `waiting_on` (requested reviewers, else `maintainers`)
 
 It runs only when asked. Polling, the per-task interval and the forge adapter
 stay with E-2792, which replaces the `gh` calls.
