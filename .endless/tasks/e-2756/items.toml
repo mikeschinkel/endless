@@ -10,27 +10,27 @@ statement = "`endless task verify --host <dest>` runs the task's own suite with 
 [[item]]
 id = "P2"
 kind = "deliverable"
-statement = "A remote run transfers exactly the tested commit with `git archive <sha>` piped into `tar -x` on the host, into `.endless-remote/<project>/e-NNNN-<timestamp>` under the host's login directory"
+statement = "A remote run transfers exactly the tested commit with `git archive <sha>` piped into `tar -xf -` on the host, into `.endless-remote/<project>/e-NNNN-<timestamp>` under the host's login directory"
 
 [[item]]
 id = "P3"
 kind = "deliverable"
-statement = "Every remote script reaches the host on stdin to `sh -s` with `MSYS_NO_PATHCONV=1` exported, so no remote command depends on the login shell's quoting"
+statement = "A remote run detects the host's shell: powershell scripts go as `powershell -NoProfile -NonInteractive -EncodedCommand`, posix scripts go to `sh -s` on stdin, and neither depends on the host's SSH default shell"
 
 [[item]]
 id = "P4"
 kind = "deliverable"
-statement = "A remote run applies the suite's `[env]` table and each check's `dir`, as a local run does"
+statement = "A remote run applies each check's `dir` and the suite's `[env]` table, with `$NAME` references expanded against the host's environment rather than the local one"
 
 [[item]]
 id = "P5"
 kind = "deliverable"
-statement = "A check whose result stream is a file (`pytest`) has that file fetched back from the host and normalized locally"
+statement = "A check whose result stream is a file (`pytest`) has that file fetched back from the host with `scp` and normalized locally"
 
 [[item]]
 id = "P6"
 kind = "deliverable"
-statement = "A host that is unreachable, or lacks `sh` or `tar`, is refused before any check runs, with a message naming the host and what is missing, and is not reported as a test failure"
+statement = "A host that is unreachable, runs neither PowerShell nor `sh`, or lacks `tar` is refused before any check runs, with a message naming the host and what is missing, and is not reported as a test failure"
 
 [[item]]
 id = "P7"
@@ -75,12 +75,42 @@ statement = "The transition table admits `unlanded → unverified` for a user's 
 [[item]]
 id = "P15"
 kind = "deliverable"
-statement = "Go tests exercise the SSH executor against a stub `ssh` on PATH, covering transfer, pass, fail, a file-stream check, the host refusals and `--keep`"
+statement = "Go tests render every driver command and script for both shells, and drive the SSH executor end to end against stub `ssh` and `scp` on PATH, covering transfer, pass, fail, a file-stream check, the probe refusals and `--keep`"
 
 [[item]]
 id = "P16"
 kind = "deliverable"
 statement = "Python tests cover the host-bearing report filename and the status moves for user and agent runs on pass and fail"
+
+[[item]]
+id = "P24"
+kind = "deliverable"
+statement = "`verify.toml` accepts `powershell` on a `[[check]]` beside `sh`, with the same `equals`/`contains` assertions"
+
+[[item]]
+id = "P25"
+kind = "deliverable"
+statement = "`setup` and `teardown` accept either a list of strings, meaning `sh`, or a table keyed by shell name (`sh`, `powershell`), and every existing suite parses unchanged under schema 1"
+
+[[item]]
+id = "P26"
+kind = "deliverable"
+statement = "A run, local or remote, uses the `sh` or `powershell` forms that match its shell, and `runner` checks render their command for either shell"
+
+[[item]]
+id = "P27"
+kind = "deliverable"
+statement = "A run is refused before anything executes when any check, or the suite's setup or teardown, has no form for the run's shell, naming each missing form"
+
+[[item]]
+id = "P28"
+kind = "deliverable"
+statement = "A powershell script that would exceed the Windows command-line limit is refused, naming the check"
+
+[[item]]
+id = "P29"
+kind = "deliverable"
+statement = "E-2591 carries a note that `verify.toml` values may be used on a remote host whose paths and environment differ from the local machine's"
 
 [[item]]
 id = "P17"
@@ -110,9 +140,9 @@ statement = "A remote run never tests uncommitted changes and does no delta or p
 [[item]]
 id = "P22"
 kind = "exclusion"
-statement = "Remote execution does not use WSL or a Go SSH library, and installs nothing from Endless on the host"
+statement = "Remote execution does not use WSL, Git Bash, a Go SSH library or `cmd.exe` scripts, and installs nothing from Endless on the host"
 
 [[item]]
 id = "P23"
 kind = "exclusion"
-statement = "The CTRF report format and the local run's behavior, apart from a failing user run demoting an `unlanded` task, are unchanged"
+statement = "The CTRF report format is unchanged, and a local run behaves as before apart from a failing user run demoting an `unlanded` task and the refusal of a check that has only a `powershell` form"
