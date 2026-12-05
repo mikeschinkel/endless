@@ -80,3 +80,9 @@ statement = "Does not repair stray auto-commits already sitting on task branches
 id = "P14"
 kind = "exclusion"
 statement = "Does not change where a ledger segment commit lands while the main checkout is on a branch other than the default; that case is its own task"
+
+[[item]]
+id = "P15"
+kind = "deliverable"
+statement = "The doc-mirrors sweep writes and commits nothing while the main checkout is on a branch other than the default, and a correction's mirror rewrite commits straight to the default branch"
+verify = "internal/docsweep offdefault_test.go"
