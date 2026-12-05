@@ -5,22 +5,42 @@
 [[item]]
 id = "P1"
 kind = "deliverable"
-statement = "`endless task verify --host <dest>` runs the task's own suite with each setup step, check and teardown step executed on `<dest>` over the system `ssh` with `BatchMode=yes`"
+statement = "One `endless task verify` runs the task's suite on every declared target concurrently, executing a remote target's setup steps, checks and teardown steps over the system `ssh` with `BatchMode=yes`"
+
+[[item]]
+id = "P30"
+kind = "deliverable"
+statement = "`targets` in the project-level `.endless/verify.toml` sets the default target list, a per-task `verify.toml` `targets` replaces it, and with neither the list is `[\"local\"]`"
+
+[[item]]
+id = "P31"
+kind = "deliverable"
+statement = "A machine-scoped setting maps each remote target name to an SSH destination, and nothing in the repo names a destination"
+
+[[item]]
+id = "P32"
+kind = "deliverable"
+statement = "A run with a declared target that has no mapping is refused before anything executes, naming each such target, unless `--bypass` names it"
+
+[[item]]
+id = "P33"
+kind = "deliverable"
+statement = "`--bypass <target,…>` skips the named targets, mapped or not, and the summary lists them as bypassed"
 
 [[item]]
 id = "P2"
 kind = "deliverable"
-statement = "A remote run transfers exactly the tested commit with `git archive <sha>` piped into `tar -xf -` on the host, into `.endless-remote/<project>/e-NNNN-<timestamp>` under the host's login directory"
+statement = "A remote target receives exactly the tested commit via `git archive <sha>` piped into `tar -xf -` on the host, into `.endless-remote/<project>/e-NNNN-<timestamp>` under the host's login directory"
 
 [[item]]
 id = "P3"
 kind = "deliverable"
-statement = "A remote run detects the host's shell: powershell scripts go as `powershell -NoProfile -NonInteractive -EncodedCommand`, posix scripts go to `sh -s` on stdin, and neither depends on the host's SSH default shell"
+statement = "Each remote target's shell is detected: powershell scripts go as `powershell -NoProfile -NonInteractive -EncodedCommand`, posix scripts go to `sh -s` on stdin, and neither depends on the host's SSH default shell"
 
 [[item]]
 id = "P4"
 kind = "deliverable"
-statement = "A remote run applies each check's `dir` and the suite's `[env]` table, with `$NAME` references expanded against the host's environment rather than the local one"
+statement = "A remote target applies each check's `dir` and the suite's `[env]` table, with `$NAME` references expanded against that host's environment rather than the local one"
 
 [[item]]
 id = "P5"
@@ -30,57 +50,52 @@ statement = "A check whose result stream is a file (`pytest`) has that file fetc
 [[item]]
 id = "P6"
 kind = "deliverable"
-statement = "A host that is unreachable, runs neither PowerShell nor `sh`, or lacks `tar` is refused before any check runs, with a message naming the host and what is missing, and is not reported as a test failure"
+statement = "A remote target that is unreachable, runs neither PowerShell nor `sh`, or lacks `tar` is refused before any target starts, with a message naming the target, its destination and what is missing, and is not reported as a test failure"
 
 [[item]]
 id = "P7"
 kind = "deliverable"
-statement = "The remote run directory is removed after the run unless `--keep` is given, in which case its path is printed"
+statement = "A remote run directory is removed after the run unless `--keep` is given, in which case its path is printed"
 
 [[item]]
 id = "P8"
 kind = "deliverable"
-statement = "The own-task-only refusal and the dirty-tree refusal apply to a remote run exactly as to a local one"
+statement = "The own-task-only refusal and the dirty-tree refusal run once, before any target starts"
 
 [[item]]
 id = "P9"
 kind = "deliverable"
-statement = "A remote run's summary is headed with the host, and its exit code is 0 on pass and non-zero on failure"
+statement = "Each target's output is printed as one block headed with the target name, a combined summary closes the run, and the exit code is 0 only if every executed target passed"
 
 [[item]]
 id = "P10"
 kind = "deliverable"
-statement = "A passing remote run records its CTRF report on main under `.endless/tasks/e-NNNN/` with the host in the filename; a local run's filename is unchanged"
+statement = "A passing run records one CTRF report per target on main under `.endless/tasks/e-NNNN/` with the target name in the filename, and a `local`-only run keeps today's filename"
 
 [[item]]
 id = "P11"
 kind = "deliverable"
-statement = "A user's passing verify run, local or remote, moves an `unverified` or `unlanded` task to `unlanded` at the tested commit"
+statement = "A user's run that executes every declared target and passes on all of them moves an `unverified` or `unlanded` task to `unlanded` at the tested commit"
 
 [[item]]
 id = "P12"
 kind = "deliverable"
-statement = "A user's failing verify run, local or remote, at the task's current commit moves an `unlanded` task back to `unverified`"
+statement = "A user's run in which any target fails moves an `unlanded` task back to `unverified`"
+
+[[item]]
+id = "P34"
+kind = "deliverable"
+statement = "A run with any target bypassed never moves the task's status, and says so"
 
 [[item]]
 id = "P13"
 kind = "deliverable"
-statement = "An agent's verify run, local or remote, pass or fail, changes no task status"
+statement = "An agent's verify run, pass or fail, changes no task status"
 
 [[item]]
 id = "P14"
 kind = "deliverable"
 statement = "The transition table admits `unlanded → unverified` for a user's failing verify, and the generated lifecycle diagram matches it"
-
-[[item]]
-id = "P15"
-kind = "deliverable"
-statement = "Go tests render every driver command and script for both shells, and drive the SSH executor end to end against stub `ssh` and `scp` on PATH, covering transfer, pass, fail, a file-stream check, the probe refusals and `--keep`"
-
-[[item]]
-id = "P16"
-kind = "deliverable"
-statement = "Python tests cover the host-bearing report filename and the status moves for user and agent runs on pass and fail"
 
 [[item]]
 id = "P24"
@@ -90,17 +105,17 @@ statement = "`verify.toml` accepts `powershell` on a `[[check]]` beside `sh`, wi
 [[item]]
 id = "P25"
 kind = "deliverable"
-statement = "`setup` and `teardown` accept either a list of strings, meaning `sh`, or a table keyed by shell name (`sh`, `powershell`), and every existing suite parses unchanged under schema 1"
+statement = "`setup` and `teardown`, in both the per-task and the project-level `verify.toml`, accept either a list of strings, meaning `sh`, or a table keyed by shell name (`sh`, `powershell`), and every existing suite parses unchanged under schema 1"
 
 [[item]]
 id = "P26"
 kind = "deliverable"
-statement = "A run, local or remote, uses the `sh` or `powershell` forms that match its shell, and `runner` checks render their command for either shell"
+statement = "Each target uses the `sh` or `powershell` forms that match its shell, a legacy `verify.sh` counts as an `sh` form, and `runner` checks render their command for either shell"
 
 [[item]]
 id = "P27"
 kind = "deliverable"
-statement = "A run is refused before anything executes when any check, or the suite's setup or teardown, has no form for the run's shell, naming each missing form"
+statement = "A run is refused before any target starts when a non-bypassed target's shell has no form for a check, or for setup or teardown steps the suite has, naming each target and missing form"
 
 [[item]]
 id = "P28"
@@ -108,34 +123,39 @@ kind = "deliverable"
 statement = "A powershell script that would exceed the Windows command-line limit is refused, naming the check"
 
 [[item]]
+id = "P35"
+kind = "deliverable"
+statement = "Only the `local` target resets the sandbox, writes the tmux fixture and the `as_agent` environment file, isolates HOME/XDG, and runs the built-in `go.mod` tidiness rows"
+
+[[item]]
 id = "P29"
 kind = "deliverable"
 statement = "E-2591 carries a note that `verify.toml` values may be used on a remote host whose paths and environment differ from the local machine's"
 
 [[item]]
-id = "P17"
-kind = "exclusion"
-statement = "A remote run does not reset the sandbox, write the tmux fixture or the `as_agent` environment file, isolate HOME/XDG, or run the built-in `go.mod` tidiness rows"
+id = "P15"
+kind = "deliverable"
+statement = "Go tests render every driver command and script for both shells, cover targets, mappings, `--bypass` and the missing-form refusal, and drive a `local` plus remote posix run end to end against stub `ssh` and `scp` on PATH"
+
+[[item]]
+id = "P16"
+kind = "deliverable"
+statement = "Python tests cover per-target report filenames and the status moves for all-pass, a failing target, a bypassed run, and an agent's run"
 
 [[item]]
 id = "P18"
 kind = "exclusion"
-statement = "Endless's own task suites are not supported on a remote host (deferred to E-2764)"
+statement = "Endless's own task suites are not supported on a remote target (deferred to E-2764)"
 
 [[item]]
 id = "P19"
 kind = "exclusion"
-statement = "Endless keeps no host registry and adds no host setup command (deferred to E-2763)"
-
-[[item]]
-id = "P20"
-kind = "exclusion"
-statement = "No suite or config can require named hosts to pass before landing (deferred to E-2762)"
+statement = "Adds no command that sets up an SSH destination or writes a target mapping (deferred to E-2763)"
 
 [[item]]
 id = "P21"
 kind = "exclusion"
-statement = "A remote run never tests uncommitted changes and does no delta or persistent-directory transfer"
+statement = "A run never tests uncommitted changes and does no delta or persistent-directory transfer"
 
 [[item]]
 id = "P22"
@@ -145,4 +165,4 @@ statement = "Remote execution does not use WSL, Git Bash, a Go SSH library or `c
 [[item]]
 id = "P23"
 kind = "exclusion"
-statement = "The CTRF report format is unchanged, and a local run behaves as before apart from a failing user run demoting an `unlanded` task and the refusal of a check that has only a `powershell` form"
+statement = "The CTRF report format is unchanged, and a `local`-only run behaves as before apart from a failing user run demoting an `unlanded` task and the refusal of a check that has only a `powershell` form"
