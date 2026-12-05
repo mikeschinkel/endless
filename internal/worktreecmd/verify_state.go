@@ -4,6 +4,7 @@ import (
 	"database/sql"
 	"errors"
 	"fmt"
+	"github.com/mikeschinkel/endless/internal/taskdelivery"
 	"os"
 	"os/exec"
 	"strconv"
@@ -38,6 +39,23 @@ type VerifyState struct {
 	RequiresVerifySuite bool `json:"requires_verify_suite"`
 	SettlesOnLand       bool `json:"settles_on_land"`
 	UnlandedLane        bool `json:"unlanded_lane"`
+
+	// Delivery is the task's resolved delivery (E-2787) and DeliverySource
+	// where it came from (task, project or type). MergesLocally and
+	// SubmitsExternally are its properties: `worktree land` merges only the
+	// first, `worktree push` submits only the second. NeedsCleanBranch is true
+	// when the work goes to people who do not use Endless (E-2789 builds that
+	// branch); SettlesAs is the status its delivery settles it at.
+	Delivery          string `json:"delivery"`
+	DeliverySource    string `json:"delivery_source"`
+	MergesLocally     bool   `json:"merges_locally"`
+	SubmitsExternally bool   `json:"submits_externally"`
+	NeedsCleanBranch  bool   `json:"needs_clean_branch"`
+	SettlesAs         string `json:"settles_as"`
+	// PRURL and WaitingOn are the submission's pull request and who an
+	// `awaiting` task waits on; empty until a push records them.
+	PRURL     string `json:"pr_url,omitempty"`
+	WaitingOn string `json:"waiting_on,omitempty"`
 
 	// VerifiedSHA is the passed commit; empty when none is recorded.
 	VerifiedSHA string `json:"verified_sha,omitempty"`
@@ -129,11 +147,19 @@ func VerifyStates(db *sql.DB, taskID int64) ([]VerifyState, error) {
 		s.Lands = tt.Lands()
 		s.RequiresVerifySuite = tt.RequiresVerifySuite()
 		s.SettlesOnLand = tt.SettlesOnLand()
-		s.UnlandedLane = taskstatus.TransitionAllowed(taskstatus.Unverified, taskstatus.Unlanded, taskstatus.SubjectOf(tt))
 		states = append(states, s)
 	}
 	if err = rows.Err(); err != nil {
 		return nil, fmt.Errorf("read tasks: %w", err)
+	}
+	// Closed before the per-task reads below: a single-connection pool would
+	// otherwise wait on itself.
+	rows.Close()
+
+	for i := range states {
+		if err = fillDelivery(db, &states[i]); err != nil {
+			return nil, err
+		}
 	}
 
 	for i := range states {
@@ -187,4 +213,30 @@ func short(sha string) string {
 		return sha[:10]
 	}
 	return sha
+}
+
+// fillDelivery resolves the task's delivery and records what follows from it
+// (E-2787). UnlandedLane is re-judged against the resolved delivery.
+func fillDelivery(db *sql.DB, s *VerifyState) error {
+	td, err := taskdelivery.ForTask(db, s.TaskID)
+	if err != nil {
+		return err
+	}
+	r := td.Resolution
+	p := r.Delivery.Props()
+	s.Delivery = r.Delivery.String()
+	s.DeliverySource = string(r.Source)
+	s.MergesLocally = p.MergesLocally
+	s.SubmitsExternally = p.SubmitsExternally
+	s.NeedsCleanBranch = r.NeedsCleanBranch()
+	s.SettlesAs = p.SettlesAs
+	s.UnlandedLane = taskstatus.TransitionAllowed(taskstatus.Unverified, taskstatus.Unlanded,
+		taskstatus.Subject{Type: td.Type, Delivery: r.Delivery})
+	var prURL, waitingOn sql.NullString
+	if err = db.QueryRow(`SELECT pr_url, waiting_on FROM tasks WHERE id = ?`, s.TaskID).
+		Scan(&prURL, &waitingOn); err != nil {
+		return fmt.Errorf("read task %d submission: %w", s.TaskID, err)
+	}
+	s.PRURL, s.WaitingOn = prURL.String, waitingOn.String
+	return nil
 }

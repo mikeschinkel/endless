@@ -24,6 +24,7 @@ from endless import rowcap
 from endless import session_states
 from endless import statuses
 from endless import task_types
+from endless import deliveries
 from endless.statuses import TASK_STATUSES
 from endless.project_path import project_name_for_cwd, resolved
 
@@ -65,6 +66,8 @@ CANONICAL_DEP_TYPES: dict[str, tuple[str, bool]] = {
     "conflicts_with":  ("conflicts_with", False),  # symmetric — must not run concurrently; advisory, never blocks
     "ships_in":        ("ships_in",   False),  # source ships in target, a release task — gates the release like blocks (E-2687)
     "ships":           ("ships_in",   True),   # inverse view: the release ships source
+    "split_from":      ("split_from", False),  # source was split off from target, e.g. a maintainer asked for one pull request to become several (E-2787)
+    "split_into":      ("split_from", True),
     "relates_to":      ("relates_to", False),  # symmetric
 }
 
@@ -73,11 +76,11 @@ CANONICAL_DEP_TYPES: dict[str, tuple[str, bool]] = {
 # storage orders rather than the one the caller happened to name.
 SYMMETRIC_DEP_TYPES = ("relates_to", "conflicts_with")
 
-# The 12 canonical stored types (the values in CANONICAL_DEP_TYPES, deduplicated).
+# The 13 canonical stored types (the values in CANONICAL_DEP_TYPES, deduplicated).
 STORED_DEP_TYPES = (
     "blocks", "implements", "supersedes", "duplicates", "documents",
     "cleans_up", "reverses", "modifies", "relates_to",
-    "precedes", "conflicts_with", "ships_in",
+    "precedes", "conflicts_with", "ships_in", "split_from",
 )
 
 # E-2687: the stored types whose unfinished source holds its target — it cannot
@@ -119,6 +122,7 @@ RELATION_DISPLAY_ORDER = (
     "modifies",   "modified_by",
     "documents",  "documented_by",
     "cleans_up",  "cleaned_up_by",
+    "split_from", "split_into",
     "relates_to",
 )
 
@@ -145,6 +149,8 @@ RELATION_LABELS = {
     "documented_by":  "Documented by",
     "cleans_up":      "Cleans up",
     "cleaned_up_by":  "Cleaned up by",
+    "split_from":     "Split from",
+    "split_into":     "Split into",
     "relates_to":     "Relates to",
 }
 
@@ -167,6 +173,13 @@ def parse_parent_filter(value: str) -> int:
         )
 
 
+def normalize_waiting_on(value: str) -> str:
+    """`waiting_on` as stored: comma-separated entries (forge logins, the role
+    `maintainers`, or free text), each stripped, empties dropped, order kept."""
+    parts = [p.strip() for p in value.split(",")]
+    return ",".join(p for p in parts if p)
+
+
 # Field labels for change output emitted by state-mutating commands (E-1120).
 _FIELD_LABELS = {
     "status":      "Status",
@@ -181,6 +194,10 @@ _FIELD_LABELS = {
     "reason":      "Reason",
     "notes":       "Notes",
     "becomes":     "Becomes",
+    "delivery":    "Delivery",
+    "pr_url":      "Pull request",
+    "waiting_on":  "Waiting on",
+    "denial":      "Denial",
 }
 
 
@@ -203,7 +220,7 @@ def _format_field_value(name: str, value) -> str:
             return str(value)
     if name in ("plan", "notes"):
         return "<set>" if value else "<cleared>"
-    if name in ("title", "description", "outcome", "reason"):
+    if name in ("title", "description", "outcome", "reason", "denial"):
         s = str(value)
         if not s:
             return "∅"
@@ -983,6 +1000,7 @@ def show_plan(
     removed_only: bool = False,
     limit: int | None = None,
     no_limit: bool = False,
+    delivery_filter: list[str] | None = None,
 ):
     """Show tasks for a project as a flat sorted table.
 
@@ -1043,6 +1061,17 @@ def show_plan(
         else:
             where += f" AND pi.{parent_col} = ?"
             params.append(parent_id)
+    # E-2787: a task's delivery is resolved through its project's config, which
+    # only Go reads, so Go names the matching ids.
+    if delivery_filter:
+        from endless import pr_cmd
+        matching = provenance.rows_of(pr_cmd._go(
+            ["ids", "--project", proj_name, "--delivery", ",".join(delivery_filter)]))
+        if not matching:
+            where += " AND 0 = 1"
+        else:
+            where += f" AND pi.id IN ({','.join('?' for _ in matching)})"
+            params.extend(matching)
     if related_to_id is not None:
         related_ids = _related_task_ids(related_to_id, rel_type)
         if not related_ids:
@@ -2743,6 +2772,7 @@ def add_item(
     becomes: str | None = None,
     no_release: bool = False,
     release: int | None = None,
+    delivery: str | None = None,
 ):
     """Add a single task.
 
@@ -2843,6 +2873,10 @@ def add_item(
         payload["after_id"] = after
     if no_release:
         payload["no_release"] = True
+    # E-2787: the task's own delivery; absent inherits the project's default,
+    # else the type's. Go refuses one the type does not allow.
+    if delivery:
+        payload["delivery"] = delivery
 
     result = emit_event(
         kind="task.created",
@@ -6768,6 +6802,10 @@ def update_plan(
     becomes: str | None = None,
     release: int | None = None,
     no_release: bool = False,
+    delivery: str | None = None,
+    pr_url: str | None = None,
+    waiting_on: str | None = None,
+    denial: str | None = None,
 ):
     """Update fields on a task.
 
@@ -6783,6 +6821,11 @@ def update_plan(
 
     `complexity` / `risk` (E-1813) set a rating slug, or clear it with `none`.
     They are editable at any status and never move status.
+
+    `delivery` (E-2787) sets the task's own delivery, or `inherit` clears it so
+    the task takes its project's default, else its type's; Go refuses one the
+    type does not allow. `pr_url` and `waiting_on` record a submission by hand
+    ("" clears), and `denial` is the external party's closing text.
     """
     from endless.event_bridge import emit_event
 
@@ -6792,6 +6835,8 @@ def update_plan(
         "SELECT id, title, description, status, "
         "       COALESCE((SELECT slug FROM task_types WHERE id = live_tasks.type_id), '') AS type, "
         "       (SELECT slug FROM task_types WHERE id = live_tasks.becomes_type_id) AS becomes, "
+        "       (SELECT slug FROM deliveries WHERE id = live_tasks.delivery_id) AS delivery, "
+        "       pr_url, waiting_on, "
         f"       phase, parent_id, {ratings.select_sql('live_tasks')} "
         "FROM live_tasks WHERE id = ?",
         (item_id,),
@@ -7151,6 +7196,18 @@ def update_plan(
     if no_release:
         fields["no_release"] = True
         changes.append(("no_release", "no", "yes"))
+
+    # E-2787: "inherit" is the CLI's word for clearing the task's own
+    # delivery; the wire carries "".
+    if delivery is not None:
+        _add("delivery", "" if delivery == deliveries.INHERIT else delivery)
+    if pr_url is not None:
+        _add("pr_url", pr_url)
+    if waiting_on is not None:
+        _add("waiting_on", normalize_waiting_on(waiting_on))
+    if denial is not None:
+        _add("denial", denial)
+        _mirror_task_doc(item_id, "denial", denial)
 
     if not fields and release_join.action == "none":
         raise agent_help.no_report(
@@ -7742,6 +7799,25 @@ def _echo_large_section(title: str, content: str | None, show: bool, color: bool
     _echo_field_body(content, color)
 
 
+def _delivery_for_show(item_id: int, type_slug: str) -> dict | None:
+    """The task's delivery state for `task show` (E-2787), or None when Go
+    cannot say: a show never fails over a line it could have left out."""
+    from endless import pr_cmd
+    try:
+        return pr_cmd.task_state(item_id)
+    except (click.ClickException, OSError, ValueError):
+        return None
+
+
+def _delivery_shown(d: dict | None) -> bool:
+    """Whether the delivery says something the task's type does not already:
+    the task or its project chose it, or the work goes outside Endless."""
+    if not d:
+        return False
+    return d["delivery_source"] != "type" or d["submits_externally"] \
+        or bool(d.get("pr_url"))
+
+
 def detail_item(
     item_id: int,
     show_description: bool = True,
@@ -7836,6 +7912,9 @@ def detail_item(
     # Open questions park a task (E-1993): it cannot be claimed or spawned
     # until each is answered or closed, so every render says so up front.
     open_questions = _open_questions_for_show(item_id)
+    # E-2787: the task's resolved delivery, asked of Go (it reads the project's
+    # config). Shown when it says something beyond the type's default.
+    item["_delivery"] = _delivery_for_show(item_id, item["type"])
 
     if as_json:
         import json
@@ -7845,6 +7924,8 @@ def detail_item(
             "project": item["project_name"],
             "type": item["type"],
             "phase": item["phase"],
+            # E-2787: always present when it could be read; null otherwise.
+            "delivery": item["_delivery"],
             "status": item["status"],
             # E-1956/E-1185: emitted ungated (a terminal status is a display
             # rule; this is data) and always present, so an absent key never has
@@ -7987,6 +8068,11 @@ def detail_item(
         )
         click.echo(f"type={item['type']} phase={item['phase']} "
                     f"status={item['status']}{rb_str}{dup_str}{rating_str}")
+        if _delivery_shown(item["_delivery"]):
+            d = item["_delivery"]
+            click.echo(f"delivery={d['delivery']} delivery_source={d['delivery_source']}"
+                       + (f" pr={d['pr_url']}" if d.get("pr_url") else "")
+                       + (f" waiting_on={d['waits']['label']}" if d["waits"].get("label") else ""))
         if open_questions:
             click.echo(f"open_questions={len(open_questions)} "
                        f"(parked: not claimable or spawnable until answered)")
@@ -8205,6 +8291,15 @@ def _render_detail_human(
                           f"claimable or spawnable until answered",
                           fg="yellow", bold=True)
         )
+    if _delivery_shown(item.get("_delivery")):
+        d = item["_delivery"]
+        src = {"task": "", "project": " (project default)", "type": " (type default)"}
+        parts = [f"{val(d['delivery'])}{click.style(src.get(d['delivery_source'], ''), dim=True)}"]
+        if d.get("pr_url"):
+            parts.append(f"pull request {val(d['pr_url'])}")
+        if d["waits"].get("label"):
+            parts.append(f"waiting on {val(d['waits']['label'])}")
+        click.echo(f"{label('Delivery:')} " + click.style(" · ", dim=True).join(parts))
     # Always rendered, `unrated` included (E-1813): tier's line appeared only
     # when set, which made it invisible for ~98% of tasks.
     click.echo(

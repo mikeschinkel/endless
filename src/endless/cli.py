@@ -20,6 +20,7 @@ from endless import rowcap
 from endless.agent_help import AgentHelpMixin
 from endless import statuses
 from endless import task_types
+from endless import deliveries
 from endless import session_states
 from endless.statuses import TASK_STATUSES, TASK_STATUS_HELP
 
@@ -407,6 +408,10 @@ TASK_OR_DECISION_ID = TaskOrDecisionIDType()
 # session_status_cmd read the same list (E-1956).
 
 
+# E-2787: every delivery slug, from endless-go (Python holds no copy).
+DELIVERY_SLUGS = deliveries.DELIVERY_SLUGS
+
+
 class MultiChoice(click.ParamType):
     """Click parameter type that accepts comma-separated values from a fixed set."""
     name = "multi_choice"
@@ -778,6 +783,69 @@ def _announce_provenance(ctx, result, **kwargs):
     from endless import provenance
 
     provenance.echo_tail()
+
+
+@main.group("pr")
+def pr_group():
+    """Pull requests: every pr and upstream task, across projects (E-2787).
+
+    A task's delivery (`task update --delivery`) says where its work goes:
+    land merges it here; pr and upstream submit it with `endless worktree push`
+    to someone outside Endless, and the task waits in `awaiting` until they
+    merge or close it. These commands track every such task from the plan
+    stage on, so a planned pull request cannot get lost.
+    """
+
+
+@pr_group.command("list")
+@click.option("--project", default=None, help="One project's tasks (default: every project)")
+@click.option("--days", default=30, show_default=True,
+              help="How many days a merged or declined task stays listed")
+@output_options()
+def pr_list(project, days, agent, as_json):
+    """List every pr and upstream task, planned or submitted, with who it waits on."""
+    from endless.pr_cmd import list_prs
+    list_prs(project, days, "json" if as_json else "agent" if agent else "text")
+
+
+@pr_group.command("status")
+@click.option("--project", default=None, help="One project's tasks (default: every project)")
+@click.option("--days", default=30, show_default=True,
+              help="How many days a merged or declined task stays listed")
+def pr_status(project, days):
+    """Draw the pull-request view once, laid out for a terminal pane."""
+    from endless.pr_cmd import status_prs
+    status_prs(project, days, live=False)
+
+
+@pr_group.command("monitor")
+@click.option("--project", default=None, help="One project's tasks (default: every project)")
+@click.option("--days", default=30, show_default=True,
+              help="How many days a merged or declined task stays listed")
+def pr_monitor(project, days):
+    """Keep the pull-request view live, e.g. in a tmux window (Ctrl-C stops)."""
+    from endless.pr_cmd import status_prs
+    status_prs(project, days, live=True)
+
+
+@pr_group.command("sync")
+@click.argument("task_ids", type=TASK_ID, nargs=-1)
+@click.option("--project", default=None, help="One project's tasks (default: every project)")
+@click.option("--all", "all_", is_flag=True,
+              help="Every awaiting task (the default when no task is named)")
+def pr_sync(task_ids, project, all_):
+    """Read each awaiting task's pull request once and record what happened.
+
+    A merge settles the task as `merged`; a close without merge declines it,
+    keeping the closer's words as its `denial`; a review asking for changes
+    sends it back to `underway`; otherwise who it waits on is refreshed.
+    Runs only when asked: nothing polls.
+    """
+    if all_ and task_ids:
+        raise agent_help.no_report("--all and task ids contradict each other.",
+                                   "Pass one or the other and retry")
+    from endless.pr_cmd import sync
+    sync(tuple(task_ids), project)
 
 
 @main.group("project")
@@ -2815,10 +2883,12 @@ def task_cmd():
               help="Sort by column (default: id)")
 @click.option("--removed", "removed_only", is_flag=True,
               help="List REMOVED tasks instead of live ones")
+@click.option("--delivery", default=None, type=MultiChoice(DELIVERY_SLUGS),
+              help="Filter by resolved delivery (comma-separated, e.g. pr,upstream)")
 @output_options()
 @rowcap.limit_options
 def task_list(project, show_all, status, phase, complexity, risk, parent_id, related_to_id, rel_type,
-              sort, removed_only, agent, as_json, limit, no_limit):
+              sort, removed_only, delivery, agent, as_json, limit, no_limit):
     """List tasks for a project.
 
     Stops at --limit rows and says how many it left out; --no-limit renders
@@ -2834,7 +2904,7 @@ def task_list(project, show_all, status, phase, complexity, risk, parent_id, rel
               risk_filter=ratings.normalize(risk), parent_id=parent_val,
               related_to_id=related_to_id, rel_type=rel_type,
               sort_by=sort, removed_only=removed_only, agent=agent, as_json=as_json,
-              limit=limit, no_limit=no_limit)
+              limit=limit, no_limit=no_limit, delivery_filter=delivery)
 
 
 @task_cmd.command("show")
@@ -3478,7 +3548,7 @@ def _guard_content_rules(content, name, allow_paths, whole_value_checked=False):
 # trail claiming it was intended. Clearing is instead an explicit, field-named
 # act (`--clear <field>`, below) that a failed pipeline cannot reach by accident.
 
-CLEARABLE_CONTENT_FIELDS = ("description", "justification", "brief", "context", "plan", "analysis", "outcome", "reason", "notes")
+CLEARABLE_CONTENT_FIELDS = ("description", "justification", "brief", "context", "plan", "analysis", "outcome", "reason", "denial", "notes")
 
 # An epic is never research or brainstorm, so `epic update` neither writes nor
 # clears a justification (E-1562); `task update --clear justification` does.
@@ -3693,6 +3763,14 @@ def _apply_clear_flags(clear_fields, resolved):
 @click.option("--no-release", is_flag=True,
               help="This task changes nothing that ships: never join a release, "
                    "now or when promoted to now")
+@click.option("--delivery", default=None, type=click.Choice(DELIVERY_SLUGS),
+              help="Where the work goes when done: land (merged here), pr (a pull "
+                   "request your team merges), upstream (submitted to a "
+                   "maintainer) or outcome (findings). Default: the project's "
+                   "`delivery` setting, else the type's own")
+@click.option("--split-from", "split_from_ids", type=TASK_ID, multiple=True,
+              help="Task ID(s) this new task was split from, e.g. when a maintainer "
+                   "asks for a pull request to be split (repeatable)")
 @click.option("--allow-path", "allow_paths", multiple=True,
               help="Regex matching an absolute path to permit in inline content "
                    "(repeatable; escape hatch for the path gate).")
@@ -3701,7 +3779,7 @@ def task_add(title, description, description_file, plan_text, plan_file, items_f
              blocks_ids, blocked_by_ids, precedes_ids, preceded_by_ids,
              conflicts_with_ids, relates_to_ids, implements_ids,
              cleans_up_ids, cleaned_up_by_ids, duplicates_ids, supersedes_ids,
-             release_id, no_release, allow_paths):
+             release_id, no_release, delivery, split_from_ids, allow_paths):
     """Add a task.
 
     TITLE names WHAT in at most 60 characters: no how, no why, no id.
@@ -3750,7 +3828,7 @@ def task_add(title, description, description_file, plan_text, plan_file, items_f
                       task_type=task_type, status=status, complexity=complexity,
                       risk=risk, force=force,
                       justification=justification, release=release_id,
-                      no_release=no_release)
+                      no_release=no_release, delivery=delivery)
     if new_id is None:
         return
     if items_file:
@@ -3778,6 +3856,8 @@ def task_add(title, description, description_file, plan_text, plan_file, items_f
         link_tasks(new_id, tid, "duplicates")
     for tid in supersedes_ids:
         link_tasks(new_id, tid, "supersedes")
+    for tid in split_from_ids:
+        link_tasks(new_id, tid, "split_from")
     # E-1889: file-time hints, after the row and its relations exist. Advisory
     # only — never blocks the add, never raises.
     print_add_hints(new_id, cleans_up_ids)
@@ -3891,11 +3971,27 @@ def task_add(title, description, description_file, plan_text, plan_file, items_f
 @click.option("--no-release", is_flag=True,
               help="This task changes nothing that ships: never join a release, "
                    "including when moved to now")
+@click.option("--delivery", default=None,
+              type=click.Choice(DELIVERY_SLUGS + (deliveries.INHERIT,)),
+              help="Where the work goes when done (land, pr, upstream, outcome); "
+                   "inherit clears it so the project's `delivery` setting, else "
+                   "the type's default, applies")
+@click.option("--pr-url", default=None,
+              help="The pull request this task's work was submitted as (\"\" clears)")
+@click.option("--waiting-on", default=None,
+              help="Who an awaiting task waits on: comma-separated forge logins, "
+                   "the role maintainers, or free text (\"\" clears)")
+@click.option("--denial", "denial_text", default=None,
+              help="What the external party wrote when closing the pull request "
+                   "unmerged (inline)")
+@click.option("--denial-file", default=None,
+              help="Load the denial from a file")
 def task_update(item_ids, status, title, description, description_file, plan_text, plan_file, items_file, parent, phase, complexity, risk,
                 task_type, becomes, brief_text, brief_file, context_text, context_file, analysis_text, analysis_file, force, outcome, outcome_file, reason, reason_file,
                 notes_text, notes_file, justification, allow_paths,
                 keep_status, clear_fields, duplicates_ids, supersedes_ids,
-                release_id, no_release):
+                release_id, no_release, delivery, pr_url, waiting_on,
+                denial_text, denial_file):
     """Update fields on one or more tasks.
 
     --title: at most 60 characters. --description: at most 256, one line,
@@ -3913,6 +4009,7 @@ def task_update(item_ids, status, title, description, description_file, plan_tex
         "outcome": _resolve_content_flag(outcome, outcome_file, "outcome", allow_paths, clearable=True),
         "reason": _resolve_content_flag(reason, reason_file, "reason", allow_paths, clearable=True),
         "notes": _resolve_content_flag(notes_text, notes_file, "notes", allow_paths, clearable=True),
+        "denial": _resolve_content_flag(denial_text, denial_file, "denial", allow_paths, clearable=True),
     })
     description = resolved["description"]
     justification = resolved["justification"]
@@ -3923,6 +4020,7 @@ def task_update(item_ids, status, title, description, description_file, plan_tex
     outcome = resolved["outcome"]
     reason = resolved["reason"]
     notes_text = resolved["notes"]
+    denial_text = resolved["denial"]
     # E-1185: relation flags are a change on their own. `update_plan` refuses an
     # edit that names no field ("Nothing to update"), which is still right when
     # nothing at all was passed — so it is skipped, not weakened, when the only
@@ -3930,7 +4028,7 @@ def task_update(item_ids, status, title, description, description_file, plan_tex
     edits_a_field = any(v is not None for v in (
         status, title, description, plan_text, parent, phase, complexity, risk, task_type,
         becomes, brief_text, context_text, analysis_text, outcome, reason, notes_text,
-        justification, release_id,
+        justification, release_id, delivery, pr_url, waiting_on, denial_text,
     )) or no_release
     relations_only = not edits_a_field and (duplicates_ids or supersedes_ids or items_file)
     if items_file:
@@ -3953,7 +4051,9 @@ def task_update(item_ids, status, title, description, description_file, plan_tex
                         outcome=outcome, force=force,
                         justification=justification, keep_status=keep_status,
                         reason=reason, notes=notes_text,
-                        release=release_id, no_release=no_release)
+                        release=release_id, no_release=no_release,
+                        delivery=delivery, pr_url=pr_url, waiting_on=waiting_on,
+                        denial=denial_text)
         for tid in duplicates_ids:
             link_tasks(item_id, tid, "duplicates")
         for tid in supersedes_ids:
@@ -4552,7 +4652,7 @@ def task_reopen(item_id, by):
                    "conflicts_with, ships_in, ships, implements, implemented_by, "
                    "supersedes, superseded_by, duplicates, duplicated_by, "
                    "documents, documented_by, "
-                   "cleans_up, cleaned_up_by, relates_to; "
+                   "cleans_up, cleaned_up_by, split_from, split_into, relates_to; "
                    "task→decision: implements, cleans_up, documents, relates_to)")
 def task_link(source_id, target, dep_type):
     """Create a typed relation from a task to a task or decision."""
@@ -5372,6 +5472,25 @@ def worktree_land(task_id, dry_run, record_only, sha, at, keep_status):
     from endless.worktree_cmd import land_worktree
     land_worktree(task_id, dry_run, record_only=record_only, sha=sha, at=at,
                   keep_status=keep_status)
+
+
+@worktree_cmd.command("push")
+@click.argument("task_id")
+@click.option("--yes", is_flag=True,
+              help="Push and open the pull request without asking to confirm the draft")
+def worktree_push(task_id, yes):
+    """Submit a task's work as a pull request: the land of a pr or upstream task.
+
+    The user's command. A task whose delivery submits its work outside Endless
+    (pr, upstream) is pushed instead of landed, from `unlanded` only — after a
+    passing `endless task verify` you ran yourself. The branch is pushed as it
+    is, never forced; the first push opens the pull request through `gh` after
+    you confirm its title and body, and a later push appends to it. The task
+    then waits in `awaiting` until `endless pr sync` records a merge, a close
+    or a review asking for changes. See `endless guide orchestration`.
+    """
+    from endless.pr_cmd import push_worktree
+    push_worktree(task_id, yes=yes)
 
 
 @worktree_cmd.command("diagnose")

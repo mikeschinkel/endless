@@ -198,12 +198,12 @@ func SubjectOf(tt tasktype.TaskType) Subject {
 }
 
 // String names the subject for messages: the type, and its delivery when it
-// is not the type's default ("todo with delivery pr").
+// is not the type's default ("todo (delivery pr)").
 func (s Subject) String() string {
 	if s.Delivery == 0 || s.Delivery == s.Type.Props().DefaultDelivery {
 		return s.Type.String()
 	}
-	return s.Type.String() + " with delivery " + s.Delivery.String()
+	return s.Type.String() + " (delivery " + s.Delivery.String() + ")"
 }
 
 // transitionGroup is one readable band of the table. The bands, in order, ARE

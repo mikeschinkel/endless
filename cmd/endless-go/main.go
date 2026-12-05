@@ -24,6 +24,8 @@
 //	endless-go markdown      render
 //	endless-go task-status   groups|get|has|sql-list|rank|label|glyph  (the status vocabulary; no DB)
 //	endless-go task-type     slugs|properties|get|has|with|sql-list  (what each task type declares; no DB)
+//	endless-go delivery      slugs|properties|get|with  (what each delivery declares; no DB)
+//	endless-go pr            rows|status|task|view|create  (pull requests across projects; gh)
 //	endless-go task-content  names  (the task content-kind vocabulary; no DB)
 //	endless-go session-state groups|get|has|sql-list|rank|label|glyph  (the session state vocabulary; no DB)
 //	endless-go jobs          list|run|retry   (E-698 fire-once background job runner)
@@ -44,7 +46,7 @@
 //   - project-status, project-window → the same rule and the same reason, for
 //     the same single-database join; the headless escape is --project-id and the
 //     decision lives in projectstatuscmd.resolveProject (E-1976).
-//   - event, correct, session-query, worktree → ConsumeDBFlags (E-1429/E-1668), and
+//   - event, correct, session-query, worktree, pr → ConsumeDBFlags (E-1429/E-1668), and
 //     nothing else: inside a self-dev worktree they are REFUSED without a flag.
 //   - sandbox → no DB-context init (sandbox seed resolves the main database it
 //     reads and the sandbox it writes itself).
@@ -65,6 +67,7 @@ import (
 
 	"github.com/mikeschinkel/endless/internal/claimhandoffcmd"
 	"github.com/mikeschinkel/endless/internal/correctcmd"
+	"github.com/mikeschinkel/endless/internal/deliverycmd"
 	"github.com/mikeschinkel/endless/internal/errorscmd"
 	"github.com/mikeschinkel/endless/internal/eventcmd"
 	"github.com/mikeschinkel/endless/internal/events"
@@ -78,12 +81,14 @@ import (
 	"github.com/mikeschinkel/endless/internal/monitorvis"
 	"github.com/mikeschinkel/endless/internal/outages"
 	"github.com/mikeschinkel/endless/internal/outputstylecmd"
+	"github.com/mikeschinkel/endless/internal/prcmd"
 	"github.com/mikeschinkel/endless/internal/projectcmd"
 	"github.com/mikeschinkel/endless/internal/projectstatuscmd"
 	"github.com/mikeschinkel/endless/internal/refusal"
 	"github.com/mikeschinkel/endless/internal/resumewindowscmd"
 	"github.com/mikeschinkel/endless/internal/sandboxcmd"
 	"github.com/mikeschinkel/endless/internal/sessionmonitorcmd"
+	"github.com/mikeschinkel/endless/internal/sessionmsg"
 	"github.com/mikeschinkel/endless/internal/sessionprimecmd"
 	"github.com/mikeschinkel/endless/internal/sessionquerycmd"
 	"github.com/mikeschinkel/endless/internal/sessionstatecmd"
@@ -91,7 +96,6 @@ import (
 	"github.com/mikeschinkel/endless/internal/settings"
 	"github.com/mikeschinkel/endless/internal/settingscmd"
 	"github.com/mikeschinkel/endless/internal/shippedcmd"
-	"github.com/mikeschinkel/endless/internal/sessionmsg"
 	"github.com/mikeschinkel/endless/internal/spawnlaunchcmd"
 	"github.com/mikeschinkel/endless/internal/taskcontentcmd"
 	"github.com/mikeschinkel/endless/internal/taskstatuscmd"
@@ -305,6 +309,10 @@ func main() {
 		taskstatuscmd.Run(rest)
 	case "task-type":
 		tasktypecmd.Run(rest)
+	case "delivery":
+		deliverycmd.Run(rest)
+	case "pr":
+		prcmd.Run(rest)
 	case "task-content":
 		taskcontentcmd.Run(rest)
 	case "session-state":
@@ -441,6 +449,8 @@ func usageText() string {
 	fmt.Fprintln(w, "  markdown       render (markdown → colorized ANSI)")
 	fmt.Fprintln(w, "  task-status    groups|get|has|sql-list|rank|label|glyph  (the task status vocabulary)")
 	fmt.Fprintln(w, "  task-type      slugs|properties|get|has|with|sql-list  (what each task type declares)")
+	fmt.Fprintln(w, "  delivery       slugs|properties|get|with  (what each delivery declares)")
+	fmt.Fprintln(w, "  pr             rows|status|task|view|create  (pull requests across projects)")
 	fmt.Fprintln(w, "  task-content   names  (the task content-kind vocabulary)")
 	fmt.Fprintln(w, "  session-state  groups|get|has|sql-list|rank|label|glyph  (the session state vocabulary)")
 	fmt.Fprintln(w, "  session-prime  mark the calling Claude session primed (the end of a read-in)")

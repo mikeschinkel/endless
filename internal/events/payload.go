@@ -98,7 +98,7 @@ func ValidateDelivery(tt, becomes tasktype.TaskType, d delivery.Delivery) error 
 	}
 	return refusal.NoReport(
 		fmt.Sprintf("a %s task cannot have delivery %s: it allows %s", of, d, delivery.Join(set)),
-		"Name one of those deliveries with --delivery, or clear it with --delivery \"\"",
+		"Pass one of those to --delivery, or let the task inherit one (leave --delivery off task add; --delivery inherit on task update)",
 	)
 }
 

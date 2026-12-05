@@ -304,6 +304,18 @@ def require_landable(task_num: int, worktree: Path) -> dict:
             f"{task_id}` — rather than land it",
         )
 
+    # E-2787: a delivery that submits the work outside Endless does not land;
+    # `worktree push` submits it instead.
+    if not state.get("merges_locally", True):
+        raise agent_help.report(
+            f"{task_id}'s delivery is {state['delivery']}: its work is "
+            f"submitted to someone outside Endless, who merges it, so it does "
+            f"not land here. Nothing was landed.",
+            f"whether to submit it with `endless worktree push {task_id}`, or "
+            f"to change its delivery with `endless task update {task_id} "
+            f"--delivery land`",
+        )
+
     gated = state["requires_verify_suite"] or (
         state["unlanded_lane"] and has_suite(worktree, task_num))
     if not gated or state["status"] == UNLANDED:
@@ -327,6 +339,64 @@ def require_landable(task_num: int, worktree: Path) -> dict:
         f"was landed.",
         remedy,
     )
+
+
+def require_pushable(task_num: int) -> dict:
+    """Refuse a `worktree push` the task's delivery and status do not allow;
+    return its state (E-2787).
+
+    Only a delivery that submits the work outside Endless is pushed; one that
+    merges locally lands instead. A task whose receiver does not use Endless
+    needs a clean branch, which Endless cannot build yet. And a push needs the
+    user's own passing verify at the branch's current code, exactly as a land
+    does: the task must be `unlanded`.
+    """
+    task_id = f"E-{task_num}"
+    reset = reconcile(task_num)
+    states = verify_states(task_num)
+    if not states:
+        raise agent_help.no_report(
+            f"No task {task_id} was found, so nothing was pushed.",
+            "Check the task id and retry",
+        )
+    state = states[0]
+    if state.get("merges_locally"):
+        raise agent_help.report(
+            f"{task_id}'s delivery is {state['delivery']}: its work merges "
+            f"into this project, so it lands rather than being pushed. Nothing "
+            f"was pushed.",
+            f"whether to land it with `endless worktree land {task_id}`, or to "
+            f"change its delivery with `endless task update {task_id} "
+            f"--delivery pr`",
+        )
+    if not state.get("submits_externally"):
+        raise agent_help.report(
+            f"{task_id}'s delivery is {state['delivery']}: there is nothing to "
+            f"submit. Nothing was pushed.",
+            f"whether {task_id} should have a delivery that submits its work, "
+            f"such as `--delivery pr`",
+        )
+    if state.get("needs_clean_branch"):
+        raise agent_help.report(
+            f"{task_id} goes to people who do not use Endless (delivery "
+            f"{state['delivery']}), so it must be submitted on a clean branch "
+            f"free of Endless's files and ids, and Endless cannot build one "
+            f"yet (E-2789). Nothing was pushed.",
+            f"whether the receiver does use Endless after all — set "
+            f"`receiver_uses_endless` to \"on\" in the project's "
+            f".endless/config.json — or to wait for clean-branch support",
+        )
+    if state["status"] != UNLANDED:
+        why = (f" It was `unlanded` until just now: {reset[0]['stale_reason']}."
+               if reset else "")
+        raise agent_help.report(
+            f"{task_id} is {state['status']}, not unlanded: a push needs a "
+            f"passing `endless task verify` that you ran yourself, at the "
+            f"branch's current code.{why} Nothing was pushed.",
+            f"running `endless task verify {task_id}` yourself, then pushing "
+            f"again",
+        )
+    return state
 
 
 def open_post_land(task_num: int,
