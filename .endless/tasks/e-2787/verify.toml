@@ -1,0 +1,68 @@
+# ── DO NOT EDIT ─────────────────────────────────────────────────────
+# This suite belongs to E-2787 and records what was true when E-2787
+# landed. Edit it only if you ARE E-2787. If your change breaks a check
+# here, leave it alone — see .endless/tasks/CLAUDE.md.
+#
+# E-2787: a delivery attribute (land, pr, upstream, outcome) as its own
+# axis, the awaiting and merged statuses, worktree push, and the pr commands.
+
+schema = 1
+task   = "E-2787"
+
+# Native tests first, fail-fast.
+[[check]]
+name   = "Go: deliveries, their resolution, the status edges they gate, the forge wrapper and the pr view"
+runner = "gotest"
+paths  = ["./internal/delivery/", "./internal/taskdelivery/", "./internal/tasktype/",
+          "./internal/taskstatus/", "./internal/forge/", "./internal/prcmd/",
+          "./internal/taskrow/", "./internal/sessionstatuscmd/", "./internal/taskcontent/",
+          "./internal/schema/...", "./cmd/endless-migrate/"]
+
+[[check]]
+name   = "Go: status validation and event replay with deliveries"
+runner = "gotest"
+paths  = ["./internal/events/", "./internal/worktreecmd/"]
+
+[[check]]
+name   = "Python: filing, resolution, lifecycle, land and push gates, splits, pr sync decisions"
+runner = "pytest/uv"
+paths  = ["tests/test_delivery.py", "tests/test_task_content.py", "tests/test_unlanded.py",
+          "tests/test_status_lifecycle_sync.py"]
+
+# Contract tests by name, so deleting one cannot turn the suite green by absence.
+[[check]]
+name     = "P1/P3: the delivery table and each type's allowed deliveries are pinned"
+sh       = "go test ./internal/delivery/ ./internal/tasktype/ -run '^(TestTable|TestDeliveriesTable|TestPlanDeliveriesAreItsTargets)$' -v 2>&1"
+contains = "--- PASS: TestPlanDeliveriesAreItsTargets"
+
+[[check]]
+name     = "P4: no code branches on a delivery's name"
+sh       = "go test ./internal/delivery/ -run '^(TestNoDeliveryNameBranches|TestDeliveryViolations_Catches)$' -v 2>&1"
+contains = "--- PASS: TestNoDeliveryNameBranches"
+
+[[check]]
+name     = "P11: awaiting and merged are reachable only for a delivery that submits"
+sh       = "go test ./internal/taskstatus/ -run '^TestDeliveryEdges$' -v 2>&1"
+contains = "--- PASS: TestDeliveryEdges"
+
+[[check]]
+name     = "P6/P33: resolution from a real row and config file"
+sh       = "go test ./internal/taskdelivery/ -run '^TestForTask$' -v 2>&1"
+contains = "--- PASS: TestForTask"
+
+[[check]]
+name     = "P26: an awaiting row dims unless something depends on it"
+sh       = "go test ./internal/sessionstatuscmd/ -run '^TestColorize_DimsNonActionableRows$' -v 2>&1"
+contains = "awaiting_row_something_depends_on_is_bright"
+
+[[check]]
+name = "P10: the lifecycle diagram carries both new statuses"
+sh   = "grep -q 'unlanded --> awaiting' docs/status-lifecycle.mmd && grep -q 'awaiting --> merged' docs/status-lifecycle.mmd"
+
+[[check]]
+name = "P28: the guide documents delivery, the statuses, worktree push and the pr commands"
+sh   = "grep -q '## Delivery: where finished work goes' docs/guide/tasks.md && grep -q '| `awaiting`' docs/guide/index.md && grep -q '| `merged`' docs/guide/index.md && grep -q 'endless worktree push' docs/guide/orchestration.md && grep -q 'endless pr sync' docs/guide/appendix-a.md"
+
+[[check]]
+name = "P27: no new Python module reads SQLite"
+sh   = "! grep -nE 'import sqlite3|from endless import .*\\bdb\\b|endless\\.db' src/endless/pr_cmd.py src/endless/deliveries.py"
