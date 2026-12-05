@@ -105,7 +105,7 @@ statement = "worktree push refuses an upstream task and names E-2789"
 [[item]]
 id = "P19"
 kind = "deliverable"
-statement = "tasks.waiting_on holds forge logins or free text, and task update --waiting-on sets it by hand"
+statement = "tasks.waiting_on holds entries that are forge logins, the role maintainers (whoever can merge into the PR's base repository), or free text, and task update --waiting-on sets it by hand"
 
 [[item]]
 id = "P20"
