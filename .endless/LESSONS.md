@@ -8361,3 +8361,7 @@ While planning E-2787 (delivery attribute: land, pr, upstream), I decided withou
 ### [2026-12-05] A PR's approver is often unknown upstream; waiting_on needs a maintainer role
 While planning E-2787, I designed waiting_on to hold forge logins filled from a PR's requested reviewers. Mike pointed out that for an upstream PR it is often unclear who will approve it, so there needs to be a way to say it waits on a maintainer of the repository rather than a named person. Scope: waiting_on in E-2787.
 - **Project**: endless
+
+### [2026-12-05] Clean-branch need depends on whether the receiver uses Endless, not on the delivery
+While planning E-2787, I made needs_clean_branch a fixed property of each delivery (pr no, upstream yes). Mike pointed out that a pr may need a clean branch too: a contractor (like him) at a big company with heavy tool-adoption inertia wants to use Endless, but the team won't or can't adopt it. So whether a submission must be free of Endless depends on whether the people who merge it use Endless. Scope: the delivery design in E-2787.
+- **Project**: endless
