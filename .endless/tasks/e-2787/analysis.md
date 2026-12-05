@@ -36,6 +36,15 @@ fix is still a bugfix.
   decides whether a task waits on them. Mike raised the team case: a task one
   person files can be waiting on a teammate, so a status alone can't say "you".
   A general model of people in Endless is a separate brainstorm, E-2795.
+- **Q8, added: `waiting_on` can name the role `maintainers`.** Mike pointed
+  out that upstream it is often unclear who will approve a PR, so there is
+  no login to name. The role means whoever can merge into the PR's base
+  repository. A viewer matches it when the forge says they can push there.
+  It is set when a PR has no requested reviewers. Rejected alternatives:
+  - listing the repository's collaborators: the forge only lets people
+    with access list them, which an upstream contributor usually lacks
+  - guessing reviewers from CODEOWNERS: many repositories have no CODEOWNERS
+    file, and it would be a guess presented as a fact
 
 ## Decided without asking
 
