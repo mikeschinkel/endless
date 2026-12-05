@@ -1,0 +1,1 @@
+Construct, never subtract: the clean branch starts at main (which mirrors upstream), so nothing Endless-shaped is in its ancestry. It is long-lived: each review iteration appends new clean commits rather than rebuilding and force-pushing, unless the maintainer's profile says otherwise. Commit messages, branch name and sign-off follow the profile.
