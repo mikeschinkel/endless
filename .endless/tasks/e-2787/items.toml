@@ -100,7 +100,7 @@ statement = "A later worktree push appends commits to the same branch and PR wit
 [[item]]
 id = "P18"
 kind = "deliverable"
-statement = "worktree push refuses an upstream task and names E-2789"
+statement = "worktree push refuses a task that needs a clean branch (its delivery submits externally and its resolved receiver_uses_endless is false), whatever its delivery, and names E-2789"
 
 [[item]]
 id = "P19"
