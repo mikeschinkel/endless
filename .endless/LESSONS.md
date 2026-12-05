@@ -8365,3 +8365,7 @@ While planning E-2787, I designed waiting_on to hold forge logins filled from a 
 ### [2026-12-05] Clean-branch need depends on whether the receiver uses Endless, not on the delivery
 While planning E-2787, I made needs_clean_branch a fixed property of each delivery (pr no, upstream yes). Mike pointed out that a pr may need a clean branch too: a contractor (like him) at a big company with heavy tool-adoption inertia wants to use Endless, but the team won't or can't adopt it. So whether a submission must be free of Endless depends on whether the people who merge it use Endless. Scope: the delivery design in E-2787.
 - **Project**: endless
+
+### [2026-12-05] Solve a design gap instead of refusing the case
+While re-planning E-2756 (remote verify over SSH) after E-2755 made the Windows host cmd.exe with no POSIX sh, I listed as 'decided without asking' that a suite with setup/teardown is refused on a host without sh, and that an [env] value referencing a variable is refused. Mike asked why not ps_setup/ps_teardown, and said the env refusal felt like punting because it seemed harder. He was right: the env case has a simple exact fix (expand against the host's environment, fetched once), and setup/teardown can take PowerShell forms. In planning, when a case looks hard, design the solution or put the tradeoff to Mike as a question; don't decide a refusal on his behalf and file it under decided-without-asking.
+- **Project**: endless
