@@ -12,10 +12,10 @@ session/worktree context. The Go runner stays a pure function of a task id and
 a working directory, so nothing about sessions, worktrees or projects has to
 exist inside it.
 
-So is git (E-2243). Every PASSING run is recorded: its CTRF report is moved out
-of the runner's cache onto the main checkout, as
-`.endless/tasks/e-NNNN/verify-<UTC timestamp>-<short sha>.ctrf.json`, and
-committed there by `endless-go event commit-verify-report`. For the SHA in that
+So is git (E-2243). Every PASSING run is recorded: its CTRF report is taken from
+the runner's cache and committed on the project's default branch, as
+`.endless/tasks/e-NNNN/verify-<UTC timestamp>-<short sha>.ctrf.json`, by
+`endless-go event commit-verify-report`. For the SHA in that
 name to be exactly the code the suite tested, a run is refused before anything
 executes while the tree it would test has uncommitted changes. The runner
 itself never learns any of this, so it stays extractable as a standalone tool.
@@ -35,7 +35,6 @@ a pass on every target moves the task to `unlanded`, a failing target sends an
 import json
 import os
 import re
-import shutil
 import subprocess
 import tempfile
 from pathlib import Path
@@ -246,14 +245,14 @@ def _head_sha(tree: Path, short: bool = True) -> str:
 
 def _record_passing_run(binary: str, task_id: str, task_num: int, sha: str,
                         tree: Path, verdict: dict | None = None) -> None:
-    """Move a passing run's reports onto main, commit them, clear the cache.
+    """Commit a passing run's reports on the default branch, clear the cache.
 
     One report per target the run executed (E-2756), as the verdict names
-    them; without a verdict, the newest report in the cache. MOVED, never
-    copied: once the task passes, nothing of its runs is left in the cache. Its
-    earlier failed reports go too — they mattered only until now. If a move or
-    a commit fails, the suite's pass is not enough: the command fails, naming
-    where the report now sits, and the failed reports are left in place.
+    them; without a verdict, the newest report in the cache. Once the task
+    passes, nothing of its runs is left in the cache: each report is committed
+    and its earlier failed reports go too — they mattered only until now. If a
+    commit fails, the suite's pass is not enough: the command fails, naming
+    where the report still sits, and the cache is left in place.
     """
     report_dir = _report_dir(binary, task_id)
     reports = [Path(t["report"]) for t in (verdict or {}).get("targets") or []
@@ -300,27 +299,20 @@ def _record_report(binary: str, task_id: str, task_num: int, sha: str,
     rel = f".endless/tasks/e-{task_num}/{_recorded_name(stem, sha)}"
     dest = main / rel
 
-    try:
-        dest.parent.mkdir(parents=True, exist_ok=True)
-        shutil.move(str(newest), str(dest))
-    except OSError as e:
-        raise agent_help.report(
-            f"{task_id}'s suite passed, but its report could not be moved onto "
-            f"main: {e}. The report is still at {_display_path(str(newest))}.",
-            "how to make the main checkout writable so the passing run can be "
-            "recorded",
-        )
-
+    # Recorded straight from the cache (E-2684): endless-go commits it on the
+    # default branch, writing it into the main checkout only when that checkout
+    # is on the default branch. Moving it into the checkout first would put it
+    # on whatever branch the checkout holds.
     res = subprocess.run(
         [binary, "event", "commit-verify-report", "--project-root", str(main),
-         "--path", rel, "--task", task_id],
+         "--path", rel, "--from", str(newest), "--task", task_id],
         capture_output=True, text=True,
     )
     if res.returncode != 0:
         raise agent_help.report(
             f"{task_id}'s suite passed, but its report could not be committed "
-            f"on main, so the run is not recorded. The report is at "
-            f"{_display_path(str(dest))}, uncommitted.",
+            f"on the default branch, so the run is not recorded. The report is "
+            f"still at {_display_path(str(newest))}.",
             "how to clear the git failure on the main checkout so the passing "
             "run can be committed",
             detail=(res.stderr or res.stdout).strip(),

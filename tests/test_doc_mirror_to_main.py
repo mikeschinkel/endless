@@ -31,17 +31,6 @@ def _add_minimal_task(title: str = "Refactor the cache layer") -> int:
     return cur.lastrowid
 
 
-def _no_commit(monkeypatch):
-    """Stub out the endless-go commit shellout, leaving the file write alone.
-
-    Replaces the module's own reference to `shutil`, never `shutil.which`
-    itself: patching the attribute on the real module would make every OTHER
-    lookup of `endless-go` in the process fail too, which is a different test.
-    """
-    monkeypatch.setattr(
-        doc_mirror, "shutil", types.SimpleNamespace(which=lambda _b: None))
-
-
 # ─── helpers ──────────────────────────────────────────────────────────────────
 
 
@@ -86,7 +75,6 @@ def test_legacy_paths_are_still_recognized():
 
 def test_update_plan_does_not_create_worktree(tmp_path, seeded_project_at_cwd,
                                               monkeypatch):
-    _no_commit(monkeypatch)
     tid = _add_minimal_task()
 
     task_cmd.update_plan(tid, plan="# plan\nbody\n")
@@ -101,7 +89,6 @@ def test_update_plan_does_not_create_worktree(tmp_path, seeded_project_at_cwd,
 
 def test_add_plan_does_not_create_worktree(tmp_path, seeded_project_at_cwd,
                                            monkeypatch):
-    _no_commit(monkeypatch)
     item_id = task_cmd.add_item(title="Refactor the buffer", plan="# from add\nbody\n")
 
     assert task_cmd._worktree_for_task(item_id) is None
@@ -116,7 +103,6 @@ def test_add_plan_does_not_create_worktree(tmp_path, seeded_project_at_cwd,
 
 
 def test_update_plan_writes_the_mirror_on_main(seeded_project_at_cwd, monkeypatch):
-    _no_commit(monkeypatch)
     tid = _add_minimal_task()
 
     task_cmd.update_plan(tid, plan="# v2\n")
@@ -126,7 +112,6 @@ def test_update_plan_writes_the_mirror_on_main(seeded_project_at_cwd, monkeypatc
 
 
 def test_update_outcome_writes_the_mirror_on_main(seeded_project_at_cwd, monkeypatch):
-    _no_commit(monkeypatch)
     tid = _add_minimal_task()
 
     task_cmd.update_plan(tid, outcome="Shipped the cache layer.\n")
@@ -136,7 +121,6 @@ def test_update_outcome_writes_the_mirror_on_main(seeded_project_at_cwd, monkeyp
 
 
 def test_update_analysis_writes_the_mirror_on_main(seeded_project_at_cwd, monkeypatch):
-    _no_commit(monkeypatch)
     tid = _add_minimal_task()
 
     task_cmd.update_plan(tid, analysis="# Analysis\nTradeoffs...\n")
@@ -147,7 +131,6 @@ def test_update_analysis_writes_the_mirror_on_main(seeded_project_at_cwd, monkey
 
 def test_status_verb_outcome_also_lands_on_main(seeded_project_at_cwd, monkeypatch):
     """An outcome supplied to a status verb mirrors by the same route."""
-    _no_commit(monkeypatch)
     tid = _add_minimal_task()
 
     task_cmd.complete_item(tid, outcome="Verified end to end.\n")
@@ -159,7 +142,6 @@ def test_status_verb_outcome_also_lands_on_main(seeded_project_at_cwd, monkeypat
 def test_nothing_is_written_into_the_worktree(tmp_path, seeded_project_at_cwd,
                                               monkeypatch):
     """The regression this task exists to prevent: a mirror on a task branch."""
-    _no_commit(monkeypatch)
     tid = _add_minimal_task()
     fake_wt = tmp_path / "wt"
     fake_wt.mkdir()
@@ -179,27 +161,33 @@ def test_first_write_says_add_and_later_writes_say_update(
     """Two subjects, not one: the first commit for a mirror is distinguishable
     from every later one, and identical subjects are what let a re-commit amend
     rather than pile up."""
-    calls = []
+    import json
+    from endless import main_commit
+    requests = []
 
     def _fake_run(argv, **kwargs):
-        calls.append(argv)
+        requests.append(json.loads(kwargs["input"]))
         return types.SimpleNamespace(returncode=0, stdout="", stderr="")
 
     monkeypatch.setattr(
-        doc_mirror, "shutil", types.SimpleNamespace(which=lambda _b: "/fake/endless-go"))
-    monkeypatch.setattr(doc_mirror, "subprocess", types.SimpleNamespace(run=_fake_run))
+        main_commit, "shutil", types.SimpleNamespace(which=lambda _b: "/fake/endless-go"))
+    monkeypatch.setattr(main_commit, "subprocess", types.SimpleNamespace(run=_fake_run))
 
     tid = _add_minimal_task()
     task_cmd.update_plan(tid, plan="# one\n")
+    # The fake wrote nothing, so the second write would still say "add";
+    # put the first where endless-go would have.
+    rel = f".endless/tasks/e-{tid}/plan.md"
+    (seeded_project_at_cwd / rel).parent.mkdir(parents=True, exist_ok=True)
+    (seeded_project_at_cwd / rel).write_text("# one\n")
     task_cmd.update_plan(tid, plan="# two\n")
 
-    subjects = [a[a.index("--subject") + 1] for a in calls if "--subject" in a]
-    assert subjects == [
+    assert [r["subject"] for r in requests] == [
         f"Endless: add plan for E-{tid}",
         f"Endless: update plan for E-{tid}",
     ]
-    paths = [a[a.index("--path") + 1] for a in calls if "--path" in a]
-    assert paths == [f".endless/tasks/e-{tid}/plan.md"] * 2
+    assert [[c["path"] for c in r["changes"]] for r in requests] == [[rel], [rel]]
+    assert all(r.get("doc_amend") for r in requests)
 
 
 def test_a_failed_commit_warns_and_keeps_the_file(seeded_project_at_cwd,
@@ -207,13 +195,12 @@ def test_a_failed_commit_warns_and_keeps_the_file(seeded_project_at_cwd,
     """The database write already happened and is authoritative; failing the
     command here would report failure for work that succeeded. The sweep
     repairs the commit later."""
-    monkeypatch.setattr(
-        doc_mirror, "shutil", types.SimpleNamespace(which=lambda _b: "/fake/endless-go"))
-    monkeypatch.setattr(
-        doc_mirror, "subprocess",
-        types.SimpleNamespace(run=lambda *a, **k: types.SimpleNamespace(
-            returncode=1, stdout="", stderr="index.lock exists\n")),
-    )
+    # A repository hook that refuses every commit: endless-go writes the
+    # mirror into the main checkout (it is on the default branch), then the
+    # commit fails.
+    hook = seeded_project_at_cwd / ".git" / "hooks" / "pre-commit"
+    hook.write_text("#!/bin/sh\necho refused >&2\nexit 1\n")
+    hook.chmod(0o755)
 
     tid = _add_minimal_task()
     task_cmd.update_plan(tid, plan="# body\n")
@@ -232,7 +219,6 @@ def test_sandbox_context_writes_nothing(seeded_project_at_cwd, monkeypatch):
     """A sandbox exists so a dev worktree cannot touch real state, and a file
     committed on the main checkout IS real state. The mirror follows the ledger,
     which skips its auto-commit under a sandbox for the same reason."""
-    _no_commit(monkeypatch)
     monkeypatch.setattr(config, "db_context_is_sandbox", lambda: True)
 
     tid = _add_minimal_task()
@@ -260,17 +246,8 @@ def test_worktree_birth_materializes_no_mirrors(seeded_project_at_cwd, monkeypat
     What must never come back is the second WRITER: a `task update` that puts a
     new commit on this branch.
     """
-    _no_commit(monkeypatch)
     tid = _add_minimal_task()
     task_cmd.update_plan(tid, plan="# a real plan\n")
-    # The stub above skipped the commit endless-go normally makes, and ED-1169's
-    # guard correctly refuses to claim over an uncommitted mirror. Commit it the
-    # way that guard recommends, so this test is about materialization.
-    rel = f".endless/tasks/e-{tid}/plan.md"
-    subprocess.run(["git", "-C", str(seeded_project_at_cwd), "add", rel], check=True)
-    subprocess.run(
-        ["git", "-C", str(seeded_project_at_cwd), "commit", "-q", "-m",
-         f"Endless: add plan for E-{tid}"], check=True)
 
     wt, created = worktree_cmd.create_task_worktree(tid, seeded_project_at_cwd)
 
@@ -298,7 +275,6 @@ def test_later_updates_add_no_commit_to_the_branch(seeded_project_at_cwd,
                                                    monkeypatch):
     """The regression that matters after the worktree exists: `task update`
     must write to main and leave the branch where it was."""
-    _no_commit(monkeypatch)
     tid = _add_minimal_task()
     wt, _ = worktree_cmd.create_task_worktree(tid, seeded_project_at_cwd)
     before = subprocess.run(
@@ -357,7 +333,6 @@ def test_cli_add_no_create_worktree_flag_removed(tmp_path, seeded_project_at_cwd
 
 def test_cli_update_plan_succeeds_without_worktree(tmp_path, seeded_project_at_cwd,
                                                    monkeypatch):
-    _no_commit(monkeypatch)
     tid = _add_minimal_task()
     plan_src = tmp_path / "plan.md"
     plan_src.write_text("# plan\n")

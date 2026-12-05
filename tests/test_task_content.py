@@ -27,12 +27,6 @@ def _add_task(title: str = "Refactor the cache layer", status: str = "ready") ->
     return cur.lastrowid
 
 
-def _no_commit(monkeypatch):
-    """Keep the mirror write, skip the endless-go commit shellout."""
-    monkeypatch.setattr(
-        doc_mirror, "shutil", types.SimpleNamespace(which=lambda _b: None))
-
-
 def _update(*args: str):
     result = CliRunner().invoke(main, ["task", "update", *args])
     assert result.exit_code == 0, result.output
@@ -70,7 +64,6 @@ def test_reason_and_notes_mirrors_are_recognized_and_verify_files_are_not():
 
 
 def test_update_reason_and_notes_flags_write_content_rows(seeded_project_at_cwd, monkeypatch):
-    _no_commit(monkeypatch)
     tid = _add_task()
     _update(f"E-{tid}", "--reason", "why it ended", "--notes", "a note")
     assert db.task_content(tid) == {"reason": "why it ended", "notes": "a note"}
@@ -81,7 +74,6 @@ def test_update_reason_and_notes_flags_write_content_rows(seeded_project_at_cwd,
 
 
 def test_clear_deletes_the_row(seeded_project_at_cwd, monkeypatch):
-    _no_commit(monkeypatch)
     tid = _add_task()
     _update(f"E-{tid}", "--reason", "why", "--plan", "a plan")
     _update(f"E-{tid}", "--clear", "reason")
@@ -94,7 +86,6 @@ def test_clear_deletes_the_row(seeded_project_at_cwd, monkeypatch):
 def test_status_obsolete_via_the_cli_stores_outcome_flag_as_reason(
     seeded_project_at_cwd, monkeypatch,
 ):
-    _no_commit(monkeypatch)
     tid = _add_task()
     _update(f"E-{tid}", "--status", "obsolete", "--outcome", "overtaken")
     assert db.task_content(tid) == {"reason": "overtaken"}

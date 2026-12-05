@@ -171,25 +171,19 @@ def test_verb_add_machine_only_no_commit(git_project_at_cwd):
     assert head_after == head_before
 
 
-def _patched_run_factory(real_run):
-    """Build a subprocess.run replacement that fails any `git commit ...`
-    call and delegates everything else to `real_run`. Captured outside the
-    monkeypatch to avoid recursing into ourselves."""
-    def fail_on_commit(args, **kwargs):
-        if isinstance(args, (list, tuple)) and "commit" in args:
-            return subprocess.CompletedProcess(
-                args=args, returncode=1, stdout="", stderr="forced failure\n",
-            )
-        return real_run(args, **kwargs)
-    return fail_on_commit
+def _refuse_commits(project) -> None:
+    """Make every commit in `project` fail. The verb commit happens inside
+    endless-go (E-2684), so the failure has to come from the repository
+    itself: a pre-commit hook that refuses."""
+    hook = project / ".git" / "hooks" / "pre-commit"
+    hook.write_text("#!/bin/sh\necho forced failure >&2\nexit 1\n")
+    hook.chmod(0o755)
 
 
 def test_verb_add_commit_failure_raises(git_project_at_cwd, monkeypatch):
     """When git commit fails, verb_cmd.add_verb raises ClickException
     and the file write persists on disk."""
-    monkeypatch.setattr(
-        subprocess, "run", _patched_run_factory(subprocess.run),
-    )
+    _refuse_commits(git_project_at_cwd)
 
     with pytest.raises(click.ClickException) as exc:
         verb_cmd.add_verb("ponder", "to deliberate over", machine_only=False)
@@ -207,7 +201,7 @@ def test_verb_add_commit_failure_raises(git_project_at_cwd, monkeypatch):
 def test_auto_register_propagates_commit_failure(git_project_at_cwd, monkeypatch):
     """A commit failure still stops the task add — but as a refusal, not a crash.
 
-    E-2159: `main_commit.commit_path` raises RuntimeError and this path caught
+    E-2159: the verb commit raises RuntimeError and this path caught
     only ValueError, so a failed verb commit reached the user as a Python
     traceback. It is now a classified refusal, and the summary has to say what
     the file system actually holds: the verb IS registered in verbs.jsonl and
@@ -219,9 +213,7 @@ def test_auto_register_propagates_commit_failure(git_project_at_cwd, monkeypatch
         task_cmd, "_check_verb_via_haiku",
         lambda _word: (True, "to chew over thoughtfully"),
     )
-    monkeypatch.setattr(
-        subprocess, "run", _patched_run_factory(subprocess.run),
-    )
+    _refuse_commits(git_project_at_cwd)
 
     from endless import agent_help
 

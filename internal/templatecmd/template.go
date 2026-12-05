@@ -23,11 +23,12 @@ import (
 	"fmt"
 	"io"
 	"os"
-	"os/exec"
 	"path/filepath"
 	"strings"
 	"text/template"
 
+	"github.com/mikeschinkel/endless/internal/events"
+	"github.com/mikeschinkel/endless/internal/maincheckout"
 	"github.com/mikeschinkel/endless/internal/monitor"
 	"github.com/mikeschinkel/endless/internal/refusal"
 )
@@ -157,12 +158,8 @@ func runRender(args []string, stdin io.Reader, stdout io.Writer) error {
 	// Consumer projects keep the write-on-read convenience and additionally
 	// auto-commit the materialized file so it is tracked and discoverable.
 	if !monitor.ProjectIsSelfDev(projectRoot) {
-		wrote, err := materializeIfMissing(projectRoot, name)
-		if err != nil {
+		if err := materialize(projectRoot, name); err != nil {
 			return err
-		}
-		if wrote {
-			commitMaterialized(projectRoot, name)
 		}
 	}
 
@@ -360,121 +357,71 @@ func unknownTemplateRefusal(name string) *refusal.Error {
 		Command("template render")
 }
 
-// materializeIfMissing writes the embedded template content to
-// <project_root>/.endless/templates/<name>.tmpl when that file does not
-// exist. Per-file: only the requested name is materialized; siblings are
-// untouched. Returns wrote=true only when it actually created the file, so
-// callers can auto-commit on first render and no-op on subsequent ones.
-func materializeIfMissing(projectRoot, name string) (wrote bool, err error) {
-	dst := filepath.Join(templatesSubdir(projectRoot), name+".tmpl")
-	if _, err := os.Stat(dst); err == nil {
-		return false, nil
-	}
+// materialize gives the project its own copy of the embedded template name,
+// once: at .endless/templates/<name>.tmpl, committed on the default branch.
+//
+// The copy belongs to the project, not to a task, so it is made in the MAIN
+// checkout even when the render runs from a task worktree (E-2684). Committing
+// it in the worktree put an Endless-written file on the task branch, where it
+// held an already-landed task unlanded until somebody reset the branch. The
+// render itself still reads the checkout it was run from (loadTemplate), which
+// falls back to the embedded copy wherever that checkout lacks the file — the
+// same text the project's copy starts as.
+//
+// A project that is not a git repository gets the file written in place and
+// nothing committed, as it always has. A commit that fails is reported and
+// skipped: the render does not depend on it.
+func materialize(projectRoot, name string) error {
+	rel := filepath.ToSlash(filepath.Join(".endless", "templates", name+".tmpl"))
 	data, err := embeddedContent(name)
 	if err != nil {
-		return false, err
+		return err
+	}
+	if st, err := os.Stat(projectRoot); err != nil || !st.IsDir() {
+		// A registered path that is gone: there is no project here to give a
+		// copy to, and creating its directory would invent one.
+		return nil
+	}
+	mainRoot, _, gerr := maincheckout.Of(projectRoot)
+	if gerr != nil {
+		// Not a git repository: nowhere to commit, so the write-on-read
+		// convenience is all there is.
+		return writeIfMissing(filepath.Join(projectRoot, filepath.FromSlash(rel)), data)
+	}
+	if _, err := os.Stat(filepath.Join(mainRoot, filepath.FromSlash(rel))); err == nil {
+		return nil
+	}
+	err = events.CommitChanges(mainRoot,
+		[]events.Change{{Path: rel, Op: events.ChangeReplace, Content: string(data)}},
+		events.CommitOptions{Subject: "Endless: materialize handoff template " + name})
+	if err != nil {
+		autoCommitSkipped(err).Print()
+	}
+	return nil
+}
+
+// writeIfMissing writes data to dst unless a file is already there.
+func writeIfMissing(dst string, data []byte) error {
+	if _, err := os.Stat(dst); err == nil {
+		return nil
 	}
 	if err := os.MkdirAll(filepath.Dir(dst), 0755); err != nil {
-		return false, err
+		return err
 	}
-	if err := os.WriteFile(dst, data, 0644); err != nil {
-		return false, err
-	}
-	return true, nil
-}
-
-// gitRedirectVars lists the env vars that override git's repo resolution.
-// They are stripped from the auto-commit subprocess env so `git -C
-// <projectRoot>` is authoritative and an inherited GIT_DIR (e.g. from a
-// caller running inside a worktree) cannot misroute the commit.
-var gitRedirectVars = []string{
-	"GIT_DIR",
-	"GIT_WORK_TREE",
-	"GIT_INDEX_FILE",
-	"GIT_OBJECT_DIRECTORY",
-	"GIT_COMMON_DIR",
-	"GIT_NAMESPACE",
-	"GIT_ALTERNATE_OBJECT_DIRECTORIES",
-}
-
-// commitMaterialized commits exactly the just-materialized template on
-// projectRoot's git repo (consumer projects only). Best-effort: when
-// projectRoot is not a git work tree, or any git step fails, it logs to
-// stderr and returns — a failed auto-commit must never fail the render.
-// It stages only the single pathspec (never `git add -A`) so unrelated
-// working-tree changes are untouched.
-func commitMaterialized(projectRoot, name string) {
-	relPath := filepath.Join(".endless", "templates", name+".tmpl")
-	if !isGitWorkTree(projectRoot) {
-		return
-	}
-	if err := runGit(projectRoot, "add", "--", relPath); err != nil {
-		autoCommitSkipped(err).Print()
-		return
-	}
-	msg := "Endless: materialize handoff template " + name
-	if err := runGit(projectRoot, "commit", "-m", msg, "--", relPath); err != nil {
-		autoCommitSkipped(err).Print()
-	}
+	return os.WriteFile(dst, data, 0644)
 }
 
 // autoCommitSkipped classifies a failed auto-commit of a just-materialized
 // template. The render already succeeded and its output is on stdout; all that
-// is left behind is an untracked (or staged-but-uncommitted) file in the user's
-// working tree, which nothing downstream waits on — so the agent carries on.
-// The guide, handoff and triage callers read stdout only on exit 0 and discard
-// this entirely; `endless internal template render` passes it through.
+// is left behind is at most an uncommitted file in the main checkout, which
+// nothing downstream waits on — so the agent carries on. The guide, handoff and
+// triage callers read stdout only on exit 0 and discard this entirely;
+// `endless internal template render` passes it through.
 func autoCommitSkipped(err error) *refusal.Error {
 	return refusal.NoReport(
 		fmt.Sprintf("endless-go template: auto-commit skipped: %v", err),
 		"Nothing is blocked: the template rendered, and the file can be committed by hand").
 		Command("template render")
-}
-
-// isGitWorkTree reports whether projectRoot is inside a git work tree.
-func isGitWorkTree(projectRoot string) bool {
-	cmd := exec.Command("git", "-C", projectRoot, "rev-parse", "--is-inside-work-tree")
-	cmd.Env = sanitizedGitEnv()
-	out, err := cmd.Output()
-	return err == nil && strings.TrimSpace(string(out)) == "true"
-}
-
-// runGit runs `git -C projectRoot <args>` with a sanitized env and returns
-// an error with stderr folded in on non-zero exit.
-func runGit(projectRoot string, args ...string) error {
-	full := append([]string{"-C", projectRoot}, args...)
-	cmd := exec.Command("git", full...)
-	cmd.Env = sanitizedGitEnv()
-	out, err := cmd.CombinedOutput()
-	if err != nil {
-		return fmt.Errorf("git %s: %w: %s",
-			strings.Join(args, " "), err, strings.TrimSpace(string(out)))
-	}
-	return nil
-}
-
-// sanitizedGitEnv returns os.Environ() with every variable in
-// gitRedirectVars stripped, so `git -C <projectRoot>` cannot be overridden
-// by an inherited GIT_DIR or sibling var pointing at another repo's gitdir.
-func sanitizedGitEnv() []string {
-	skip := make(map[string]struct{}, len(gitRedirectVars))
-	for _, k := range gitRedirectVars {
-		skip[k] = struct{}{}
-	}
-	env := os.Environ()
-	out := make([]string, 0, len(env))
-	for _, kv := range env {
-		eq := strings.IndexByte(kv, '=')
-		if eq <= 0 {
-			out = append(out, kv)
-			continue
-		}
-		if _, drop := skip[kv[:eq]]; drop {
-			continue
-		}
-		out = append(out, kv)
-	}
-	return out
 }
 
 // loadTemplate returns the template content honoring the lookup order:

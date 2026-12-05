@@ -2,7 +2,7 @@
 
 Printed alone, the 2026-11-26 failure that left ED-1679's mirror uncommitted
 on main left nothing to read when it blocked a land three days later. Each of
-commit_paths_on_main's three failure branches now records WARN-0039 with the
+commit_changes_on_main's three failure branches now records WARN-0039 with the
 underlying message as detail, and still warns.
 """
 
@@ -13,7 +13,7 @@ from pathlib import Path
 
 import pytest
 
-from endless import agent_help, doc_mirror
+from endless import agent_help, doc_mirror, main_commit
 
 PATH_ = ".endless/decisions/ED-1679.md"
 
@@ -36,39 +36,39 @@ def _fake_endless_go(bindir: Path, body: str) -> None:
 
 
 def test_missing_endless_go_is_recorded(tmp_path, monkeypatch, records, capsys):
-    monkeypatch.setattr(doc_mirror.shutil, "which", lambda name: None)
+    monkeypatch.setattr(main_commit.shutil, "which", lambda name: None)
 
-    doc_mirror.commit_paths_on_main(tmp_path, [PATH_], "s")
+    doc_mirror.commit_changes_on_main(tmp_path, [main_commit.replace(PATH_, "x\n")], "s")
 
     assert [r["code"] for r in records] == ["WARN-0039"]
     assert "endless-go not on PATH" in records[0]["summary"]
     assert PATH_ in records[0]["summary"]
-    assert "not committed" in capsys.readouterr().err
+    assert "not written" in capsys.readouterr().err
 
 
 def test_unstartable_endless_go_is_recorded(tmp_path, monkeypatch, records):
-    monkeypatch.setattr(doc_mirror.shutil, "which", lambda name: "/nonexistent/endless-go")
+    monkeypatch.setattr(main_commit.shutil, "which", lambda name: "/nonexistent/endless-go")
 
     def boom(*a, **kw):
         raise OSError("exec format error")
 
-    monkeypatch.setattr(doc_mirror.subprocess, "run", boom)
+    monkeypatch.setattr(main_commit.subprocess, "run", boom)
 
-    doc_mirror.commit_paths_on_main(tmp_path, [PATH_], "s")
+    doc_mirror.commit_changes_on_main(tmp_path, [main_commit.replace(PATH_, "x\n")], "s")
 
     assert [r["code"] for r in records] == ["WARN-0039"]
     assert "could not be started" in records[0]["summary"]
     assert records[0]["detail"] == "exec format error"
 
 
-def test_failing_commit_doc_is_recorded_with_its_message(tmp_path, monkeypatch, records):
+def test_failing_commit_is_recorded_with_its_message(tmp_path, monkeypatch, records):
     _fake_endless_go(tmp_path / "bin", "echo 'index.lock: File exists' >&2\nexit 1\n")
     monkeypatch.setenv("PATH", f"{tmp_path / 'bin'}{os.pathsep}{os.environ['PATH']}")
 
-    doc_mirror.commit_paths_on_main(tmp_path, [PATH_], "s")
+    doc_mirror.commit_changes_on_main(tmp_path, [main_commit.replace(PATH_, "x\n")], "s")
 
     assert [r["code"] for r in records] == ["WARN-0039"]
-    assert "commit-doc failed" in records[0]["summary"]
+    assert "commit-changes failed" in records[0]["summary"]
     assert records[0]["detail"] == "index.lock: File exists"
 
 
@@ -76,7 +76,7 @@ def test_a_successful_commit_records_nothing(tmp_path, monkeypatch, records):
     _fake_endless_go(tmp_path / "bin", "exit 0\n")
     monkeypatch.setenv("PATH", f"{tmp_path / 'bin'}{os.pathsep}{os.environ['PATH']}")
 
-    doc_mirror.commit_paths_on_main(tmp_path, [PATH_], "s")
+    doc_mirror.commit_changes_on_main(tmp_path, [main_commit.replace(PATH_, "x\n")], "s")
 
     assert records == []
 

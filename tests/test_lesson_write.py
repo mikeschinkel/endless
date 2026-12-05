@@ -165,17 +165,11 @@ def test_unregistered_directory_is_refused(isolated_env, monkeypatch, tmp_path):
 
 def test_commit_failure_keeps_the_append(git_project_at_cwd, monkeypatch):
     """An append-only record must not lose content to a git error: the lesson
-    stays on disk and the message says so."""
-    real_run = subprocess.run
-
-    def fail_on_commit(args, **kwargs):
-        if isinstance(args, (list, tuple)) and "commit" in args:
-            return subprocess.CompletedProcess(
-                args=args, returncode=1, stdout="", stderr="forced failure\n",
-            )
-        return real_run(args, **kwargs)
-
-    monkeypatch.setattr(subprocess, "run", fail_on_commit)
+    stays on disk and the message says so. The commit happens inside
+    endless-go, so the failure comes from the repository's own hook."""
+    hook = git_project_at_cwd / ".git" / "hooks" / "pre-commit"
+    hook.write_text("#!/bin/sh\necho forced failure >&2\nexit 1\n")
+    hook.chmod(0o755)
 
     with pytest.raises(click.ClickException) as exc:
         lesson_cmd.write_lesson("commit will fail", LESSON_TEXT)

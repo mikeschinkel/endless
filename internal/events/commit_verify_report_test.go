@@ -17,14 +17,12 @@ func TestCommitVerifyReport_EachRunIsANewCommit(t *testing.T) {
 	first := verifyReportDir + "verify-20261006T120000.000000Z-abc1234.ctrf.json"
 	second := verifyReportDir + "verify-20261006T120500.000000Z-def5678.ctrf.json"
 
-	writeAt(t, root, first, "{}\n")
-	if err := CommitVerifyReport(root, first, "E-42"); err != nil {
+	if err := CommitVerifyReport(root, first, "E-42", []byte("{}\n")); err != nil {
 		t.Fatalf("first CommitVerifyReport: %v", err)
 	}
 	firstSHA := mustGit(t, root, "rev-parse", "HEAD")
 
-	writeAt(t, root, second, "{}\n")
-	if err := CommitVerifyReport(root, second, "E-42"); err != nil {
+	if err := CommitVerifyReport(root, second, "E-42", []byte("{}\n")); err != nil {
 		t.Fatalf("second CommitVerifyReport: %v", err)
 	}
 
@@ -48,10 +46,9 @@ func TestCommitVerifyReport_RefusesALinkedWorktree(t *testing.T) {
 	root, _ := initRepo(t)
 	wt := addWorktree(t, root)
 	rel := verifyReportDir + "verify-20261006T120000.000000Z-abc1234.ctrf.json"
-	writeAt(t, wt, rel, "{}\n")
 	before := mustGit(t, wt, "rev-parse", "HEAD")
 
-	err := CommitVerifyReport(wt, rel, "E-42")
+	err := CommitVerifyReport(wt, rel, "E-42", []byte("{}\n"))
 	if err == nil {
 		t.Fatal("committed on a linked worktree; want a refusal")
 	}
@@ -69,8 +66,7 @@ func TestCommitVerifyReport_LeavesUnrelatedStagedWorkAlone(t *testing.T) {
 	mustGit(t, root, "add", "unrelated.txt")
 
 	rel := verifyReportDir + "verify-20261006T120000.000000Z-abc1234.ctrf.json"
-	writeAt(t, root, rel, "{}\n")
-	if err := CommitVerifyReport(root, rel, "E-42"); err != nil {
+	if err := CommitVerifyReport(root, rel, "E-42", []byte("{}\n")); err != nil {
 		t.Fatalf("CommitVerifyReport: %v", err)
 	}
 

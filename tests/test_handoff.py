@@ -9,6 +9,8 @@ project (one with a `.endless/` subdir) so the renderer can resolve a
 project context.
 """
 
+from pathlib import Path
+
 import pytest
 
 from endless import db
@@ -24,11 +26,14 @@ def chdir_to_handoff_project(tmp_path, monkeypatch):
 
 def _seed_project_and_parent(parent_id: int, child_count: int = 0) -> None:
     """Insert a project + parent task + N child tasks. Used to drive the
-    child_count lookup inside render_handoff."""
+    child_count lookup inside render_handoff. The project is the cwd's, so the
+    render — which runs for the spawned task's project (E-2684) — stays in the
+    test's tmp dir."""
     db.execute(
         "INSERT INTO projects (name, path, status, created_at, updated_at) "
-        "VALUES ('handoff-test', '/tmp/handoff-test', 'active', "
+        "VALUES ('handoff-test', ?, 'active', "
         "datetime('now'), datetime('now'))",
+        (str(Path.cwd()),),
     )
     pid = db.query("SELECT id FROM projects WHERE name = 'handoff-test'")[0]["id"]
     db.execute(
@@ -222,3 +227,28 @@ def test_render_handoff_includes_child_count_when_nonzero(count):
         assert f"This task has {count} children" in out
         assert "the `--all-fields` read includes them" in out
         assert "--children" not in out
+
+
+def test_render_handoff_renders_for_the_spawned_tasks_project(tmp_path):
+    """E-2684: spawning project B's task from project A renders B's handoff and
+    materializes nothing in A. Rendering by cwd used to read A's templates and
+    write any missing one into A."""
+    project_a = Path.cwd()  # the autouse fixture's project, standing in for A
+    project_b = tmp_path / "project-b"
+    (project_b / ".endless").mkdir(parents=True)
+    db.execute(
+        "INSERT INTO projects (name, path, status, created_at, updated_at) "
+        "VALUES ('project-b', ?, 'active', datetime('now'), datetime('now'))",
+        (str(project_b),),
+    )
+    pid = db.query("SELECT id FROM projects WHERE name = 'project-b'")[0]["id"]
+    db.execute(
+        "INSERT INTO tasks (id, project_id, title, status) VALUES (2684, ?, 't', 'ready')",
+        (pid,),
+    )
+
+    out = render_handoff(spawned_id=2684, title="t", task_type="todo")
+
+    assert "E-2684" in out
+    assert not (project_a / ".endless" / "templates").exists()
+    assert (project_b / ".endless" / "templates" / "handoff" / "todo.md.tmpl").is_file()

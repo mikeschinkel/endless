@@ -46,41 +46,66 @@ def test_sanitized_git_env_strips_redirect_vars(monkeypatch):
     assert env.get("HOME_E1309_PROBE") == "kept"
 
 
-def test_commit_path_commits_only_that_path(repo):
+def test_commit_changes_commits_only_that_path(repo):
     """Other dirt is left exactly as it was — staged stays staged."""
-    (repo / "tracked.txt").write_text("one\ntwo\n")
     (repo / "other.txt").write_text("user work in flight\n")
     _git(["add", "other.txt"], cwd=repo)
 
-    main_commit.commit_path(repo, "tracked.txt", "Endless: subject", "the body")
+    main_commit.commit_changes(
+        repo, [main_commit.replace("tracked.txt", "one\ntwo\n")],
+        "Endless: subject", "the body")
 
     assert _git(["log", "-1", "--format=%s"], cwd=repo) == "Endless: subject"
     assert _git(["log", "-1", "--format=%b"], cwd=repo).strip() == "the body"
     assert _git(["show", "--name-only", "--format=", "HEAD"], cwd=repo) == "tracked.txt"
     assert _git(["status", "--porcelain", "--", "other.txt"], cwd=repo).startswith("A ")
+    assert (repo / "tracked.txt").read_text() == "one\ntwo\n"
 
 
-def test_commit_path_adds_an_untracked_file(repo):
-    """`commit -o` alone fails with a pathspec error on a brand-new file; the
-    `git add` step is what makes the first-ever write committable."""
-    (repo / "brand-new.txt").write_text("first\n")
-
-    main_commit.commit_path(repo, "brand-new.txt", "Endless: new file")
+def test_commit_changes_adds_a_new_file(repo):
+    main_commit.commit_changes(
+        repo, [main_commit.replace("brand-new.txt", "first\n")], "Endless: new file")
 
     assert _git(["show", "--name-only", "--format=", "HEAD"], cwd=repo) == "brand-new.txt"
 
 
-def test_commit_path_omits_an_empty_body(repo):
-    (repo / "tracked.txt").write_text("changed\n")
-
-    main_commit.commit_path(repo, "tracked.txt", "Endless: no body", "   ")
+def test_commit_changes_omits_an_empty_body(repo):
+    main_commit.commit_changes(
+        repo, [main_commit.replace("tracked.txt", "changed\n")], "Endless: no body", "   ")
 
     assert _git(["log", "-1", "--format=%b"], cwd=repo).strip() == ""
 
 
-def test_commit_path_raises_on_git_failure(repo):
-    """Nothing staged for that path means nothing to commit — a git failure the
-    caller must surface rather than swallow."""
-    with pytest.raises(RuntimeError) as exc:
-        main_commit.commit_path(repo, "tracked.txt", "Endless: no change")
-    assert "git commit failed" in str(exc.value)
+def test_commit_changes_off_the_default_branch_lands_on_main(repo):
+    """E-2684: with the main checkout on another branch, the commit lands on
+    the default branch and the checkout is left as it was."""
+    _git(["checkout", "-q", "-b", "feature"], cwd=repo)
+    feature = _git(["rev-parse", "HEAD"], cwd=repo)
+
+    main_commit.commit_changes(
+        repo, [main_commit.append(".endless/LESSONS.md", "- one\n", header="# L\n")],
+        "lesson: one")
+
+    assert _git(["rev-parse", "HEAD"], cwd=repo) == feature
+    assert _git(["show", "main:.endless/LESSONS.md"], cwd=repo) == "# L\n- one"
+    assert not (repo / ".endless" / "LESSONS.md").exists()
+
+
+def test_commit_changes_raises_on_git_failure(repo):
+    """A git that refuses the commit is a failure the caller must surface."""
+    hook = repo / ".git" / "hooks" / "pre-commit"
+    hook.write_text("#!/bin/sh\necho refused >&2\nexit 1\n")
+    hook.chmod(0o755)
+    with pytest.raises(main_commit.CommitError) as exc:
+        main_commit.commit_changes(
+            repo, [main_commit.replace("tracked.txt", "x\n")], "Endless: refused")
+    assert exc.value.cause == "event commit-changes failed"
+    assert "refused" in str(exc.value)
+
+
+def test_main_commit_runs_no_git_commit_itself():
+    """P7: every commit goes through endless-go, so one implementation decides
+    the branch."""
+    import inspect
+    src = inspect.getsource(main_commit)
+    assert '"git"' not in src and "'git'" not in src

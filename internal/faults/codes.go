@@ -903,7 +903,7 @@ var (
 	// ErrCodeMirrorUncommitted covers a task or decision write whose database
 	// change succeeded and whose mirror file was written on main, but whose
 	// commit of that file failed (E-2703): endless-go missing, not started, or
-	// `event commit-doc` exiting non-zero.
+	// `event commit-changes` exiting non-zero.
 	//
 	// Warning: the database is authoritative and the file already says what it
 	// says. Only the commit is missing, and the doc-mirrors sweep commits a

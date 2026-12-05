@@ -22,16 +22,13 @@ them. The ledger entry — the authoritative half of the same write — has alwa
 been enforced onto main. The mirror now follows it there, at the same time.
 """
 
-import os
 import re
-import shutil
-import subprocess
 from dataclasses import dataclass
 from pathlib import Path
 
 import click
 
-from endless import agent_help
+from endless import agent_help, main_commit
 
 # internal/faults ErrCodeMirrorUncommitted (E-2703): a mirror written on main
 # whose commit failed.
@@ -146,145 +143,121 @@ def decision_doc_subject(action: str, decision_id: int) -> str:
 def write_to_main(
     main_root: Path, rel_path: str, content: str, subject: str, label: str,
     commit: bool = True,
-) -> Path | None:
-    """Write one mirror into the main checkout and commit it there.
+) -> main_commit.Change:
+    """Make one mirror hold `content` on the project's default branch.
 
-    Returns the written path, or None when there was nowhere to write.
+    Returns the change. The file is not written here (E-2684): endless-go
+    writes it into the main checkout and commits it when that checkout is on
+    the default branch, and commits it onto the default branch alone when the
+    checkout holds another branch, whose copy of the file is not the one to
+    change.
 
-    Best-effort on the COMMIT, never on the write: the database row was updated
-    before this was called and is authoritative, so failing the command here
-    would report failure for work that already succeeded (the reasoning E-1474
-    settled for `land`). A commit that does not happen is repaired by the
-    `doc-mirrors` sweep, which rewrites any mirror whose bytes differ from its
-    column.
+    Best-effort: the database row was updated before this was called and is
+    authoritative, so failing the command here would report failure for work
+    that already succeeded (the reasoning E-1474 settled for `land`). A mirror
+    that does not reach the default branch is repaired by the `doc-mirrors`
+    sweep, which rewrites any mirror whose bytes differ from its column.
 
-    `commit=False` leaves the file uncommitted, for a caller that commits many
-    as one (commit_paths_on_main).
+    `commit=False` only builds the change, for a caller that commits many as
+    one (commit_changes_on_main).
     """
-    target = main_root / rel_path
-    target.parent.mkdir(parents=True, exist_ok=True)
-    target.write_text(content)
-    click.echo(
-        click.style("✓", fg="green")
-        + f" Wrote {label} to {_display_path(target)}"
-    )
+    change = main_commit.replace(rel_path, content)
     if commit:
-        commit_on_main(main_root, rel_path, subject)
-    return target
+        if commit_changes_on_main(main_root, [change], subject):
+            click.echo(
+                click.style("✓", fg="green")
+                + f" Wrote {label} to {_display_path(main_root / rel_path)}"
+            )
+    return change
 
 
 def remove_from_main(
     main_root: Path, rel_path: str, subject: str, label: str,
     commit: bool = True,
-) -> Path | None:
-    """Remove one mirror from the main checkout and commit the removal there.
+) -> main_commit.Change | None:
+    """Remove one mirror from the project's default branch.
 
     The counterpart of write_to_main for content that no longer exists:
     task_content holds no empty rows, so an emptied content has nothing to
     mirror, and a file left behind would show text the database no longer has.
-    Returns the removed path, or None when there was no file. Best-effort on the
-    commit, for write_to_main's reason; `commit=False` as there.
+    Returns the change, or None when the main checkout has no such file.
+    Best-effort, for write_to_main's reason; `commit=False` as there.
     """
     target = main_root / rel_path
     if not target.exists():
         return None
-    target.unlink()
-    click.echo(
-        click.style("✓", fg="green")
-        + f" Removed {label} at {_display_path(target)}"
-    )
+    change = main_commit.delete(rel_path)
     if commit:
-        commit_on_main(main_root, rel_path, subject)
-    return target
+        if commit_changes_on_main(main_root, [change], subject):
+            click.echo(
+                click.style("✓", fg="green")
+                + f" Removed {label} at {_display_path(target)}"
+            )
+    return change
 
 
-def commit_on_main(project_root: Path, rel_path: str, subject: str) -> None:
-    """Commit one mirror on the project's main checkout via endless-go.
+def commit_changes_on_main(
+    project_root: Path, changes: list[main_commit.Change], subject: str,
+) -> bool:
+    """Commit mirror changes — writes or removals — as ONE commit on the
+    project's default branch, through endless-go's `event commit-changes`.
 
-    Reuses the Go `event commit-doc` path (→ events.CommitDoc → commitPaths),
-    inheriting its main-checkout enforcement, its index.lock retry and its
-    GIT_DIR-family env stripping instead of re-implementing them in Python.
-    Warns and skips on any failure.
+    One commit for a bulk act too (E-1562's content move): a commit apiece
+    would bury every other commit on main. The Go side inherits main-checkout
+    enforcement, the index.lock retry and GIT_DIR-family env stripping, so none
+    of it is re-implemented here. Returns whether the commit succeeded; warns
+    and carries on when it did not.
 
-    All three warnings are NO-REPORT, and the reason is the same for each: the
+    The warnings are NO-REPORT, and the reason is the same for each: the
     database column was written before this was called and is the source of
-    truth, the file on disk is derived from it, and the `doc-mirrors` sweep
-    commits any mirror whose bytes match its column but which git has not
-    committed (E-2703). An uncommitted mirror is therefore a delay, not a loss
-    — there is nothing for the user to decide and nothing for the agent to
-    carry into a handoff.
+    truth, the mirror is derived from it, and the `doc-mirrors` sweep writes
+    and commits any mirror that does not match its column (E-2703). A mirror
+    that did not reach the default branch is therefore a delay, not a loss —
+    there is nothing for the user to decide and nothing for the agent to carry
+    into a handoff.
 
     Each is also recorded as WARN-0039 in the errors channel, with the
     underlying message as detail. Printed alone, the 2026-11-26 failure behind
     E-2703 left no cause to read when it blocked a land three days later.
     """
-    commit_paths_on_main(project_root, [rel_path], subject)
-
-
-def commit_paths_on_main(project_root: Path, rel_paths: list[str], subject: str) -> None:
-    """Commit several mirrors — written or removed — as ONE commit on main.
-
-    For a bulk act (E-1562's content move): a commit apiece would bury every
-    other commit on main. Same Go path and failure handling as commit_on_main.
-    """
-    if not rel_paths:
-        return
-    rel_path = ", ".join(rel_paths) if len(rel_paths) <= 3 else f"{len(rel_paths)} mirrors"
+    if not changes:
+        return True
+    paths = [c.path for c in changes]
+    rel_path = ", ".join(paths) if len(paths) <= 3 else f"{len(paths)} mirrors"
 
     def record(cause: str, detail: str) -> None:
-        # Fingerprinted on the cause, not the paths: a machine without
-        # endless-go fails every write the same way and is one incident.
         agent_help.warn.record(
             MIRROR_UNCOMMITTED_CODE,
-            f"{rel_path} written on main but not committed: {cause}",
+            f"{rel_path} not committed on the default branch: {cause}",
             source="doc-mirror:commit",
             detail=detail,
             fingerprint=f"root={project_root} cause={cause}",
         )
 
-    binary = shutil.which("endless-go")
-    if not binary:
-        # Recording goes through endless-go too, so this one is best-effort
-        # twice over; the printed warning below is what reaches anyone.
-        record("endless-go not on PATH", f"PATH={os.environ.get('PATH', '')}")
-        agent_help.warn.no_report(
-            f"endless-go is not on PATH, so {rel_path} was not committed to "
-            "main. The database row was written and is authoritative.",
-            "Nothing to do here: the doc-mirrors sweep commits the file once "
-            "endless-go is reachable",
-            text=("  warning: endless-go not found on PATH; "
-                  f"{rel_path} not committed to main."),
-        )
-        return
     try:
-        result = subprocess.run(
-            [binary, "event", "commit-doc", "--project-root", str(project_root),
-             *(arg for p in rel_paths for arg in ("--path", p)),
-             "--subject", subject],
-            capture_output=True, text=True,
-        )
-    except OSError as e:
-        record("endless-go could not be started", str(e))
-        agent_help.warn.no_report(
-            f"endless-go could not be started, so {rel_path} was not committed "
-            "to main. The database row was written and is authoritative.",
-            "Nothing to do here: the doc-mirrors sweep commits the file on a "
-            "later run",
-            text=f"  warning: endless-go event commit-doc: {e}",
-        )
-        return
-    if result.returncode != 0:
-        record("event commit-doc failed",
-               (result.stderr or result.stdout or "").strip()
-               or f"exit status {result.returncode}")
-        agent_help.warn.no_report(
-            f"{rel_path} was written but not committed to main. The database "
-            "row was written and is authoritative.",
-            "Nothing to do here: the doc-mirrors sweep commits the file on a "
-            "later run",
-            text=(f"  warning: could not commit {rel_path} to main: "
-                  f"{(result.stderr or '').strip()}"),
-        )
+        main_commit.commit_changes(project_root, changes, subject, doc_amend=True)
+    except main_commit.CommitError as e:
+        # Fingerprinted on the cause, not the paths: a machine without
+        # endless-go fails every write the same way and is one incident.
+        record(e.cause, e.detail)
+        if e.cause == "event commit-changes failed":
+            agent_help.warn.no_report(
+                f"{rel_path} did not reach the default branch: {e.detail}. "
+                "The database row was written and is authoritative.",
+                "Nothing to do here: the doc-mirrors sweep writes and commits "
+                "the file on a later run",
+                text=f"  warning: could not commit {rel_path}: {e.detail}",
+            )
+        else:
+            agent_help.warn.no_report(
+                f"{e.cause}, so {rel_path} was not written or committed. The "
+                "database row was written and is authoritative.",
+                "Nothing to do here: the doc-mirrors sweep writes and commits "
+                "the file once endless-go is reachable",
+                text=f"  warning: {e.cause}; {rel_path} not written.",
+            )
+        return False
+    return True
 
 
 def _display_path(p: Path) -> str:

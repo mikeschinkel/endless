@@ -159,7 +159,7 @@ func TestCommitPathsDoesNotRetryAnUnrelatedFailure(t *testing.T) {
 	sleepFn = func(time.Duration) { slept++ }
 	t.Cleanup(func() { sleepFn = prev })
 
-	err := CommitDoc(root, ".endless/tasks/e-1/plan.md", "Endless: add plan for E-1")
+	err := commitPaths(root, []string{".endless/tasks/e-1/plan.md"}, fixedSubject("Endless: add plan for E-1"), ".endless/tasks/e-1/*.md")
 	if err == nil {
 		t.Fatal("committed a file that does not exist; want an error")
 	}

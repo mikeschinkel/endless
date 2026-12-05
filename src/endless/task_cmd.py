@@ -827,9 +827,10 @@ def _mirror_task_doc(
     Empty content removes the mirror instead (E-1562): an emptied content has
     no row, so a file left behind would show text the database no longer has.
     `commit=False` leaves the change uncommitted, for a bulk caller that commits
-    every mirror it touched as one (doc_mirror.commit_paths_on_main).
+    every mirror it touched as one (doc_mirror.commit_changes_on_main).
 
-    Returns the written or removed path, or None when nothing changed.
+    Returns the change made (or, with `commit=False`, to make), or None when
+    nothing changed.
     """
     if config.db_context_is_sandbox():
         return None
@@ -2667,7 +2668,7 @@ def move_sections(
                 actor_kind="system",
                 ts=move["ts"] or None,
             )
-    touched: list[Path] = []
+    touched: list = []
     main_root = None
     for move in moves:
         task_id = int(move["task_id"])
@@ -2675,9 +2676,9 @@ def move_sections(
         if not dry_run:
             main_root = main_root or _main_root_for_task(task_id)
             for name, content in fields.items():
-                path = _mirror_task_doc(task_id, name, content, commit=False)
-                if path is not None:
-                    touched.append(path)
+                change = _mirror_task_doc(task_id, name, content, commit=False)
+                if change is not None:
+                    touched.append(change)
         left = "nothing left" if not fields[from_name].strip() else "the rest kept"
         click.echo(
             click.style("•", fg="cyan")
@@ -2689,9 +2690,9 @@ def move_sections(
             + f" Skipped {task_id_display(int(skip['task_id']))}: {skip['reason']}"
         )
     if touched and main_root is not None:
-        doc_mirror.commit_paths_on_main(
+        doc_mirror.commit_changes_on_main(
             main_root,
-            [str(p.relative_to(main_root)) for p in touched],
+            touched,
             f"Endless: move {from_name} sections to {to_name} for {len(moves)} tasks",
         )
     click.echo(f"{verb} {len(moves)}, skipped {len(skips)}.")
@@ -8492,10 +8493,21 @@ def render_handoff(spawned_id: int, title: str,
         "becomes": _becomes_slug(spawned_id) or "",
     }
     binary = _resolve_endless_go()
+    # Rendered for the spawned task's own project, not whichever project the
+    # spawn was run from (E-2684): from another project's worktree, rendering
+    # by cwd read that project's templates and materialized missing ones into
+    # it, committing a file there that the spawn had nothing to do with.
+    project_rows = db.query(
+        "SELECT p.name FROM live_tasks t JOIN projects p ON p.id = t.project_id "
+        "WHERE t.id = ?",
+        (spawned_id,),
+    )
+    project_args = ["--project", project_rows[0]["name"]] if project_rows else []
 
     def _render(template_name: str) -> str:
         result = subprocess.run(
-            [binary, "template", "render", template_name],
+            [binary, *config.go_db_context_args(), "template", "render",
+             *project_args, template_name],
             input=json.dumps(vars_payload),
             capture_output=True, text=True, check=False,
         )

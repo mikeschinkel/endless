@@ -93,6 +93,10 @@ type Result struct {
 	// so until this count existed nothing committed it and `worktree land`
 	// refused every land in the project over it.
 	Committed int
+
+	// OffDefaultBranch reports a pass that did nothing because the main
+	// checkout had a branch other than the default checked out (E-2684).
+	OffDefaultBranch bool
 }
 
 // Total is how many paths the sweep touched.
@@ -102,6 +106,9 @@ func (r Result) Total() int {
 
 // String renders a one-line summary for a log or a CLI.
 func (r Result) String() string {
+	if r.OffDefaultBranch {
+		return "skipped: the main checkout is not on the default branch"
+	}
 	return fmt.Sprintf(
 		"%d relocated, %d rewritten, %d created, %d superseded, %d adopted, %d committed",
 		r.Relocated, r.Rewritten, r.Created, r.Superseded, r.Adopted, r.Committed)
@@ -160,6 +167,19 @@ func Run(ctx context.Context) error {
 // commits would bury every other commit on main, and the relocation is one act.
 func SweepProject(ctx context.Context, project monitor.ProjectRef) (Result, error) {
 	var result Result
+
+	// The sweep's whole method is reading and rewriting the main checkout's
+	// files. With another branch checked out those are that branch's copies, so
+	// rewriting them would put the default branch's mirrors on the wrong branch
+	// (E-2684). It stands down until the checkout is back; mirror writes made in
+	// the meantime still reach the default branch through their own commits.
+	if err := events.RequireDefaultBranch(project.Root); err != nil {
+		if errors.Is(err, events.ErrNotOnDefaultBranch) {
+			result.OffDefaultBranch = true
+			return result, nil
+		}
+		return result, fmt.Errorf("%s: %w", project.Root, err)
+	}
 
 	changed := make(map[string]bool)
 
@@ -513,12 +533,61 @@ func gitOutput(root string, args ...string) (string, error) {
 // is the sweep's to notice.
 func RewriteMirrors(project monitor.ProjectRef, taskIDs, decisionIDs []int64) (Result, error) {
 	var result Result
-	changed := make(map[string]bool)
 
+	mirrors, err := mirrorsFor(project, taskIDs, decisionIDs)
+	if err != nil {
+		return result, err
+	}
+	const subject = "Endless: rewrite document mirrors after a correction"
+
+	err = events.RequireDefaultBranch(project.Root)
+	if errors.Is(err, events.ErrNotOnDefaultBranch) {
+		// The main checkout holds another branch, so its files are that
+		// branch's copies (E-2684). Each mirror goes straight to the default
+		// branch as a replacement, leaving the checkout alone; a mirror the
+		// default branch already holds byte for byte adds nothing to the commit.
+		changes := make([]events.Change, len(mirrors))
+		for i, m := range mirrors {
+			changes[i] = events.Change{Path: m.rel, Op: events.ChangeReplace, Content: m.content}
+		}
+		if err = events.CommitChanges(project.Root, changes, events.CommitOptions{Subject: subject}); err != nil {
+			return result, fmt.Errorf("%s: commit: %w", project.Root, err)
+		}
+		return result, nil
+	}
+	if err != nil {
+		return result, fmt.Errorf("%s: %w", project.Root, err)
+	}
+
+	changed := make(map[string]bool)
+	for _, m := range mirrors {
+		if err = writeIfDifferent(project.Root, m.rel, m.content, noGitState, changed, &result); err != nil {
+			return result, err
+		}
+	}
+	if len(changed) == 0 {
+		return result, nil
+	}
+	paths := sortedKeys(changed)
+	if err := events.CommitDocPaths(project.Root, paths, subject); err != nil {
+		return result, fmt.Errorf("%s: commit: %w", project.Root, err)
+	}
+	return result, nil
+}
+
+// mirror is one document mirror's path and the content its row says it holds.
+type mirror struct {
+	rel, content string
+}
+
+// mirrorsFor reads what the named tasks' and decisions' mirrors should hold: a
+// mirror only from non-empty content, as everywhere else.
+func mirrorsFor(project monitor.ProjectRef, taskIDs, decisionIDs []int64) ([]mirror, error) {
+	var out []mirror
 	for _, id := range taskIDs {
 		rows, err := monitor.TaskDocRowsFor(id)
 		if err != nil {
-			return result, fmt.Errorf("%s: read task E-%d documents: %w", project.Root, id, err)
+			return nil, fmt.Errorf("%s: read task E-%d documents: %w", project.Root, id, err)
 		}
 		for _, row := range rows {
 			name, err := taskcontent.Parse(row.Name)
@@ -529,40 +598,25 @@ func RewriteMirrors(project monitor.ProjectRef, taskIDs, decisionIDs []int64) (R
 			if !ok {
 				continue
 			}
-			rel := docmirror.TaskDocPath(row.ID, kind.Stem)
-			if err = writeIfDifferent(project.Root, rel, row.Content, noGitState, changed, &result); err != nil {
-				return result, err
-			}
+			out = append(out, mirror{docmirror.TaskDocPath(row.ID, kind.Stem), row.Content})
 		}
 		content, err := monitor.PlanItemsTOML(id)
 		if err != nil {
-			return result, fmt.Errorf("%s: render plan items of E-%d: %w", project.Root, id, err)
+			return nil, fmt.Errorf("%s: render plan items of E-%d: %w", project.Root, id, err)
 		}
 		if content != "" {
-			if err = writeIfDifferent(project.Root, docmirror.TaskItemsPath(id), content, noGitState, changed, &result); err != nil {
-				return result, err
-			}
+			out = append(out, mirror{docmirror.TaskItemsPath(id), content})
 		}
 	}
 	for _, id := range decisionIDs {
 		row, ok, err := monitor.DecisionDocRow(id)
 		if err != nil {
-			return result, fmt.Errorf("%s: read decision ED-%d: %w", project.Root, id, err)
+			return nil, fmt.Errorf("%s: read decision ED-%d: %w", project.Root, id, err)
 		}
 		if !ok {
 			continue
 		}
-		rel := docmirror.DecisionDocPath(row.ID)
-		if err = writeIfDifferent(project.Root, rel, row.Content, noGitState, changed, &result); err != nil {
-			return result, err
-		}
+		out = append(out, mirror{docmirror.DecisionDocPath(row.ID), row.Content})
 	}
-	if len(changed) == 0 {
-		return result, nil
-	}
-	paths := sortedKeys(changed)
-	if err := events.CommitDocPaths(project.Root, paths, "Endless: rewrite document mirrors after a correction"); err != nil {
-		return result, fmt.Errorf("%s: commit: %w", project.Root, err)
-	}
-	return result, nil
+	return out, nil
 }

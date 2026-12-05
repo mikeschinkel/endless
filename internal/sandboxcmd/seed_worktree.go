@@ -9,6 +9,7 @@ import (
 	"path/filepath"
 
 	"github.com/mikeschinkel/endless/internal/dbcontext"
+	"github.com/mikeschinkel/endless/internal/maincheckout"
 	"github.com/mikeschinkel/endless/internal/monitor"
 	"github.com/mikeschinkel/endless/internal/schema"
 	"github.com/mikeschinkel/endless/internal/sessionstate"
@@ -33,7 +34,7 @@ func seedFromWorktree(sandboxDir string) error {
 	if err != nil {
 		return fmt.Errorf("getwd: %w", err)
 	}
-	mainCheckout, err := mainCheckoutFromWorktree(cwd)
+	mainCheckout, err := maincheckout.FromWorktree(cwd)
 	if err != nil {
 		return err
 	}

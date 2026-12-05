@@ -188,7 +188,7 @@ func repairTargets(all bool, paths []string) ([]string, error) {
 
 // repoMainCheckout returns the main checkout for the repository containing dir,
 // whether dir is in the main checkout or in a linked worktree. Unlike
-// mainCheckoutFromWorktree it does not refuse the main checkout — a --all sweep
+// maincheckout.FromWorktree it does not refuse the main checkout — a --all sweep
 // is normally run from there.
 func repoMainCheckout(dir string) (string, error) {
 	commonDir, err := runGit(dir, "rev-parse", "--git-common-dir")

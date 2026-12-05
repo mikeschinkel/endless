@@ -150,8 +150,13 @@ def _save_verbs_list(path: Path, verbs: list[dict]) -> None:
     `merge=union` in .gitattributes.
     """
     path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(_render_verbs(verbs))
+
+
+def _render_verbs(verbs: list[dict]) -> str:
+    """verbs as verbs.jsonl's text."""
     lines = [json.dumps(v, separators=(", ", ": ")) for v in verbs]
-    path.write_text("\n".join(lines) + ("\n" if lines else ""))
+    return "\n".join(lines) + ("\n" if lines else "")
 
 
 def _resolved_verbs() -> list[dict]:
@@ -504,8 +509,9 @@ def add_verb(
     dropped; duplicates are de-duped in a stable order.
 
     E-1208: when wrote_project is True, the project verbs.jsonl is also
-    committed to main as `Endless: register verb '<value>'`. Raises
-    RuntimeError on git failure (the file write persists regardless).
+    committed on the default branch as `Endless: register verb '<value>'`.
+    Raises RuntimeError when that commit fails; on the default branch the file
+    is written before the commit and keeps the verb regardless.
     """
     if not value or not value.strip():
         raise ValueError("verb value is required")
@@ -516,35 +522,44 @@ def add_verb(
     if cats:
         entry["category"] = cats
 
-    wrote_project = False
-    wrote_machine = False
+    project_verbs: list[dict] | None = None
     project_vp = project_verbs_path()
     if project_vp is not None and not machine_only:
-        wrote_project = _add_verb_to_file(project_vp, entry)
+        project_verbs = _with_verb(_load_verbs_list(project_vp), entry)
     wrote_machine = _add_verb_to_file(machine_verbs_path(), entry)
-    if wrote_project:
-        _commit_project_verbs(entry["value"])
-    return wrote_project, wrote_machine
+    if project_verbs is not None:
+        _commit_project_verbs(project_verbs, entry["value"])
+    return project_verbs is not None, wrote_machine
+
+
+def _with_verb(verbs: list[dict], entry: dict) -> list[dict] | None:
+    """verbs plus entry, or None when its value is already there."""
+    for v in verbs:
+        if isinstance(v, dict) and v.get("value") == entry["value"]:
+            return None
+    return [*verbs, entry]
 
 
 def _add_verb_to_file(path: Path, entry: dict) -> bool:
     """Append a verb entry to the verbs.jsonl at `path`. No-op if value exists."""
-    verbs = _load_verbs_list(path)
-    for v in verbs:
-        if isinstance(v, dict) and v.get("value") == entry["value"]:
-            return False
-    verbs.append(entry)
+    verbs = _with_verb(_load_verbs_list(path), entry)
+    if verbs is None:
+        return False
     _save_verbs_list(path, verbs)
     return True
 
 
-def _commit_project_verbs(verb_value: str, action: str = "register") -> None:
-    """Commit just .endless/verbs.jsonl on main (E-1208).
+def _commit_project_verbs(
+    verbs: list[dict], verb_value: str, action: str = "register",
+) -> None:
+    """Make the project's .endless/verbs.jsonl hold `verbs`, committed on the
+    default branch (E-1208).
 
-    The commit mechanics — single-path add + `commit -o`, git-locating env vars
-    stripped — live in `main_commit` (E-2055), shared with the lessons log.
-    Raises RuntimeError on git failure; the file write that preceded this call
-    is not rolled back.
+    The file is not written here: main_commit hands the content to endless-go,
+    which writes it into the main checkout and commits it when that checkout is
+    on the default branch, and commits it onto the default branch alone when it
+    is not (E-2684). Raises RuntimeError when that fails; a write that reached
+    the file before the commit failed is not rolled back.
 
     `action` names what happened to the verb in the subject line — "register"
     for `add_verb`, "update" for `update_verb` (E-2114) — so main's log
@@ -553,9 +568,9 @@ def _commit_project_verbs(verb_value: str, action: str = "register") -> None:
     project_vp = project_verbs_path()
     if project_vp is None:
         raise RuntimeError("no registered project; cannot commit verbs.jsonl")
-    main_commit.commit_path(
+    main_commit.commit_changes(
         project_vp.parent.parent,
-        ".endless/verbs.jsonl",
+        [main_commit.replace(".endless/verbs.jsonl", _render_verbs(verbs))],
         f"Endless: {action} verb '{verb_value}'",
     )
 
@@ -676,20 +691,28 @@ def update_verb(
 
     changed: list[str] = []
     materialized = False
+    project_verbs: list[dict] = []
     for layer, path, create in targets:
-        outcome = _update_verb_in_file(path, canonical, fields, create=create)
+        if layer == "project":
+            # Handed to the commit rather than written here (E-2684).
+            outcome = _update_verb_in_file(
+                path, canonical, fields, create=create,
+                save=lambda _p, verbs: project_verbs.extend(verbs))
+        else:
+            outcome = _update_verb_in_file(path, canonical, fields, create=create)
         if outcome in ("changed", "created"):
             changed.append(layer)
         if outcome == "created":
             materialized = True
 
     if "project" in changed:
-        _commit_project_verbs(canonical, action="update")
+        _commit_project_verbs(project_verbs, canonical, action="update")
     return VerbUpdate(canonical, tuple(changed), tuple(fields), materialized)
 
 
 def _update_verb_in_file(
     path: Path, value: str, fields: dict, *, create: bool,
+    save=None,
 ) -> str:
     """Apply `fields` to every entry for `value` in the verbs.jsonl at `path`.
 
@@ -703,7 +726,10 @@ def _update_verb_in_file(
     two lines for one verb after concurrent registrations, and fixing only the
     line that happens to win resolution would leave the other as a trap for
     whichever side of a later merge wins instead.
+
+    `save` stores the rewritten list; the default writes it back to `path`.
     """
+    save = save or _save_verbs_list
     verbs = _load_verbs_list(path)
     target = value.lower()
     matched = False
@@ -720,12 +746,12 @@ def _update_verb_in_file(
     if matched:
         if not dirty:
             return "unchanged"
-        _save_verbs_list(path, verbs)
+        save(path, verbs)
         return "changed"
     if not create:
         return "absent"
     verbs.append({"value": value, **fields})
-    _save_verbs_list(path, verbs)
+    save(path, verbs)
     return "created"
 
 

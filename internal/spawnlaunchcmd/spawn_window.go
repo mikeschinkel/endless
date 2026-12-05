@@ -247,7 +247,7 @@ end:
 // never stop the layout from being built.
 //
 // Uses the git-dir vs git-common-dir discriminator (equal in a main checkout,
-// different in a linked worktree) that sandboxcmd.mainCheckoutFromWorktree and
+// different in a linked worktree) that maincheckout.FromWorktree and
 // hookcmd.isInMainCheckout also key off.
 func projectDirFor(cwd string) string {
 	if cwd == "" {

@@ -1192,7 +1192,7 @@ effect applies it twice.
 A command wrote a task or decision to the database and wrote its mirror file
 (`.endless/tasks/e-N/*.md`, `.endless/decisions/ED-N.md`) on the main checkout,
 and then the commit of that file failed: `endless-go` was not on PATH, could not
-be started, or `endless-go event commit-doc` exited non-zero. The incident's
+be started, or `endless-go event commit-changes` exited non-zero. The incident's
 detail carries the underlying message.
 
 Warning rather than error: the database row is authoritative and the file on

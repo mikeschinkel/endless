@@ -1,0 +1,26 @@
+# ── DO NOT EDIT ─────────────────────────────────────────────────────
+# This suite belongs to E-2684 and records what was true when E-2684
+# landed. Edit it only if you ARE E-2684. If your change breaks a check
+# here, leave it alone — see .endless/tasks/CLAUDE.md.
+schema = 1
+task   = "E-2684"
+
+[[check]]
+name   = "Go: commit layer (on/off default, append, replace, delete, race retry, checkout untouched), docsweep, template render from a worktree"
+runner = "gotest"
+paths  = ["./internal/events/...", "./internal/docsweep/...", "./internal/templatecmd/...", "./internal/sandboxcmd/...", "./internal/eventcmd/..."]
+
+[[check]]
+name   = "Python: main_commit through endless-go, mirrors, verify reports, spawn renders the task's project"
+runner = "pytest/uv"
+paths  = ["tests/test_main_commit.py", "tests/test_doc_mirror_commit_record.py", "tests/test_verify_cmd.py", "tests/test_handoff.py", "tests/test_verb_gate.py", "tests/test_lesson_write.py"]
+
+[[check]]
+name     = "end to end: worktree render and off-default commit reach main only"
+sh       = "sh \"$ENDLESS_VERIFY_DIR/offdefault-e2e.sh\" 2>&1"
+contains = "PASS commit-changes off the default branch lands on main only"
+
+[[check]]
+name   = "main_commit.py runs no git commit itself"
+sh     = "grep -n 'git' src/endless/main_commit.py | grep -E '\\[\"git\"|\"commit\"' || true"
+equals = ""

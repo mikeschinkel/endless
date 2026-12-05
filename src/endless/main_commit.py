@@ -1,28 +1,38 @@
-"""Commit ONE endless-managed file directly on a project's main checkout.
+"""Commit endless-managed files on a project's default branch, through endless-go.
 
 The shared half of the write-time commit pattern: an endless-managed file that
-belongs to the project rather than to a task branch is written on main and
-committed there in the same step, so it never waits on a land and never dirties
-a worktree. `.endless/verbs.jsonl` established the pattern (E-1208);
-`.endless/LESSONS.md` joined it (E-2055). Sanctioned by ED-1199's global-config
-exception to the no-direct-commits-to-main rule — the commit is single-file and
-carries no task id, so it is distinguishable at a glance from session work.
+belongs to the project rather than to a task branch is committed on the
+project's default branch in the same step that changes it, so it never waits on
+a land and never dirties a worktree. `.endless/verbs.jsonl` established the
+pattern (E-1208); `.endless/LESSONS.md` joined it (E-2055). Sanctioned by
+ED-1199's global-config exception to the no-direct-commits-to-main rule.
+
+Callers describe CHANGES — replace this file with this content, append these
+lines, delete it — instead of writing the file and naming its path (E-2684).
+`endless-go event commit-changes` (events.CommitChanges) does the rest: on the
+default branch it writes the working tree and commits there; with the main
+checkout on any other branch it commits the change onto the default branch's
+own copy of the file and leaves the checkout untouched. One implementation, in
+Go, decides the branch for every auto-commit Endless makes.
 
 Deliberately knows nothing about which file it is committing: it takes the main
-root, the repo-relative path, and the message. No database, no config, no
-project resolution — the caller has already answered those.
+root, the changes, and the message. No database, no config, no project
+resolution — the caller has already answered those.
 """
 
 from __future__ import annotations
 
+import json
 import os
+import shutil
 import subprocess
+from dataclasses import asdict, dataclass
 from pathlib import Path
 
 # Git env vars that override `git -C <path>` for repo resolution. Stripped from
 # the subprocess env so a stray GIT_DIR anywhere in the caller chain cannot
-# silently redirect the commit to a linked worktree's gitdir (E-1309). Mirrors
-# gitRedirectVars in internal/events/commit.go.
+# silently redirect a git command to a linked worktree's gitdir (E-1309).
+# Mirrors gitRedirectVars in internal/events/commit.go.
 GIT_REDIRECT_VARS = (
     "GIT_DIR",
     "GIT_WORK_TREE",
@@ -42,49 +52,110 @@ def sanitized_git_env() -> dict:
     return env
 
 
-def commit_path(
-    main_root: Path, rel_path: str, subject: str, body: str | None = None,
+class CommitError(RuntimeError):
+    """A commit_changes failure. `cause` names which step failed — endless-go
+    not found, not startable, or the commit itself — and `detail` carries the
+    underlying message, for a caller that records the two apart."""
+
+    def __init__(self, cause: str, detail: str, message: str):
+        super().__init__(message)
+        self.cause = cause
+        self.detail = detail
+
+
+@dataclass(frozen=True)
+class Change:
+    """One file change, as events.Change takes it. `path` is repo-relative."""
+
+    path: str
+    op: str
+    content: str = ""
+    header: str = ""
+
+
+def replace(path: str, content: str) -> Change:
+    """The file at `path` holds exactly `content` afterwards."""
+    return Change(path, "replace", content)
+
+
+def append(path: str, content: str, header: str = "") -> Change:
+    """`content` is added to the end of the file at `path`.
+
+    A file not ending in a newline gets one first; a missing file starts as
+    `header`. The default branch's copy is what is appended to, which is why
+    the caller hands over the lines rather than the whole new file.
+    """
+    return Change(path, "append", content, header)
+
+
+def delete(path: str) -> Change:
+    """The file at `path` is gone afterwards; a missing file is no error."""
+    return Change(path, "delete")
+
+
+def commit_changes(
+    main_root: Path, changes: list[Change], subject: str,
+    body: str | None = None, doc_amend: bool = False,
 ) -> None:
-    """Commit just `rel_path` in `main_root` as `subject` (plus `body`).
+    """Commit `changes` as one commit on main_root's default branch.
 
-    Two steps: `git add <path>` then `git commit -o <path>`. The add is needed
-    because a brand-new file — the first verb ever registered, the first lesson
-    on a fresh clone — is not yet known to git, and `commit -o` alone fails with
-    a pathspec error. The `-o` flag then commits ONLY that path, leaving the
-    rest of main's index and working tree exactly as they were, so unrelated
-    work in flight on main is preserved staged-or-unstaged as it was.
+    `doc_amend` lets the commit amend a HEAD carrying the same subject, scoped
+    as a document mirror's commit always was; otherwise it never amends.
 
-    Raises RuntimeError on either subprocess failure. The file write that
-    preceded the call is NOT rolled back: the caller surfaces the git failure
-    but the content is still on disk, which is the right trade for an
+    Raises CommitError (a RuntimeError) when endless-go cannot be found or
+    started, or the commit fails. On the default branch the change may already be in the
+    working tree when the commit fails, which is the right trade for an
     append-only record — a lost commit can be redone, a lost lesson cannot.
     """
-    commit_paths(main_root, [rel_path], subject, body)
+    if not changes:
+        return
+    binary = shutil.which("endless-go")
+    if not binary:
+        raise CommitError("endless-go not on PATH",
+                          f"PATH={os.environ.get('PATH', '')}",
+                          "endless-go is not on PATH")
+    request = {
+        "subject": subject,
+        "changes": [
+            {k: v for k, v in asdict(c).items() if v or k in ("path", "op")}
+            for c in changes
+        ],
+    }
+    if body and body.strip():
+        request["body"] = body.strip()
+    if doc_amend:
+        request["doc_amend"] = True
+    named = ", ".join(c.path for c in changes)
+    try:
+        res = subprocess.run(
+            [binary, "event", "commit-changes", "--project-root", str(main_root)],
+            input=json.dumps(request), capture_output=True, text=True,
+        )
+    except OSError as e:
+        raise CommitError("endless-go could not be started", str(e),
+                          f"endless-go could not be started: {e}") from e
+    if res.returncode != 0:
+        detail = ((res.stderr or res.stdout or "").strip()
+                  or f"exit status {res.returncode}")
+        raise CommitError("event commit-changes failed", detail,
+                          f"commit failed for {named}: {detail}")
 
 
-def commit_paths(
+def commit_current(
     main_root: Path, rel_paths: list[str], subject: str,
     body: str | None = None,
 ) -> None:
-    """Commit just `rel_paths` in `main_root` as one commit; see commit_path."""
-    env = sanitized_git_env()
-    named = ", ".join(rel_paths)
-    add_res = subprocess.run(
-        ["git", "-C", str(main_root), "add", "--", *rel_paths],
-        capture_output=True, text=True, env=env,
-    )
-    if add_res.returncode != 0:
-        raise RuntimeError(
-            f"git add failed for {named}: "
-            f"{(add_res.stderr or add_res.stdout or '').strip()}"
-        )
-    cmd = ["git", "-C", str(main_root), "commit", "-m", subject]
-    if body and body.strip():
-        cmd += ["-m", body.strip()]
-    cmd += ["-o", "--", *rel_paths]
-    res = subprocess.run(cmd, capture_output=True, text=True, env=env)
-    if res.returncode != 0:
-        raise RuntimeError(
-            f"git commit failed for {named}: "
-            f"{(res.stderr or res.stdout or '').strip()}"
-        )
+    """Commit what `rel_paths` hold in main_root's working tree right now.
+
+    For a caller whose files are written by something else first — `project
+    init`'s bring-up. Each path becomes a replacement with its current bytes,
+    or a deletion when it is gone.
+    """
+    changes = []
+    for rel in rel_paths:
+        target = main_root / rel
+        if target.is_file():
+            changes.append(replace(rel, target.read_text()))
+        else:
+            changes.append(delete(rel))
+    commit_changes(main_root, changes, subject, body)

@@ -490,7 +490,7 @@ def _update_worktree_rules(name: str, project_path: Path) -> None:
             continue
         path = (rel / placed["path"]).as_posix()
         try:
-            main_commit.commit_path(wt, path, WORKTREE_RULES_COMMIT_SUBJECT)
+            _commit_on_worktree_branch(wt, path, WORKTREE_RULES_COMMIT_SUBJECT)
         except RuntimeError as e:
             if prior is None:
                 rules.unlink(missing_ok=True)
@@ -659,6 +659,27 @@ def _commit_candidates_status(project_path: Path) -> dict:
     }
 
 
+def _commit_on_worktree_branch(wt: Path, rel_path: str, subject: str) -> None:
+    """Commit just `rel_path` on the branch worktree `wt` has checked out.
+
+    The one commit Endless makes on a task branch on purpose: a worktree's
+    copy of the suite rules must match the branch it lands with, so it is
+    committed there, not on the default branch as every auto-commit is. `git
+    add` first because a new file is unknown to `commit -o`; `-o` then commits
+    only that path, leaving the rest of the index as it was.
+    """
+    env = main_commit.sanitized_git_env()
+    for args in (["add", "--", rel_path],
+                 ["commit", "-m", subject, "-o", "--", rel_path]):
+        res = subprocess.run(["git", "-C", str(wt), *args],
+                             capture_output=True, text=True, env=env)
+        if res.returncode != 0:
+            raise RuntimeError(
+                f"git {args[0]} failed for {rel_path}: "
+                f"{(res.stderr or res.stdout or '').strip()}"
+            )
+
+
 def _at_repo_root(project_path: Path) -> bool:
     top = _git(project_path, "rev-parse", "--show-toplevel")
     return (top.returncode == 0
@@ -670,8 +691,9 @@ def _commit_bring_up(project_path: Path, before: dict, paths,
     """Commit what this run changed among `paths`, as `subject`, by the rule
     in ENDLESS_OWNED's comment.
 
-    Only on the project's default branch. Every changed file left out is
-    listed with why, so the user knows what is theirs to commit.
+    The commit lands on the project's default branch, whatever the main
+    checkout has checked out (E-2684). Every changed file left out is listed
+    with why, so the user knows what is theirs to commit.
     """
     after = _status(project_path, paths)
     if not after:
@@ -699,7 +721,7 @@ def _commit_bring_up(project_path: Path, before: dict, paths,
             commit.append(path)
     if commit:
         try:
-            main_commit.commit_paths(project_path, commit, subject)
+            main_commit.commit_current(project_path, commit, subject)
             click.echo(
                 click.style("•", fg="cyan")
                 + " Committed "

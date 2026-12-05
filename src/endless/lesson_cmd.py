@@ -196,28 +196,39 @@ def write_lesson(summary: str, text: str | None) -> None:
 
     log_path = root / LESSONS_REL_PATH
     created = not log_path.exists()
-    if created:
-        log_path.parent.mkdir(parents=True, exist_ok=True)
-        log_path.write_text(DEFAULT_HEADER)
-
-    existing = log_path.read_text()
-    if existing and not existing.endswith("\n"):
-        existing += "\n"
     # Named from the project we RESOLVED, not from cwd: cwd may be a
     # subdirectory or a worktree, and `project_name_for_cwd` only reads a
     # `.endless/config.json` sitting directly in the directory it is given.
     entry = _render_entry(
         summary, text, project_name_for_cwd(root), date.today().isoformat(),
     )
-    log_path.write_text(existing + entry)
 
+    # The entry is handed over as an append rather than written here (E-2684):
+    # the commit lands on the default branch, and when the main checkout has
+    # another branch checked out its copy of the file is not the one to extend.
     try:
-        main_commit.commit_path(root, LESSONS_REL_PATH, subject, text)
+        main_commit.commit_changes(
+            root,
+            [main_commit.append(LESSONS_REL_PATH, entry, header=DEFAULT_HEADER)],
+            subject, text,
+        )
     except RuntimeError as e:
         # Not relay_foreign: git's own stderr is already inside `e`, which
-        # main_commit.commit_path builds from it, and attaching it a second
-        # time as detail would print it twice and change what a person reads.
+        # main_commit builds from it, and attaching it a second time as detail
+        # would print it twice and change what a person reads.
         #
+        # On the default branch the entry reaches the file before the commit is
+        # attempted, so a failed commit can leave it written; whether it did is
+        # read back rather than assumed, because the two states call for
+        # opposite advice.
+        written = log_path.is_file() and entry.strip() in log_path.read_text()
+        if not written:
+            raise agent_help.report(
+                f"The lesson could not be recorded, and nothing was written: {e}",
+                "how to clear the failure so the lesson can be recorded — "
+                "re-running records it once",
+                text=f"{e}\n  Nothing was written to {log_path}.",
+            )
         # Both ways out of this state are the user's. Committing on main by
         # hand is the thing ED-1199 lets THIS command do and nothing else, and
         # a re-run appends a second copy of a lesson that is already on disk —
@@ -240,4 +251,4 @@ def write_lesson(summary: str, text: str | None) -> None:
         + f" Recorded lesson: {log_path}"
         + ("  (created)" if created else "")
     )
-    click.echo(f"  Committed on {root.name}'s main checkout: {subject}")
+    click.echo(f"  Committed on {root.name}'s default branch: {subject}")

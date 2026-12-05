@@ -380,7 +380,10 @@ def _fake_go(monkeypatch, project, *, exit_codes, commit_ok=True):
                 return subprocess.CompletedProcess(cmd, 1, "", "git commit: refused\n")
             root = cmd[cmd.index("--project-root") + 1]
             rel = cmd[cmd.index("--path") + 1]
+            src = Path(cmd[cmd.index("--from") + 1])
             task = cmd[cmd.index("--task") + 1]
+            (Path(root) / rel).parent.mkdir(parents=True, exist_ok=True)
+            (Path(root) / rel).write_bytes(src.read_bytes())
             _git(root, "add", "--", rel)
             _git(root, "commit", "-q", "-o", rel, "-m",
                  f"Endless: verify {task} {Path(rel).name}")
@@ -505,13 +508,14 @@ def test_commit_failure_fails_the_command_and_keeps_the_cache(project, monkeypat
     with pytest.raises(click.ClickException) as exc:
         verify_cmd.run_verify(TASK, keep=False)
     assert exc.value.exit_code != 0
-    # The failed run's report stays for diagnosis; the passing one sits on
-    # main, uncommitted, where the refusal says it is.
-    assert len(list(project["cache"].glob("*.ctrf.json"))) == 1
-    recorded = _recorded(project["main"])
-    assert len(recorded) == 1
-    assert recorded[0] in exc.value.format_message()
-    assert _git(project["main"], "status", "--porcelain", "--", ".endless/tasks")
+    # Both reports stay in the cache, the passing one where the refusal says
+    # it is; nothing reached the main checkout (E-2684: the report goes to the
+    # default branch only through the commit).
+    cached = sorted(project["cache"].glob("*.ctrf.json"))
+    assert len(cached) == 2
+    assert cached[-1].name in exc.value.format_message()
+    assert _recorded(project["main"]) == []
+    assert not _git(project["main"], "status", "--porcelain", "--", ".endless/tasks")
 
 
 # E-2282: a pass is recorded in the pinned database; `worktree land` reads main.

@@ -1,10 +1,14 @@
 // Package events: write-time auto-commit of endless-managed files (E-1206).
 //
-// One caller:
-//   - cmd/endless-event: commits the just-appended db-ledger segment after every
-//     Writer.Append (E-1206).
+// Two entry points:
+//   - CommitLedgerSegment commits the just-appended db-ledger segment after
+//     every Writer.Append (E-1206), on whatever branch the main checkout has
+//     checked out (its default-branch case is E-2797).
+//   - CommitChanges (commit_change.go) commits every other Endless-managed file
+//     on the default branch, whatever the main checkout holds (E-2684).
 //
-// It flows through commitPaths, which decides amend-vs-new-commit based on
+// Both flow through commitPaths when the main checkout is on the branch they
+// commit to. commitPaths decides amend-vs-new-commit based on
 // HEAD's subject (must match the subject we're about to commit, or for the
 // ledger, HEAD must itself be a ledger commit — E-2498), shared-ref
 // status (never amend a commit reachable from any ref besides the current
@@ -82,6 +86,11 @@ func CommitLedgerSegment(projectRoot, segmentRelPath string) error {
 type commitSubject struct {
 	text   string
 	ledger bool
+	// body is a second paragraph for the message; empty adds none.
+	body string
+	// noAmend forbids amending whatever HEAD holds (E-2684): a caller that
+	// never folded its commits into the previous one keeps not doing so.
+	noAmend bool
 }
 
 // fixedSubject is a commit titled exactly text.
@@ -90,26 +99,24 @@ func fixedSubject(text string) commitSubject { return commitSubject{text: text} 
 // ledgerCommit is a ledger segment commit.
 var ledgerCommit = commitSubject{ledger: true}
 
-// CommitDoc commits a single version-controlled document mirror file
-// (`.endless/tasks/e-NNNN/<kind>.md`, or `.endless/decisions/ED-NNNN.md`)
-// directly on the project's main checkout. Thin wrapper around commitPaths;
-// inherits its main-checkout enforcement (ensureMainCheckout), its index.lock
-// retry, and its GIT_DIR-family env stripping, so callers don't re-implement
-// that safety. The amend-scope glob is the doc file's own directory, so a
-// re-commit of the same subject folds in rather than piling up (canAmend also
-// requires the subject to match, and each doc's subject is ID-specific, so
-// distinct docs never amend over each other).
+// DocAmendGlob is the amend scope for a commit of document mirror files: a
+// single mirror's own directory, so a re-commit of the same subject folds in
+// rather than piling up (canAmend also requires the subject to match, and each
+// doc's subject is ID-specific, so distinct docs never amend over each other);
+// several mirrors span many directories, so the whole of Endless's own tree.
 //
-// E-2137 made this the ONLY route a mirror takes. It was previously reached
-// only when a task had no worktree; a task that had one got its mirror
-// committed on the task BRANCH instead, where it waited for a land. Measured
-// over 133 worktrees: 123 of the 139 genuinely-unlanded commits were those
-// mirrors, and 44 of 56 unlanded worktrees were unlanded only because of them.
-// The mirror is a projection of a database column, and the column's own commit
-// has always been enforced onto main; the mirror now follows it there.
-func CommitDoc(projectRoot, relPath, subject string) error {
-	excludeGlob := path.Dir(relPath) + "/*.md"
-	return commitPaths(projectRoot, []string{relPath}, fixedSubject(subject), excludeGlob)
+// E-2137 made main the ONLY place a mirror is committed. It was previously
+// committed on the task BRANCH whenever the task had a worktree, where it waited
+// for a land: measured over 133 worktrees, 123 of the 139 genuinely-unlanded
+// commits were those mirrors. The mirror is a projection of a database column,
+// and the column's own commit has always been enforced onto main; the mirror
+// follows it there, and since E-2684 onto the default branch whatever the main
+// checkout has checked out.
+func DocAmendGlob(paths []string) string {
+	if len(paths) == 1 {
+		return path.Dir(paths[0]) + "/*.md"
+	}
+	return ".endless/**"
 }
 
 // VerifyReportSubject is the commit subject for one recorded verify run
@@ -123,18 +130,18 @@ func VerifyReportSubject(taskID, relPath string) string {
 }
 
 // CommitVerifyReport commits one passing verify run's CTRF report
-// (`.endless/tasks/e-NNNN/verify-<timestamp>-<sha>.ctrf.json`) on the project's
-// main checkout, as a new commit of its own (E-2243). Thin wrapper around
-// commitPaths, so it inherits main-checkout enforcement, the index.lock retry,
-// git-env stripping, and leaving anything else that is staged alone.
+// (`.endless/tasks/e-NNNN/verify-<timestamp>-<sha>.ctrf.json`, holding content)
+// on the project's default branch, as a new commit of its own (E-2243). It goes
+// through CommitChanges, so it inherits main-checkout enforcement, the
+// index.lock retry, git-env stripping, leaving anything else that is staged
+// alone, and reaching the default branch when the main checkout is on another
+// (E-2684).
 //
-// A history of runs is the point, so a run never amends an earlier one: the
-// subject is unique per report (VerifyReportSubject), and canAmend requires an
-// exact subject match.
-func CommitVerifyReport(projectRoot, relPath, taskID string) error {
-	excludeGlob := path.Dir(relPath) + "/*.ctrf.json"
-	return commitPaths(projectRoot, []string{relPath},
-		fixedSubject(VerifyReportSubject(taskID, relPath)), excludeGlob)
+// A history of runs is the point, so a run never amends an earlier one.
+func CommitVerifyReport(projectRoot, relPath, taskID string, content []byte) error {
+	return CommitChanges(projectRoot,
+		[]Change{{Path: relPath, Op: ChangeReplace, Content: string(content)}},
+		CommitOptions{Subject: VerifyReportSubject(taskID, relPath)})
 }
 
 // CommitDocPaths commits several document mirror files as ONE commit, under a
@@ -148,7 +155,14 @@ func CommitVerifyReport(projectRoot, relPath, taskID string) error {
 // That is the correct scope for this caller and the wrong one for a single-doc
 // write, which is why the two are separate entry points rather than one with a
 // flag.
+//
+// It commits paths the caller has already written into the working tree, so it
+// is only correct on the default branch, and refuses (ErrNotOnDefaultBranch)
+// when the main checkout has another branch checked out (E-2684).
 func CommitDocPaths(projectRoot string, relPaths []string, subject string) error {
+	if err := RequireDefaultBranch(projectRoot); err != nil {
+		return err
+	}
 	stageable, err := stageablePaths(projectRoot, relPaths)
 	if err != nil {
 		return err
@@ -263,7 +277,12 @@ func commitPaths(projectRoot string, paths []string, subject commitSubject, excl
 	if err := ensureMainCheckout(projectRoot, paths); err != nil {
 		return err
 	}
+	return commitPathsChecked(projectRoot, paths, subject, excludeGlob)
+}
 
+// commitPathsChecked is commitPaths after its repository checks, for a caller
+// that has made them already (CommitChanges).
+func commitPathsChecked(projectRoot string, paths []string, subject commitSubject, excludeGlob string) error {
 	var err error
 	var waited time.Duration
 	for attempt := 0; ; attempt++ {
@@ -405,6 +424,9 @@ func commitPathsOnce(projectRoot string, paths []string, subject commitSubject, 
 		commitArgs = append(commitArgs, "--no-edit")
 	default:
 		commitArgs = append(commitArgs, "-m", subject.text)
+		if body := strings.TrimSpace(subject.body); body != "" {
+			commitArgs = append(commitArgs, "-m", body)
+		}
 	}
 	err = runGit(projectRoot, commitArgs...)
 	if err != nil && isNothingToCommit(err) {
@@ -550,6 +572,9 @@ func ensureMainCheckout(projectRoot string, paths []string) error {
 // Errors only on subprocess failure; a "no" answer to any precondition
 // returns (false, nil).
 func canAmend(projectRoot string, subject commitSubject, excludeGlob string) (bool, error) {
+	if subject.noAmend {
+		return false, nil
+	}
 	headSubj, err := runGitOutput(projectRoot, "log", "-1", "--format=%s")
 	if err != nil {
 		// New repo with no commits yet: HEAD doesn't exist. Cannot amend.

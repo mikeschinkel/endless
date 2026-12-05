@@ -9,6 +9,7 @@ import (
 	"errors"
 	"flag"
 	"fmt"
+	"io"
 	"os"
 	"path/filepath"
 	"strings"
@@ -40,8 +41,8 @@ func Run(args []string) {
 		runEmit(args[1:])
 	case "void":
 		runVoid(args[1:])
-	case "commit-doc":
-		runCommitDoc(args[1:])
+	case "commit-changes":
+		runCommitChanges(args[1:], os.Stdin)
 	case "commit-verify-report":
 		runCommitVerifyReport(args[1:])
 	case "validate-db":
@@ -63,7 +64,7 @@ func Run(args []string) {
 	default:
 		// Two readings of the same line, and this binary cannot tell them
 		// apart. Typed by hand it is a typo the agent corrects and forgets.
-		// Relayed by an `endless` command — commit-doc and migrate are the late
+		// Relayed by an `endless` command — commit-changes and migrate are the late
 		// verbs most exposed to it — it means the installed endless-go and the
 		// Python CLI calling it are different vintages, which only a reinstall
 		// fixes. No usage block: this branch has never printed one, and it is
@@ -82,7 +83,7 @@ func Run(args []string) {
 func usageText() string {
 	return strings.Join([]string{
 		"Usage: endless-go event <command> [flags]",
-		"Commands: emit, void, validate-db, rebuild-db, migrate, upgrade, backup, recover, swap, reap-worktrees, commit-doc, commit-verify-report",
+		"Commands: emit, void, validate-db, rebuild-db, migrate, upgrade, backup, recover, swap, reap-worktrees, commit-changes, commit-verify-report",
 	}, "\n") + "\n"
 }
 
@@ -126,60 +127,84 @@ func exitRelay(command, prefix string, err error) {
 	refusal.From(err).Command(command).Text(prefix + err.Error()).Exit(1)
 }
 
-// runCommitDoc commits a single version-controlled document mirror file
-// (E-1747: `.endless/<kind>/<ID>.md`) on the project's main checkout. Backs
-// the Python decision-body mirror when `decision add` runs outside any task
-// worktree: the decision has no worktree of its own, so its `.md` lands on
-// main via the same main-checkout-enforcing commit path the ledger uses.
-//
-// --path may repeat. Several paths are ONE commit (events.CommitDocPaths): a
-// bulk content move (E-1562) touches dozens of mirrors in one act, and a commit
-// apiece would bury every other commit on main.
-func runCommitDoc(args []string) {
-	fs := refusal.NewFlags("commit-doc")
-	projectRoot := fs.String("project-root", "", "Project root directory (main checkout)")
-	var relPaths stringList
-	fs.Var(&relPaths, "path", "Repo-relative path of a doc file to commit (repeatable; several are one commit)")
-	subject := fs.String("subject", "", "Commit subject line")
-	parseFlags(fs, "event commit-doc", args)
+// commitChangesRequest is what `event commit-changes` reads on stdin: one
+// commit's worth of file changes for events.CommitChanges.
+type commitChangesRequest struct {
+	Subject string `json:"subject"`
+	Body    string `json:"body,omitempty"`
+	// DocAmend lets the commit amend a HEAD with the same subject, scoped as a
+	// document mirror's commit always was (events.DocAmendGlob). Off, the
+	// commit never amends.
+	DocAmend bool            `json:"doc_amend,omitempty"`
+	Changes  []events.Change `json:"changes"`
+}
 
-	if *projectRoot == "" || len(relPaths) == 0 || *subject == "" {
+// runCommitChanges commits Endless-managed files on the project's default
+// branch (E-2684): the Python CLI's document mirrors, lessons, verbs and
+// bring-up files. The caller describes each change — replace, append, delete —
+// rather than writing the file first, so the commit can reach the default
+// branch even when the main checkout has another branch checked out; see
+// events.CommitChanges. Several changes are ONE commit: a bulk content move
+// (E-1562) touches dozens of mirrors in one act, and a commit apiece would bury
+// every other commit on main.
+func runCommitChanges(args []string, stdin io.Reader) {
+	fs := refusal.NewFlags("commit-changes")
+	projectRoot := fs.String("project-root", "", "Project root directory (main checkout)")
+	parseFlags(fs, "event commit-changes", args)
+
+	var req commitChangesRequest
+	dec := json.NewDecoder(stdin)
+	dec.DisallowUnknownFields()
+	if err := dec.Decode(&req); err != nil {
+		refusal.Faultf("endless-go event commit-changes: read the request on stdin: %v", err).
+			Command("event commit-changes").Exit(1)
+	}
+	if *projectRoot == "" || req.Subject == "" || len(req.Changes) == 0 {
 		refusal.NoReport(
-			"endless-go event commit-doc: --project-root, --path, and --subject are required",
-			"Pass all three flags and retry",
-		).Command("event commit-doc").Exit(1)
+			"endless-go event commit-changes: --project-root, a subject and at least one change are required",
+			"Pass --project-root and a request with a subject and changes on stdin, and retry",
+		).Command("event commit-changes").Exit(1)
 	}
-	commit := func() error { return events.CommitDocPaths(*projectRoot, relPaths, *subject) }
-	if len(relPaths) == 1 {
-		commit = func() error { return events.CommitDoc(*projectRoot, relPaths[0], *subject) }
+	opts := events.CommitOptions{Subject: req.Subject, Body: req.Body}
+	if req.DocAmend {
+		paths := make([]string, len(req.Changes))
+		for i, c := range req.Changes {
+			paths[i] = c.Path
+		}
+		opts.AmendGlob = events.DocAmendGlob(paths)
 	}
-	if err := commit(); err != nil {
-		// The mirror commit is the degraded half of `decision add`: the decision
-		// row exists and only its .md copy on main is missing. Whether that is
-		// something the user has to hear about is decided where the error was
-		// built (commit.go), so it is relayed with the class it already carries.
-		exitRelay("event commit-doc", "endless-go event commit-doc: error: ", err)
+	if err := events.CommitChanges(*projectRoot, req.Changes, opts); err != nil {
+		// Each caller decides what an uncommitted change means to it — a mirror
+		// is repaired by the sweep, a lesson is the user's to recover — so the
+		// error is relayed with the class it was built with (commit.go).
+		exitRelay("event commit-changes", "endless-go event commit-changes: error: ", err)
 	}
 }
 
 // runCommitVerifyReport commits one passing verify run's CTRF report on the
-// project's main checkout (E-2243). `endless task verify` calls it right after
-// moving the report out of the user cache, so main is dirty only for the gap
-// between the move and this commit.
+// project's default branch (E-2243). `endless task verify` calls it with the
+// report still in the user cache (--from); the report reaches the repository
+// only through this commit, and the caller clears the cache once it succeeds.
 func runCommitVerifyReport(args []string) {
 	fs := refusal.NewFlags("commit-verify-report")
 	projectRoot := fs.String("project-root", "", "Project root directory (main checkout)")
-	relPath := fs.String("path", "", "Repo-relative path of the report to commit")
+	relPath := fs.String("path", "", "Repo-relative path to record the report at")
+	from := fs.String("from", "", "The report file to record")
 	taskID := fs.String("task", "", "Task the report verified, E-NNNN")
 	parseFlags(fs, "event commit-verify-report", args)
 
-	if *projectRoot == "" || *relPath == "" || *taskID == "" {
+	if *projectRoot == "" || *relPath == "" || *from == "" || *taskID == "" {
 		refusal.NoReport(
-			"endless-go event commit-verify-report: --project-root, --path, and --task are required",
-			"Pass all three flags and retry",
+			"endless-go event commit-verify-report: --project-root, --path, --from and --task are required",
+			"Pass all four flags and retry",
 		).Command("event commit-verify-report").Exit(1)
 	}
-	if err := events.CommitVerifyReport(*projectRoot, *relPath, *taskID); err != nil {
+	content, err := os.ReadFile(*from)
+	if err != nil {
+		refusal.Faultf("endless-go event commit-verify-report: read %s: %v", *from, err).
+			Command("event commit-verify-report").Exit(1)
+	}
+	if err := events.CommitVerifyReport(*projectRoot, *relPath, *taskID, content); err != nil {
 		// Classified where it was built (commit.go): a git that will not commit
 		// is the user's to clear, and the caller turns this into a failed verify.
 		exitRelay("event commit-verify-report", "endless-go event commit-verify-report: error: ", err)
@@ -970,14 +995,4 @@ func runBackup() {
 	payload["path"] = res.Path
 	payload["pruned"] = res.Pruned
 	_ = dbprovenance.Encode(os.Stdout, payload)
-}
-
-// stringList is a repeatable string flag.
-type stringList []string
-
-func (l *stringList) String() string { return strings.Join(*l, ",") }
-
-func (l *stringList) Set(v string) error {
-	*l = append(*l, v)
-	return nil
 }
