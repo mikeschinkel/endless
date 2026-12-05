@@ -8,7 +8,15 @@
   - Unison, Mutagen and Syncthing solve two-way or continuous sync, which a test run does not need.
   - Hypervisor shared folders only work for a VM on the same machine.
   - Delta transfer is the one gain they offer, and it is deferred until a large repo makes it matter.
-- **The host must provide a POSIX `sh`** (Q3-A; Mike asked whether this limits tests to WSL — it does not). On Windows this is Git for Windows' `sh.exe`, which only launches commands: `go.exe` runs natively, building and running Windows binaries against the real Windows APIs. WSL would be Linux and is not used. `MSYS_NO_PATHCONV=1` turns off MSYS's rewriting of path-like arguments. Sending scripts on stdin to `sh -s` keeps `cmd.exe`, Windows OpenSSH's default shell, out of the way.
+- **A Windows host is driven through PowerShell `-EncodedCommand`** (Q3-b, reopened after E-2755 landed). E-2755 made the VM's SSH default shell `cmd.exe` and left Unix tools off PATH, because Git Bash puts GNU tools ahead of Windows ones and rewrites path-like arguments, which hides Windows-specific failures. The original Q3-A (`sh` on every host) therefore no longer holds. Rejected:
+  - building commands for `cmd.exe` — its quoting is hard to get right, and `%NAME%` cannot be escaped on a command line;
+  - calling Git's `sh.exe` by path — that runs tests in the MSYS environment E-2755 rejected.
+  The base64 command arrives byte-for-byte. The cost is PowerShell startup per check, roughly 0.3–1 s.
+- **Checks carry a form per shell, and a missing form is refused** (Q7-d). A `[[check]]` may carry `powershell` beside `sh`, and `setup`/`teardown` may be tables keyed by shell name (Mike chose keying by shell name over `ps_`-prefixed keys, so a later shell adds one key in the same places, not three new ones; the key is `powershell`, naming what runs, with `pwsh` left free for PowerShell 7). The plain-list form still means `sh`. A run refuses a suite with no form for its shell, so a pass means every check ran on that host. Rejected:
+  - skipping `sh` checks, recorded as skipped — a Windows pass would not prove them on Windows;
+  - refusing any suite with an `sh` check — a suite could then never run on Windows.
+  The cost is writing an assertion twice where a check must run on both shells.
+- **`[env]` values are expanded against the host's environment.** Mike rejected an earlier draft that refused variable references on Windows as punting. The probe reads the host's environment once, and the same `os.Expand` rules used locally apply to it.
 - **A remote pass is recorded like a local one, with the host in the report filename** (Q4-A). A gate that requires named hosts to pass is deferred to E-2762.
 - **The latest user run at the current commit decides status, local or remote** (Q6-c). A pass moves the task to `unlanded`; a failure moves an `unlanded` task back to `unverified`. A remote run then behaves like a local one, so the command is a flag on `verify` (Q5-A) rather than a new verb. The known cost: a Mac failure followed by a Windows pass reads as landable until E-2762 makes both required.
 
@@ -20,6 +28,9 @@
   - lets concurrent runs never collide;
   - guarantees no file from an earlier commit lingers;
   - keeps the host's disk from filling.
+- The shell is detected, PowerShell first: Windows PowerShell exists on every Windows host, and a Windows host with Git Bash on PATH would otherwise be driven through MSYS.
+- `pytest` result files come back with `scp`, which Windows OpenSSH supports, rather than a shell `cat`/`Get-Content`, whose output encoding would alter the bytes.
+- A local run is posix, so a check with only a `powershell` form is refused locally by the same missing-form rule.
 - HOME/XDG isolation is skipped remotely: it protects the developer's own config (ED-1583), which does not live on a test host. The suite's `[env]` table still applies.
 - The Endless-only steps (sandbox reset, tmux fixture, `as_agent` environment file) exist for Endless's own suites. Remote support for those suites is deferred to E-2764. The built-in `go.mod` tidiness rows don't depend on the platform, so the local run covers them.
 
