@@ -110,7 +110,7 @@ statement = "tasks.waiting_on holds entries that are forge logins, the role main
 [[item]]
 id = "P20"
 kind = "deliverable"
-statement = "An awaiting task shows as waiting on the viewer when one of its waiting_on logins matches the viewer's forge login (from gh api user, cached per machine), and otherwise as waiting on the named logins"
+statement = "An awaiting task shows as waiting on the viewer when a waiting_on login matches the viewer's forge login (gh api user), or it lists maintainers and the viewer can push to the PR's base repository (gh api repos/<owner>/<repo> permissions), both cached per machine; otherwise it names the logins or 'maintainers of <owner>/<repo>'"
 
 [[item]]
 id = "P21"
