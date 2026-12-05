@@ -26,6 +26,15 @@ Interactive commands on the `project` group. Where the `session` views above ans
 - **`endless project monitor <name> --tmux`** — the monitor's home: a window named for the project in the `console` session on Endless's console tmux server (see `endless start` in `endless guide reference`), the monitor on top and a bare shell beneath it, focus on the shell. Each run adds a window, even when one exists for the project, so a run always ends with a live monitor; close any window you have no use for. With the console not running it refuses ("Endless isn't running. Run `endless start`"): only `endless start` starts Endless's servers. A terminal is opened onto the console when none is attached (`tmux.terminal`, or a detected terminal); with no way to open one it attaches from a plain terminal, or prints the attach command inside tmux. `--no-switch` adds the window without opening a terminal.
 - **`endless project info [name]`** — the project's registration card: metadata, pending notes, dependencies. (This is what `project status` used to be, before that name moved to the command that lists the project's tasks.)
 
+## Pull requests: `worktree push` and the `pr` group
+
+For a task whose delivery submits its work outside Endless (`pr`, `upstream`; see **Delivery** in `endless guide tasks`).
+
+- **`endless worktree push <id>`** — user-only; an agent is refused. The land of a pr task: from `unlanded` (your own verify passed), it pushes the task branch as it is to the remote its base branch tracks, never forced; on the first push it shows the pull request's title and body drafted from the task and opens it through `gh` once you confirm (`--yes` skips the question); a later push appends to the same pull request. It records the URL and who the pull request waits on, and moves the task to `awaiting`. It refuses a task whose receiver does not use Endless (`receiver_uses_endless` off, or `upstream` by default): that work needs a clean branch Endless cannot build yet.
+- **`endless pr list`** — every pr and upstream task in every project, from planned through `awaiting`, plus those merged or declined in the last 30 days (`--days`): project, delivery, status, who it waits on, pull request, title; a split's pieces sit together. `--project` narrows it; `--agent` and `--json` render it for machines.
+- **`endless pr status`** / **`endless pr monitor`** — the same view drawn for a terminal pane, once or live (Ctrl-C exits); run the monitor in a tmux window in endless-console to keep it in view. Rows waiting on someone else are dimmed.
+- **`endless pr sync [<id>...]`** — reads each awaiting task's pull request once through `gh` and records a merge (`merged`), a close without merge (`declined`, the closer's words kept as `denial`) or a review asking for changes (`underway`); otherwise it refreshes who the task waits on. Nothing polls.
+
 ## `correct` — a correcting entry for ledger state
 
 A user-only command. An agent that finds the recorded state wrong tells the user; it does not run this, and both halves of the command refuse it.

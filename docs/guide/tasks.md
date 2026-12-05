@@ -744,6 +744,83 @@ rating someone had ratified.
 
 ---
 
+## Delivery: where finished work goes
+
+A task's **delivery** says where its work goes when it is done, and who merges
+it. It is a separate axis from type: an upstream fix is still a bugfix.
+
+| Delivery   | Where the work goes | How it leaves | Settles as |
+|------------|---------------------|---------------|------------|
+| `land`     | Merged into this project | `endless worktree land` | `assumed` |
+| `pr`       | A pull request the user's team (or client) merges | `endless worktree push` | `merged` |
+| `upstream` | Submitted at arm's length to a maintainer outside the team | `endless worktree push` | `merged` |
+| `outcome`  | Findings read in Endless (research, brainstorm) | `task complete` | `completed` |
+
+Each type allows some deliveries and has a default: todo and bugfix allow
+`land`, `pr` and `upstream` (default `land`); epic and release allow `land`;
+research and brainstorm allow `outcome`. A plan task's delivery is checked
+against the type it becomes, and carries over when it is approved.
+
+A task's delivery is its own, when set; else its project's default; else its
+type's. A project names a default in `.endless/config.json`:
+
+```json
+{ "delivery": "pr", "receiver_uses_endless": "off" }
+```
+
+`receiver_uses_endless` says whether the people who merge the work use
+Endless. Unset, each delivery keeps its own default: `pr` assumes they do,
+`upstream` that they don't. When they don't, the work must go out on a clean
+branch free of Endless's files and ids, which Endless cannot build yet, so
+`worktree push` refuses it.
+
+```bash
+endless task add "..." --delivery pr ...            # this task's own delivery
+endless task update <id> --delivery upstream        # change it
+endless task update <id> --delivery inherit         # back to the project's (or type's) default
+endless task list --delivery pr,upstream            # filter by resolved delivery
+```
+
+### Submitting a pr or upstream task
+
+The end of the lane differs only after the user's verify. A `pr` task is
+verified exactly like a land: reconcile, `unverified`, the user's own
+`endless task verify` moves it to `unlanded`. Then, instead of `worktree land`,
+**the user** runs `endless worktree push <id>`: it pushes the task branch as it
+is (never forced), opens the pull request through `gh` after the user confirms
+its title and body, records its URL and who it waits on, and moves the task to
+`awaiting`. `worktree land` refuses a task that submits, and `worktree push`
+refuses one that lands. An agent never pushes: it speaks for the user outside
+Endless.
+
+While `awaiting`, the task waits on someone outside Endless. `waiting_on`
+names who: forge logins (the requested reviewers), or the role `maintainers`
+when nobody is named yet, meaning whoever can merge into the pull request's
+base repository. Each viewer sees the task as waiting on them when a login is
+theirs, or the role is listed and they can push to that repository.
+
+`endless pr sync [<id>]` reads each awaiting task's pull request once:
+
+- merged → `merged`
+- closed without merge → `declined`, with the closer's words kept as the task's
+  `denial` (separate from `reason`, which is the user's)
+- a review asking for changes → `underway`: the next round runs the same lane
+  again, and the next push appends to the same pull request
+- otherwise, who it waits on is refreshed
+
+Nothing polls: sync runs only when asked. `task update --pr-url`, `--waiting-on`
+and `--denial` record the same facts by hand.
+
+```bash
+endless pr list                  # every pr/upstream task, every project, planned through awaiting
+endless pr status                # the same view, drawn for a terminal pane
+endless pr monitor               # kept live, e.g. in a tmux window in endless-console
+endless pr sync                  # record merges, closes and review requests
+```
+
+When a maintainer asks for a pull request to be split, file each new piece
+with `task add --type plan --split-from <id>`.
+
 ## Reporting to your user
 
 {{if .report_gate}}**Every reply you send your user goes through the minimizer first.** Write the
@@ -1077,6 +1154,7 @@ endless task unlink <a> --to <b> --type implements
 | `cleans_up` / `cleaned_up_by` | A handles a loose end discovered while working on B. **This is the canonical "follow-up" link** — use it for follow-up tasks filed mid-stream. (We considered `follows_up` and rejected it in favor of `cleans_up` to keep the vocabulary tight.) |
 | `documents`    | A is a decision that explains B. Auto-created when you pass `--about <task>` to `endless decision add`.              |
 | `supersedes`    | A supersedes B. Record it with `task supersede B --by A`, which sets B to `superseded` — or holds B's status if B's work was already reported, since the status it earned is still true. |
+| `split_from` / `split_into` | A was split off from B: one deliverable cut in two, as when a maintainer asks for one pull request to become several. `task add --split-from <B>` files A already linked, usually as a plan task. `endless pr list` groups a split's pieces together. Not `cleans_up`, which is follow-up work found along the way. |
 | `duplicates` / `duplicated_by` | A and B were filed for the **same concern** — two descriptions of one piece of work, not two pieces. A is the redundant filing; B is the one kept. |
 
 **Quick decision tree:**
@@ -1088,6 +1166,7 @@ endless task unlink <a> --to <b> --type implements
 - *"I noticed an issue while doing B; here's a separate task A to fix it"* → `cleans_up`.
 - *"A is the work and B is the spec/decision behind it"* → `implements` (or `documents` if B is a decision).
 - *"A and B are the same task filed twice"* → `duplicates`.
+- *"A is one piece of B, which was asked to be split"* → `split_from`.
 - *"They're related, no firm dependency"* → `relates_to`.
 
 If you find yourself reaching for an undocumented type or `relates_to` for everything, that's a signal — surface it to the user.

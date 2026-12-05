@@ -93,6 +93,12 @@ const (
 	// Shipped because something is still owed. ⊡ is U+22A1 SQUARED DOT
 	// OPERATOR, one column.
 	PostLand
+	// Awaiting: an `awaiting` task (E-2787) — its work was submitted to
+	// someone outside Endless (a pull request for the user's team, or a
+	// maintainer upstream), and it waits on them to merge or close it. Below
+	// PostLand: nothing is owed here until they answer. ⧗ is U+29D7 BLACK
+	// HOURGLASS, the status's own glyph, one column.
+	Awaiting
 	// Shipped: the task's work has shipped (ED-1638) — it has landed at least
 	// once (E-1693), or it is a `completed` research or brainstorm task, whose
 	// deliverable is outcome text that never lands. ⏚ is U+23DA EARTH GROUND,
@@ -133,6 +139,7 @@ var meta = [...]struct{ icon, label string }{
 	Read:     {"»", "review"},
 	Orphan:   {"◷", "orphan"},
 	PostLand: {"⊡", "post-land"},
+	Awaiting: {"⧗", "awaiting"},
 	Shipped:  {"⏚", "shipped"},
 	Unknown:  {"⁇", "unknown"},
 	Done:     {"⇥", "closed"},
@@ -163,6 +170,9 @@ func Actions() []Action {
 func Classify(status, typeSlug string, landed, unanswered bool) Action {
 	if status == taskstatus.Landed {
 		return PostLand
+	}
+	if status == taskstatus.Awaiting {
+		return Awaiting
 	}
 	if IsShipped(status, typeSlug, landed) {
 		return Shipped
@@ -198,6 +208,11 @@ func Classify(status, typeSlug string, landed, unanswered bool) Action {
 // it is a research or brainstorm task whose outcome was accepted (`completed`).
 func IsShipped(status, typeSlug string, landed bool) bool {
 	if landed {
+		return true
+	}
+	// E-2787: merged work shipped into the receiver's branch, not this one,
+	// so it has no landing record of its own.
+	if status == taskstatus.Merged {
 		return true
 	}
 	return status == taskstatus.Completed && tasktype.PropsOf(typeSlug).Deliverable == tasktype.DeliverableOutcome

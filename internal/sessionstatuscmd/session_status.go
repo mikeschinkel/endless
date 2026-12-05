@@ -14,6 +14,7 @@ package sessionstatuscmd
 import (
 	"context"
 	"fmt"
+	"github.com/mikeschinkel/endless/internal/taskstatus"
 	"io"
 	"os"
 	"sort"
@@ -1584,6 +1585,15 @@ const (
 func rowIntensity(r monitor.SessionStatusRow) intensity {
 	switch {
 	case r.InFlight, r.IsParent:
+		return intensityDim
+	// E-2787: an `awaiting` task waits on someone outside Endless. It is
+	// bright while another task depends on it, so a blocked chain stays in
+	// view, and dimmed while nothing does: there is nothing to do about it
+	// here until they answer.
+	case r.Status == taskstatus.Awaiting:
+		if r.BlocksN > 0 {
+			return intensityBold
+		}
 		return intensityDim
 	case isTerminal(r.Status), r.Hidden, isReferenced(r),
 		r.Phase == "later", r.Phase == "maybe":

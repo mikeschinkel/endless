@@ -182,13 +182,19 @@ stateDiagram-v2
 
     %% Landing — a passing user verify unlocks the land, and the land settles it
     unverified --> unlanded: user passes verify in their own context (todo/bugfix/release)
-    unlanded --> assumed: user lands the work (todo/bugfix/release)
+    unlanded --> assumed: user lands the work (todo/bugfix/release; delivery land)
     unlanded --> unverified: system resets when the branch moves past the passed commit, or a later user verify fails (todo/bugfix/release)
 
     %% Post-land — a land with post-land items open holds the task until they settle
-    unlanded --> landed: user lands the work with post-land items open (todo/bugfix/release)
+    unlanded --> landed: user lands the work with post-land items open (todo/bugfix/release; delivery land)
     landed --> assumed: system settles when no post-land item is open (todo/bugfix/release)
     landed --> underway: user approves a reopen for code the post-land work needs (todo/bugfix/release)
+
+    %% Submitting — work delivered outside Endless waits on whoever merges it
+    unlanded --> awaiting: user submits the work (todo/bugfix/release; delivery pr/upstream)
+    awaiting --> underway: system records a review asking for changes (todo/bugfix/release; delivery pr/upstream)
+    awaiting --> merged: system records the merge (todo/bugfix/release; delivery pr/upstream)
+    awaiting --> declined: system records a close without merge (todo/bugfix/release; delivery pr/upstream)
 
     %% Findings lane — work whose deliverable IS the outcome text
     underway --> unreviewed: agent delivers the findings as an outcome (research/brainstorm)
@@ -205,9 +211,11 @@ stateDiagram-v2
     unverified --> revisit: user reopens — verification failed
     unlanded --> revisit: user reopens — the verified work is wrong after all
     landed --> revisit: user reopens — landed work found wrong
+    awaiting --> revisit: user reopens — the submitted work is wrong after all
     unreviewed --> revisit: user reopens — the outcome needs more work
     confirmed --> revisit: user reopens — finished work found wrong
     assumed --> revisit: user reopens — finished work found wrong
+    merged --> revisit: user reopens — finished work found wrong
     completed --> revisit: user reopens — finished work found wrong
 
     %% Declining — an active decision not to do (or not to keep) the work
@@ -222,6 +230,7 @@ stateDiagram-v2
     unreviewed --> declined: user declines — the reported work is not being kept
     confirmed --> declined: user declines — the reported work is not being kept
     assumed --> declined: user declines — the reported work is not being kept
+    merged --> declined: user declines — the reported work is not being kept
     completed --> declined: user declines — the reported work is not being kept
 
     %% Obsoleting — no longer needed, and nothing replaced it
@@ -233,9 +242,11 @@ stateDiagram-v2
     unverified --> obsolete: user retires — the reported work is no longer in use
     unlanded --> obsolete: user retires — the reported work is no longer in use
     landed --> obsolete: user retires — the reported work is no longer in use
+    awaiting --> obsolete: user retires — the reported work is no longer in use
     unreviewed --> obsolete: user retires — the reported work is no longer in use
     confirmed --> obsolete: user retires — the reported work is no longer in use
     assumed --> obsolete: user retires — the reported work is no longer in use
+    merged --> obsolete: user retires — the reported work is no longer in use
     completed --> obsolete: user retires — the reported work is no longer in use
 
     %% Superseding — something else took the work over
@@ -245,6 +256,7 @@ stateDiagram-v2
     underway --> superseded: user supersedes — another task took it over
     revisit --> superseded: user supersedes — another task took it over
     landed --> superseded: user supersedes — another task took it over
+    awaiting --> superseded: user supersedes — another task took it over
 
     %% Reversal — reconsidering an abandonment decision
     declined --> unplanned: user reconsiders
@@ -257,6 +269,7 @@ stateDiagram-v2
     %% Terminal — the work is over, one way or another
     confirmed --> [*]
     assumed --> [*]
+    merged --> [*]
     completed --> [*]
     declined --> [*]
     obsolete --> [*]

@@ -33,6 +33,9 @@ func TestColorize_DimsNonActionableRows(t *testing.T) {
 		{"board's own task", monitor.SessionStatusRow{Status: "underway", Phase: "now", IsFocal: true}, intensityNormal},
 		{"urgent board task stays bold", monitor.SessionStatusRow{Status: "underway", Phase: "urgent", IsFocal: true}, intensityBold},
 		{"plain urgent row stays bold", monitor.SessionStatusRow{Status: "ready", Phase: "urgent"}, intensityBold},
+		// E-2787: an awaiting row dims unless something depends on it.
+		{"awaiting row nothing depends on dims", monitor.SessionStatusRow{Status: "awaiting", Phase: "now"}, intensityDim},
+		{"awaiting row something depends on is bright", monitor.SessionStatusRow{Status: "awaiting", Phase: "now", BlocksN: 1}, intensityBold},
 	}
 	for _, c := range cases {
 		t.Run(c.name, func(t *testing.T) {

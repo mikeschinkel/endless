@@ -310,7 +310,8 @@ def require_landable(task_num: int, worktree: Path) -> dict:
         raise agent_help.report(
             f"{task_id}'s delivery is {state['delivery']}: its work is "
             f"submitted to someone outside Endless, who merges it, so it does "
-            f"not land here. Nothing was landed.",
+            f"not land here; `endless worktree push {task_id}` submits it. "
+            f"Nothing was landed.",
             f"whether to submit it with `endless worktree push {task_id}`, or "
             f"to change its delivery with `endless task update {task_id} "
             f"--delivery land`",
@@ -363,8 +364,8 @@ def require_pushable(task_num: int) -> dict:
     if state.get("merges_locally"):
         raise agent_help.report(
             f"{task_id}'s delivery is {state['delivery']}: its work merges "
-            f"into this project, so it lands rather than being pushed. Nothing "
-            f"was pushed.",
+            f"into this project, so `endless worktree land {task_id}` lands it "
+            f"rather than a push. Nothing was pushed.",
             f"whether to land it with `endless worktree land {task_id}`, or to "
             f"change its delivery with `endless task update {task_id} "
             f"--delivery pr`",

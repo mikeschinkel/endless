@@ -94,13 +94,19 @@ stateDiagram-v2
 
     %% Landing — a passing user verify unlocks the land, and the land settles it
     unverified --> unlanded: user passes verify in their own context (todo/bugfix/release)
-    unlanded --> assumed: user lands the work (todo/bugfix/release)
+    unlanded --> assumed: user lands the work (todo/bugfix/release; delivery land)
     unlanded --> unverified: system resets when the branch moves past the passed commit, or a later user verify fails (todo/bugfix/release)
 
     %% Post-land — a land with post-land items open holds the task until they settle
-    unlanded --> landed: user lands the work with post-land items open (todo/bugfix/release)
+    unlanded --> landed: user lands the work with post-land items open (todo/bugfix/release; delivery land)
     landed --> assumed: system settles when no post-land item is open (todo/bugfix/release)
     landed --> underway: user approves a reopen for code the post-land work needs (todo/bugfix/release)
+
+    %% Submitting — work delivered outside Endless waits on whoever merges it
+    unlanded --> awaiting: user submits the work (todo/bugfix/release; delivery pr/upstream)
+    awaiting --> underway: system records a review asking for changes (todo/bugfix/release; delivery pr/upstream)
+    awaiting --> merged: system records the merge (todo/bugfix/release; delivery pr/upstream)
+    awaiting --> declined: system records a close without merge (todo/bugfix/release; delivery pr/upstream)
 
     %% Findings lane — work whose deliverable IS the outcome text
     underway --> unreviewed: agent delivers the findings as an outcome (research/brainstorm)
@@ -117,9 +123,11 @@ stateDiagram-v2
     unverified --> revisit: user reopens — verification failed
     unlanded --> revisit: user reopens — the verified work is wrong after all
     landed --> revisit: user reopens — landed work found wrong
+    awaiting --> revisit: user reopens — the submitted work is wrong after all
     unreviewed --> revisit: user reopens — the outcome needs more work
     confirmed --> revisit: user reopens — finished work found wrong
     assumed --> revisit: user reopens — finished work found wrong
+    merged --> revisit: user reopens — finished work found wrong
     completed --> revisit: user reopens — finished work found wrong
 
     %% Declining — an active decision not to do (or not to keep) the work
@@ -134,6 +142,7 @@ stateDiagram-v2
     unreviewed --> declined: user declines — the reported work is not being kept
     confirmed --> declined: user declines — the reported work is not being kept
     assumed --> declined: user declines — the reported work is not being kept
+    merged --> declined: user declines — the reported work is not being kept
     completed --> declined: user declines — the reported work is not being kept
 
     %% Obsoleting — no longer needed, and nothing replaced it
@@ -145,9 +154,11 @@ stateDiagram-v2
     unverified --> obsolete: user retires — the reported work is no longer in use
     unlanded --> obsolete: user retires — the reported work is no longer in use
     landed --> obsolete: user retires — the reported work is no longer in use
+    awaiting --> obsolete: user retires — the reported work is no longer in use
     unreviewed --> obsolete: user retires — the reported work is no longer in use
     confirmed --> obsolete: user retires — the reported work is no longer in use
     assumed --> obsolete: user retires — the reported work is no longer in use
+    merged --> obsolete: user retires — the reported work is no longer in use
     completed --> obsolete: user retires — the reported work is no longer in use
 
     %% Superseding — something else took the work over
@@ -157,6 +168,7 @@ stateDiagram-v2
     underway --> superseded: user supersedes — another task took it over
     revisit --> superseded: user supersedes — another task took it over
     landed --> superseded: user supersedes — another task took it over
+    awaiting --> superseded: user supersedes — another task took it over
 
     %% Reversal — reconsidering an abandonment decision
     declined --> unplanned: user reconsiders
@@ -169,6 +181,7 @@ stateDiagram-v2
     %% Terminal — the work is over, one way or another
     confirmed --> [*]
     assumed --> [*]
+    merged --> [*]
     completed --> [*]
     declined --> [*]
     obsolete --> [*]
@@ -186,9 +199,11 @@ stateDiagram-v2
 | `unverified`      | Implementation done, awaiting verification. **Still blocks dependents.**                                       |
 | `unlanded`    | The user's own `endless task verify` passed at a recorded commit; only the land is left. Set only by that command, run by the user — never by an agent, and never by an agent's own verify run. `worktree land` lands a `todo`/`bugfix` task only from here, and settles it as `assumed`. Any commit to the branch after the pass (other than Endless's own ledger files) returns it to `unverified`. **Still blocks dependents** — the work is not merged yet. |
 | `landed`      | The work landed with **post-land** plan items still open — work that needs the landed, installed result and produces no code. Set only by `worktree land`, in place of `assumed`. Frozen apart from those items: a post-land reconcile (`endless task reconcile <id>` on the landed task) records their verdicts, and the one that leaves none open moves it to `assumed` by itself — never by hand, and never to `confirmed`. When the post-land work needs code, the user approves reopening it in place (`endless task reopen <id> --by user`, back to `underway`) to verify and land again. **Still blocks dependents** — the work is not finished. See `endless guide tasks/post-land`. |
+| `awaiting`    | The work was submitted outside Endless — a pull request for the user's team, or upstream to a maintainer — and waits on them to merge or close it. Only a task whose **delivery** submits externally (`pr`, `upstream`) reaches it, from `unlanded`, by the user's `endless worktree push`. `endless pr sync` records what happened: a merge moves it to `merged`, a close without merge to `declined` (the closer's words kept as its `denial`), and a review asking for changes back to `underway`. **Still blocks dependents** — the work is not merged. See **Delivery** in `endless guide tasks`. |
 | `unreviewed`  | Research/brainstorm outcome written, awaiting the user's read — the review lane's counterpart to `unverified`. Those two types reach `completed` only through it, so a session cannot declare its own findings finished. **Still blocks dependents**, and more sharply than `unverified`: the deliverable is information other tasks consume. Refused on `todo`/`bugfix`, which are gated by `unverified` instead. |
 | `confirmed`   | Verified and done. **Unblocks dependents.** Only the user confirms.                                            |
 | `assumed`     | Believed complete, will verify when used naturally. **Unblocks dependents.**                                   |
+| `merged`      | The external party merged the submitted work: the terminal of a `pr` or `upstream` delivery, as `assumed` is of a land. **Unblocks dependents.** |
 | `completed`   | Findings work is done and accepted — the terminal of the review lane, as `confirmed`/`assumed` are of the verification lane. **Unblocks dependents.** Research and brainstorm reach it only through `unreviewed`, and only with an outcome. Epics reach it directly, self-completing from their children. `todo`/`bugfix` never reach it at all: completed-eligibility is a rule about task TYPE, not about the title's verb, and implementation work terminates via `confirmed`/`assumed`. |
 | `revisit`     | Needs re-evaluation before it can proceed — either a partial plan that no longer holds, or work that shipped and turned out wrong. Reopening your own landed work lands here. |
 | `declined`    | Active decision not to do this. Requires `--reason`.                                                           |
@@ -226,8 +241,9 @@ When task A is blocked by task B (`endless task block A --by B`):
 - B in `unverified` → A is **still blocked**. Unverified means "not yet trusted."
 - B in `unlanded` → A is **still blocked**. Verified, but not merged yet.
 - B in `landed` → A is **still blocked**. Merged, but its post-land items are still open.
+- B in `awaiting` → A is **still blocked**. Submitted, but nobody has merged it yet.
 - B in `unreviewed` → A is **still blocked**, and this is the sharper case: B's deliverable is information A would consume, and nobody has read it yet.
-- B in `confirmed`, `assumed` or `completed` → A is **unblocked**.
+- B in `confirmed`, `assumed`, `merged` or `completed` → A is **unblocked**.
 - B in `declined` or `obsolete` → A is **unblocked**.
 
 {{if .releases}}A `release` task is gated the same way by every task that `ships_in` it: it cannot start until they are all finished. This project releases, so new `now` work joins the open release automatically; see **Release tasks** in `endless guide tasks`.
@@ -238,7 +254,7 @@ When task A is blocked by task B (`endless task block A --by B`):
 ```bash
 # Find work
 endless task next                                # actionable tasks, ranked
-endless task active                              # underway + unverified + unlanded + landed + unreviewed
+endless task active                              # underway + unverified + unlanded + landed + awaiting + unreviewed
 endless task recent                              # recently updated
 
 # Record a new task discovered during work — use the literal ID printed. File it
@@ -303,6 +319,7 @@ listed separately. (Generated — do not hand-edit; run `/regenerate-guide`.)
 {{if .report_gate}}| `minimizer` | tasks | The minimizer's autoresearch loop — champions, variants, judge calibration, rollback. |
 {{end}}| `note` | _(none yet)_ | project notes aren't covered by the guide yet. |
 | `notes` | _(none yet)_ | project notes aren't covered by the guide yet. |
+| `pr` | tasks | Pull requests across projects (list, status, monitor, sync) for tasks whose delivery is pr or upstream. |
 | `project` | reference | Managing registered projects (register, list, status, set, rename, scan, discover, purge, unregister, ignore, unignore). |
 | `question` | tasks | Open questions on a task — asking a series, answering (and saying who answered), withdrawing, rejecting, superseding, listing. |
 | `rater` | tasks | The rater job that proposes complexity and risk for submitted tasks nobody rated, and running it by hand. |
@@ -328,7 +345,7 @@ listed separately. (Generated — do not hand-edit; run `/regenerate-guide`.)
 | `tmux` | reference | Endless's own tmux servers (`tmux start`), the status-line and popup integration. |
 | `touch` | sessions | Putting a task in this session's scope without editing it; the session_tasks relation ladder. |
 | `verb` | tasks | Verbs: the registered actions that can begin a task title. |
-| `worktree` | orchestration | Per-task git worktrees: getting in, landing, abandoning, inspecting. |
+| `worktree` | orchestration | Per-task git worktrees: getting in, landing or pushing, abandoning, inspecting. |
 
 ### Topics
 
