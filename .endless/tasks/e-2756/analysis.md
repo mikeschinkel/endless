@@ -17,12 +17,19 @@
   - refusing any suite with an `sh` check — a suite could then never run on Windows.
   The cost is writing an assertion twice where a check must run on both shells.
 - **`[env]` values are expanded against the host's environment.** Mike rejected an earlier draft that refused variable references on Windows as punting. The probe reads the host's environment once, and the same `os.Expand` rules used locally apply to it.
-- **A remote pass is recorded like a local one, with the host in the report filename** (Q4-A). A gate that requires named hosts to pass is deferred to E-2762.
-- **The latest user run at the current commit decides status, local or remote** (Q6-c). A pass moves the task to `unlanded`; a failure moves an `unlanded` task back to `unverified`. A remote run then behaves like a local one, so the command is a flag on `verify` (Q5-A) rather than a new verb. The known cost: a Mac failure followed by a Windows pass reads as landable until E-2762 makes both required.
+- **One verify runs every declared target in parallel, and status follows the whole run** (Mike, replacing the earlier `--host` flag and Q4-A/Q5-A/Q6-c). A per-invocation host flag would make every verify a run per host, and "latest run decides" existed only to paper over that. A run that executes every declared target and passes on all of them moves the task to `unlanded`; any failing target moves an `unlanded` task back to `unverified`. This absorbs E-2762's required-host gate, so E-2762 is superseded by this task.
+- **The committed config names targets; each user maps them to SSH destinations** (Q8-b). A destination such as `tester@wintest.home` is one person's machine, so a committed file naming it would break for every other contributor and for CI. The cost is that configuring a remote run touches two places.
+- **The project-level `.endless/verify.toml` sets the default targets, and a per-task `verify.toml` may replace them** (Q9-c). No task forgets the project's targets, and a task that needs a different list says so. Rejected:
+  - per-task only — every task must remember;
+  - project only — a docs-only task still runs on Windows, and a Windows-only suite cannot leave out `local`.
+- **An unmapped target refuses the run unless `--bypass` names it; a bypassed run never moves status** (Q10-b, with Mike's `--bypass` requirement). A contributor without a Windows host can still get results, but only a complete run can unlock the land. `--bypass` also serves as the subset flag while iterating, so there is no separate `--target`.
 
 ## Decided without asking (Mike could object)
 
-- The host is named by its SSH destination and passed straight to the system `ssh`, so the user's SSH config supplies user, port and keys. There is no host registry; a setup command is E-2763.
+- A target's mapping is an SSH destination passed straight to the system `ssh`, so the user's SSH config supplies user, port and keys. The mapping is a machine-scoped setting; a command that writes it is E-2763.
+- Targets run concurrently. Each target's output is collected and printed as one block, because interleaved live output from several machines cannot be read.
+- All probes run before any target starts, because the missing-form refusal needs every remote target's shell.
+- A legacy `verify.sh` suite counts as an `sh` form, so the Q7-d rule covers it without a special case.
 - The system `ssh` binary with `BatchMode=yes` is used rather than a Go SSH library, so the user's agent and config apply and a run never waits on a prompt.
 - The per-run directory under the host's login directory (the remote user's home directory):
   - lets concurrent runs never collide;
@@ -30,12 +37,12 @@
   - keeps the host's disk from filling.
 - The shell is detected, PowerShell first: Windows PowerShell exists on every Windows host, and a Windows host with Git Bash on PATH would otherwise be driven through MSYS.
 - `pytest` result files come back with `scp`, which Windows OpenSSH supports, rather than a shell `cat`/`Get-Content`, whose output encoding would alter the bytes.
-- A local run is posix, so a check with only a `powershell` form is refused locally by the same missing-form rule.
+- The `local` target is posix, so a check with only a `powershell` form is refused on `local` by the same missing-form rule; a Windows-only suite leaves `local` out of its targets.
 - HOME/XDG isolation is skipped remotely: it protects the developer's own config (ED-1583), which does not live on a test host. The suite's `[env]` table still applies.
-- The Endless-only steps (sandbox reset, tmux fixture, `as_agent` environment file) exist for Endless's own suites. Remote support for those suites is deferred to E-2764. The built-in `go.mod` tidiness rows don't depend on the platform, so the local run covers them.
+- The Endless-only steps (sandbox reset, tmux fixture, `as_agent` environment file) exist for Endless's own suites. Remote support for those suites is deferred to E-2764. The built-in `go.mod` tidiness rows don't depend on the platform, so the `local` target covers them.
 
 ## Follow-ups filed
 
-- E-2762 — gate landing on hosts a suite requires. It also carries Mike's question about whether project config lists required hosts as well as `verify.toml`.
+- E-2762 — gate landing on hosts a suite requires. Superseded by this task.
 - E-2763 — a command that sets up an SSH destination.
 - E-2764 — support Endless's own suites in remote verify.
