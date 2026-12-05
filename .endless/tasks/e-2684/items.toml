@@ -11,7 +11,7 @@ verify = "go test ./internal/events/ and the existing Python suite"
 [[item]]
 id = "P2"
 kind = "deliverable"
-statement = "With the main checkout on another branch, each of those auto-commits lands on the default branch and the checked-out branch gets no commit"
+statement = "With the main checkout on another branch, each of those auto-commits except ledger segments lands on the default branch and the checked-out branch gets no commit"
 verify = "Go tests in internal/events for a replace and an append with the main checkout on another branch"
 
 [[item]]
