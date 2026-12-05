@@ -220,7 +220,7 @@ def test_push_refuses_a_task_that_needs_a_clean_branch(seeded_project_at_cwd):
     _set_status(tid, "unlanded")
     with pytest.raises(click.ClickException) as exc:
         unlanded.require_pushable(tid)
-    assert "clean branch" in exc.value.message and "E-2789" in exc.value.message
+    assert "clean branch" in exc.value.message
 
 
 def test_push_refuses_a_task_that_is_not_unlanded(seeded_project_at_cwd):

@@ -787,7 +787,7 @@ def _announce_provenance(ctx, result, **kwargs):
 
 @main.group("pr")
 def pr_group():
-    """Pull requests: every pr and upstream task, across projects (E-2787).
+    """Pull requests: every pr and upstream task, across projects.
 
     A task's delivery (`task update --delivery`) says where its work goes:
     land merges it here; pr and upstream submit it with `endless worktree push`

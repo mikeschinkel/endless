@@ -382,7 +382,7 @@ def require_pushable(task_num: int) -> dict:
             f"{task_id} goes to people who do not use Endless (delivery "
             f"{state['delivery']}), so it must be submitted on a clean branch "
             f"free of Endless's files and ids, and Endless cannot build one "
-            f"yet (E-2789). Nothing was pushed.",
+            f"yet. Nothing was pushed.",
             f"whether the receiver does use Endless after all — set "
             f"`receiver_uses_endless` to \"on\" in the project's "
             f".endless/config.json — or to wait for clean-branch support",
