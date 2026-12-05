@@ -46,6 +46,19 @@ fix is still a bugfix.
   - guessing reviewers from CODEOWNERS: many repositories have no CODEOWNERS
     file, and it would be a guess presented as a fact
 
+- **Whether a clean branch is needed depends on the receiver, not the
+  delivery.** Mike raised a contractor at a company slow to adopt tools: they
+  want Endless, and the team won't or can't adopt it, so their `pr`
+  submissions need a clean branch too. The deciding fact is whether the
+  people who merge the work use Endless. Each delivery declares a default
+  (`pr`: they do; `upstream`: they don't), and the project overrides it in
+  `.endless/config.json`. Two alternatives were rejected:
+  - a fifth delivery such as `pr-clean`: it would cross two axes, so every
+    combination would need its own slug
+  - a per-task flag: the answer is the same for every task in a project,
+    because it is a fact about the people who merge, so it would be repeated
+    on every task
+
 ## Decided without asking
 
 - **Deliveries are a Go table mirrored to SQL,** like task types and statuses.
