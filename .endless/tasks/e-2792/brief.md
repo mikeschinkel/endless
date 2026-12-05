@@ -1,0 +1,1 @@
+Polling moves a waiting task back to underway when a review arrives and settles it when the PR merges or closes. It must not be overbearing: interval per task, 1-30 days, plus a refresh command. Use the forge's API with a brokered token, not the gh CLI, in line with the secrets work. Codeberg and GitLab come later behind the same adapter.
