@@ -90,7 +90,7 @@ statement = "endless worktree push <id> is user-only and runs only from unlanded
 [[item]]
 id = "P16"
 kind = "deliverable"
-statement = "On a pr task's first push, worktree push pushes the task branch as it is, opens the PR with gh pr create after you approve the drafted title and body, records tasks.pr_url, fills waiting_on from the requested reviewers, and moves the task to awaiting"
+statement = "On a pr task's first push, worktree push pushes the task branch as it is, opens the PR with gh pr create after you approve the drafted title and body, records tasks.pr_url, fills waiting_on (requested reviewers, else maintainers), and moves the task to awaiting"
 
 [[item]]
 id = "P17"
