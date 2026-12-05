@@ -5,7 +5,7 @@
 [[item]]
 id = "P1"
 kind = "deliverable"
-statement = "internal/delivery declares land, pr, upstream and outcome in one table of struct literals, each with merges_locally, submits_externally, needs_clean_branch and settles_as"
+statement = "internal/delivery declares land, pr, upstream and outcome in one table of struct literals, each with merges_locally, submits_externally, a default receiver_uses_endless (pr yes, upstream no) and settles_as"
 verify = "go test ./internal/delivery"
 
 [[item]]
