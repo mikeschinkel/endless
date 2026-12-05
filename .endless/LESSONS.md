@@ -8369,3 +8369,7 @@ While planning E-2787, I made needs_clean_branch a fixed property of each delive
 ### [2026-12-05] Solve a design gap instead of refusing the case
 While re-planning E-2756 (remote verify over SSH) after E-2755 made the Windows host cmd.exe with no POSIX sh, I listed as 'decided without asking' that a suite with setup/teardown is refused on a host without sh, and that an [env] value referencing a variable is refused. Mike asked why not ps_setup/ps_teardown, and said the env refusal felt like punting because it seemed harder. He was right: the env case has a simple exact fix (expand against the host's environment, fetched once), and setup/teardown can take PowerShell forms. In planning, when a case looks hard, design the solution or put the tradeoff to Mike as a question; don't decide a refusal on his behalf and file it under decided-without-asking.
 - **Project**: endless
+
+### [2026-12-05] Check a new flag against the workflow it repeats in
+While planning E-2756 (remote verify over SSH), I designed remote runs as endless task verify --host <dest>, one host per invocation. Mike pointed out that every verify from then on would have to be run once locally and once per remote host, and that verify.toml should instead say where a suite runs, so one verify runs everywhere, ideally in parallel. When planning a command option, walk through how the user will use it on every task afterwards, not just the first run, and prefer declaring the recurring part once over making the user repeat it per invocation.
+- **Project**: endless
