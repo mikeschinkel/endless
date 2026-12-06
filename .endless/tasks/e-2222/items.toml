@@ -49,3 +49,9 @@ verify = "Test: the rendered handoff template contains the --check instruction"
 id = "P9"
 kind = "exclusion"
 statement = "Setting a task to unverified does not itself run the land check"
+
+[[item]]
+id = "P10"
+kind = "deliverable"
+statement = "task verify runs the same land pre-flight and refuses, in the same one-line-summary format, when the branch would not land"
+verify = "Test: verify on a branch whose rebase onto main conflicts refuses and changes nothing"
