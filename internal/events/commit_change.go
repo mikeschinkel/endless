@@ -90,15 +90,9 @@ func CommitChanges(projectRoot string, changes []Change, opts CommitOptions) err
 		return err
 	}
 	paths := changePaths(changes)
+	// A project is always a git repository (ED-1705); outside one there is
+	// nowhere to commit, so nothing is written.
 	if err := ensureGitRepo(projectRoot); err != nil {
-		// No repository, so no branch but the files themselves: write them, as
-		// the callers always did before handing the commit over, and report
-		// the refusal. A project that does not use git still gets its mirrors.
-		if !isGitRepo(projectRoot) {
-			if werr := applyToWorkTree(projectRoot, changes); werr != nil {
-				return werr
-			}
-		}
 		return err
 	}
 	if err := ensureMainCheckout(projectRoot, paths); err != nil {
@@ -127,12 +121,6 @@ func CommitChanges(projectRoot string, changes []Change, opts CommitOptions) err
 		glob = ".endless/**"
 	}
 	return commitPathsChecked(projectRoot, stageable, subject, glob)
-}
-
-// isGitRepo reports whether git recognizes projectRoot as inside a repository.
-func isGitRepo(projectRoot string) bool {
-	_, err := runGitOutput(projectRoot, "rev-parse", "--git-dir")
-	return err == nil
 }
 
 // RequireDefaultBranch returns ErrNotOnDefaultBranch when projectRoot's

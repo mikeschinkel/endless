@@ -240,15 +240,15 @@ func TestCommitChanges_RefusesARelativeEscape(t *testing.T) {
 	}
 }
 
-func TestCommitChanges_OutsideGitWritesTheFileAndRefusesTheCommit(t *testing.T) {
+func TestCommitChanges_OutsideGitRefusesAndWritesNothing(t *testing.T) {
 	root := t.TempDir()
 	err := CommitChanges(root, []Change{{Path: changeDoc, Op: ChangeReplace, Content: "plan\n"}},
 		CommitOptions{Subject: "Endless: add plan for E-7"})
 	if err == nil || !strings.Contains(err.Error(), "not a git work tree") {
 		t.Fatalf("err = %v, want the not-a-git-work-tree refusal", err)
 	}
-	if data, rerr := os.ReadFile(filepath.Join(root, changeDoc)); rerr != nil || string(data) != "plan\n" {
-		t.Errorf("file holds %q (%v), want it written anyway", data, rerr)
+	if _, rerr := os.Stat(filepath.Join(root, changeDoc)); !errors.Is(rerr, os.ErrNotExist) {
+		t.Errorf("stat = %v, want no file written outside git", rerr)
 	}
 }
 
