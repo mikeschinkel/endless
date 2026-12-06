@@ -8373,3 +8373,7 @@ While re-planning E-2756 (remote verify over SSH) after E-2755 made the Windows 
 ### [2026-12-05] Check a new flag against the workflow it repeats in
 While planning E-2756 (remote verify over SSH), I designed remote runs as endless task verify --host <dest>, one host per invocation. Mike pointed out that every verify from then on would have to be run once locally and once per remote host, and that verify.toml should instead say where a suite runs, so one verify runs everywhere, ideally in parallel. When planning a command option, walk through how the user will use it on every task afterwards, not just the first run, and prefer declaring the recurring part once over making the user repeat it per invocation.
 - **Project**: endless
+
+### [2026-12-06] No session ID trailer in Endless commit messages
+While planning E-2798 (trailers that record which command made each Endless auto-commit, 2026-12-06), I proposed an Endless-Session: ES-NNNN trailer next to Endless-Command and Endless-Task. Mike rejected it: a session ID means nothing on another machine, and it can mostly be worked out from the Endless-Task trailer and the commit's date and time. This was about what goes into commit messages for this task. It may also apply to other data that leaves the machine (pushed history), but Mike only said it about this trailer.
+- **Project**: endless
