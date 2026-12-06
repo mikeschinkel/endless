@@ -1,0 +1,3126 @@
+{
+  "reportFormat": "CTRF",
+  "specVersion": "0.2.0",
+  "results": {
+    "tool": {
+      "name": "endless"
+    },
+    "summary": {
+      "tests": 285,
+      "passed": 285,
+      "failed": 0,
+      "skipped": 0,
+      "pending": 0,
+      "other": 0,
+      "start": 1796586112528,
+      "stop": 1796586167507
+    },
+    "tests": [
+      {
+        "name": "go.mod is tidy without go.work",
+        "status": "passed",
+        "duration": 0,
+        "labels": {
+          "check": "go.mod is tidy without go.work"
+        }
+      },
+      {
+        "name": "tests/test_worktree_land_check.py::test_check_on_a_landable_branch_prints_one_line_and_exits_zero",
+        "status": "passed",
+        "duration": 868,
+        "suite": [
+          "tests/test_worktree_land_check.py"
+        ],
+        "labels": {
+          "check": "Python: --check, --dry-run and task verify pre-flight; the land and verify suites it shares code with"
+        }
+      },
+      {
+        "name": "tests/test_worktree_land_check.py::test_check_skips_the_status_gate_but_keeps_the_type_gate",
+        "status": "passed",
+        "duration": 436,
+        "suite": [
+          "tests/test_worktree_land_check.py"
+        ],
+        "labels": {
+          "check": "Python: --check, --dry-run and task verify pre-flight; the land and verify suites it shares code with"
+        }
+      },
+      {
+        "name": "tests/test_worktree_land_check.py::test_a_live_verbs_edit_is_not_uncommitted_work",
+        "status": "passed",
+        "duration": 479,
+        "suite": [
+          "tests/test_worktree_land_check.py"
+        ],
+        "labels": {
+          "check": "Python: --check, --dry-run and task verify pre-flight; the land and verify suites it shares code with"
+        }
+      },
+      {
+        "name": "tests/test_worktree_land_check.py::test_check_refuses_uncommitted_user_work",
+        "status": "passed",
+        "duration": 308,
+        "suite": [
+          "tests/test_worktree_land_check.py"
+        ],
+        "labels": {
+          "check": "Python: --check, --dry-run and task verify pre-flight; the land and verify suites it shares code with"
+        }
+      },
+      {
+        "name": "tests/test_worktree_land_check.py::test_check_refuses_uncommitted_auto_managed_ledger_files",
+        "status": "passed",
+        "duration": 300,
+        "suite": [
+          "tests/test_worktree_land_check.py"
+        ],
+        "labels": {
+          "check": "Python: --check, --dry-run and task verify pre-flight; the land and verify suites it shares code with"
+        }
+      },
+      {
+        "name": "tests/test_worktree_land_check.py::test_check_refuses_a_branch_commit_touching_the_ledger",
+        "status": "passed",
+        "duration": 306,
+        "suite": [
+          "tests/test_worktree_land_check.py"
+        ],
+        "labels": {
+          "check": "Python: --check, --dry-run and task verify pre-flight; the land and verify suites it shares code with"
+        }
+      },
+      {
+        "name": "tests/test_worktree_land_check.py::test_orphan_ledger_commits_at_the_branch_base_are_not_offenders",
+        "status": "passed",
+        "duration": 257,
+        "suite": [
+          "tests/test_worktree_land_check.py"
+        ],
+        "labels": {
+          "check": "Python: --check, --dry-run and task verify pre-flight; the land and verify suites it shares code with"
+        }
+      },
+      {
+        "name": "tests/test_worktree_land_check.py::test_check_refuses_a_migration_clash",
+        "status": "passed",
+        "duration": 589,
+        "suite": [
+          "tests/test_worktree_land_check.py"
+        ],
+        "labels": {
+          "check": "Python: --check, --dry-run and task verify pre-flight; the land and verify suites it shares code with"
+        }
+      },
+      {
+        "name": "tests/test_worktree_land_check.py::test_check_refuses_a_rebase_conflict",
+        "status": "passed",
+        "duration": 1622,
+        "suite": [
+          "tests/test_worktree_land_check.py"
+        ],
+        "labels": {
+          "check": "Python: --check, --dry-run and task verify pre-flight; the land and verify suites it shares code with"
+        }
+      },
+      {
+        "name": "tests/test_worktree_land_check.py::test_check_refuses_a_rebased_branch_that_does_not_build",
+        "status": "passed",
+        "duration": 1062,
+        "suite": [
+          "tests/test_worktree_land_check.py"
+        ],
+        "labels": {
+          "check": "Python: --check, --dry-run and task verify pre-flight; the land and verify suites it shares code with"
+        }
+      },
+      {
+        "name": "tests/test_worktree_land_check.py::test_check_compiles_in_the_rehearsal_checkout_never_the_worktree",
+        "status": "passed",
+        "duration": 884,
+        "suite": [
+          "tests/test_worktree_land_check.py"
+        ],
+        "labels": {
+          "check": "Python: --check, --dry-run and task verify pre-flight; the land and verify suites it shares code with"
+        }
+      },
+      {
+        "name": "tests/test_worktree_land_check.py::test_check_stops_at_the_first_failure",
+        "status": "passed",
+        "duration": 1032,
+        "suite": [
+          "tests/test_worktree_land_check.py"
+        ],
+        "labels": {
+          "check": "Python: --check, --dry-run and task verify pre-flight; the land and verify suites it shares code with"
+        }
+      },
+      {
+        "name": "tests/test_worktree_land_check.py::test_dry_run_output_is_unchanged_on_a_clean_branch",
+        "status": "passed",
+        "duration": 676,
+        "suite": [
+          "tests/test_worktree_land_check.py"
+        ],
+        "labels": {
+          "check": "Python: --check, --dry-run and task verify pre-flight; the land and verify suites it shares code with"
+        }
+      },
+      {
+        "name": "tests/test_worktree_land_check.py::test_dry_run_gains_the_uncommitted_work_refusal",
+        "status": "passed",
+        "duration": 558,
+        "suite": [
+          "tests/test_worktree_land_check.py"
+        ],
+        "labels": {
+          "check": "Python: --check, --dry-run and task verify pre-flight; the land and verify suites it shares code with"
+        }
+      },
+      {
+        "name": "tests/test_worktree_land_check.py::test_check_does_not_combine_with_dry_run",
+        "status": "passed",
+        "duration": 169,
+        "suite": [
+          "tests/test_worktree_land_check.py"
+        ],
+        "labels": {
+          "check": "Python: --check, --dry-run and task verify pre-flight; the land and verify suites it shares code with"
+        }
+      },
+      {
+        "name": "tests/test_worktree_land_check.py::test_verify_refuses_a_branch_that_would_not_land_before_the_suite",
+        "status": "passed",
+        "duration": 1162,
+        "suite": [
+          "tests/test_worktree_land_check.py"
+        ],
+        "labels": {
+          "check": "Python: --check, --dry-run and task verify pre-flight; the land and verify suites it shares code with"
+        }
+      },
+      {
+        "name": "tests/test_worktree_land_check.py::test_verify_skips_the_pre_flight_without_a_worktree",
+        "status": "passed",
+        "duration": 103,
+        "suite": [
+          "tests/test_worktree_land_check.py"
+        ],
+        "labels": {
+          "check": "Python: --check, --dry-run and task verify pre-flight; the land and verify suites it shares code with"
+        }
+      },
+      {
+        "name": "tests/test_land_conflict.py::test_capture_survives_the_rebase_abort",
+        "status": "passed",
+        "duration": 469,
+        "suite": [
+          "tests/test_land_conflict.py"
+        ],
+        "labels": {
+          "check": "Python: --check, --dry-run and task verify pre-flight; the land and verify suites it shares code with"
+        }
+      },
+      {
+        "name": "tests/test_land_conflict.py::test_capture_keeps_both_sides_of_every_hunk_whole",
+        "status": "passed",
+        "duration": 419,
+        "suite": [
+          "tests/test_land_conflict.py"
+        ],
+        "labels": {
+          "check": "Python: --check, --dry-run and task verify pre-flight; the land and verify suites it shares code with"
+        }
+      },
+      {
+        "name": "tests/test_land_conflict.py::test_evidence_round_trips_through_storage",
+        "status": "passed",
+        "duration": 415,
+        "suite": [
+          "tests/test_land_conflict.py"
+        ],
+        "labels": {
+          "check": "Python: --check, --dry-run and task verify pre-flight; the land and verify suites it shares code with"
+        }
+      },
+      {
+        "name": "tests/test_land_conflict.py::test_missing_capture_reads_as_none",
+        "status": "passed",
+        "duration": 132,
+        "suite": [
+          "tests/test_land_conflict.py"
+        ],
+        "labels": {
+          "check": "Python: --check, --dry-run and task verify pre-flight; the land and verify suites it shares code with"
+        }
+      },
+      {
+        "name": "tests/test_land_conflict.py::test_capture_from_a_future_schema_reads_as_absent",
+        "status": "passed",
+        "duration": 122,
+        "suite": [
+          "tests/test_land_conflict.py"
+        ],
+        "labels": {
+          "check": "Python: --check, --dry-run and task verify pre-flight; the land and verify suites it shares code with"
+        }
+      },
+      {
+        "name": "tests/test_land_conflict.py::test_capture_lands_in_the_worktree_sandbox",
+        "status": "passed",
+        "duration": 124,
+        "suite": [
+          "tests/test_land_conflict.py"
+        ],
+        "labels": {
+          "check": "Python: --check, --dry-run and task verify pre-flight; the land and verify suites it shares code with"
+        }
+      },
+      {
+        "name": "tests/test_land_conflict.py::test_store_reports_a_write_it_could_not_do",
+        "status": "passed",
+        "duration": 540,
+        "suite": [
+          "tests/test_land_conflict.py"
+        ],
+        "labels": {
+          "check": "Python: --check, --dry-run and task verify pre-flight; the land and verify suites it shares code with"
+        }
+      },
+      {
+        "name": "tests/test_land_conflict.py::test_parse_conflict_markers_default_style",
+        "status": "passed",
+        "duration": 97,
+        "suite": [
+          "tests/test_land_conflict.py"
+        ],
+        "labels": {
+          "check": "Python: --check, --dry-run and task verify pre-flight; the land and verify suites it shares code with"
+        }
+      },
+      {
+        "name": "tests/test_land_conflict.py::test_parse_conflict_markers_diff3_style_keeps_the_ancestor",
+        "status": "passed",
+        "duration": 66,
+        "suite": [
+          "tests/test_land_conflict.py"
+        ],
+        "labels": {
+          "check": "Python: --check, --dry-run and task verify pre-flight; the land and verify suites it shares code with"
+        }
+      },
+      {
+        "name": "tests/test_land_conflict.py::test_parse_conflict_markers_handles_several_hunks",
+        "status": "passed",
+        "duration": 99,
+        "suite": [
+          "tests/test_land_conflict.py"
+        ],
+        "labels": {
+          "check": "Python: --check, --dry-run and task verify pre-flight; the land and verify suites it shares code with"
+        }
+      },
+      {
+        "name": "tests/test_land_conflict.py::test_symbol_lists_ignore_comments_and_string_literals",
+        "status": "passed",
+        "duration": 125,
+        "suite": [
+          "tests/test_land_conflict.py"
+        ],
+        "labels": {
+          "check": "Python: --check, --dry-run and task verify pre-flight; the land and verify suites it shares code with"
+        }
+      },
+      {
+        "name": "tests/test_land_conflict.py::test_an_unbalanced_quote_strips_nothing_rather_than_everything",
+        "status": "passed",
+        "duration": 130,
+        "suite": [
+          "tests/test_land_conflict.py"
+        ],
+        "labels": {
+          "check": "Python: --check, --dry-run and task verify pre-flight; the land and verify suites it shares code with"
+        }
+      },
+      {
+        "name": "tests/test_land_conflict.py::test_rebase_head_is_not_read_when_no_rebase_is_running",
+        "status": "passed",
+        "duration": 520,
+        "suite": [
+          "tests/test_land_conflict.py"
+        ],
+        "labels": {
+          "check": "Python: --check, --dry-run and task verify pre-flight; the land and verify suites it shares code with"
+        }
+      },
+      {
+        "name": "tests/test_land_conflict.py::test_symbol_supersession_names_what_the_base_branch_deleted",
+        "status": "passed",
+        "duration": 600,
+        "suite": [
+          "tests/test_land_conflict.py"
+        ],
+        "labels": {
+          "check": "Python: --check, --dry-run and task verify pre-flight; the land and verify suites it shares code with"
+        }
+      },
+      {
+        "name": "tests/test_land_conflict.py::test_symbol_supersession_ignores_names_the_branch_itself_introduced",
+        "status": "passed",
+        "duration": 557,
+        "suite": [
+          "tests/test_land_conflict.py"
+        ],
+        "labels": {
+          "check": "Python: --check, --dry-run and task verify pre-flight; the land and verify suites it shares code with"
+        }
+      },
+      {
+        "name": "tests/test_land_conflict.py::test_semantic_overlap_prescribes_nothing_and_shows_both_sides",
+        "status": "passed",
+        "duration": 682,
+        "suite": [
+          "tests/test_land_conflict.py"
+        ],
+        "labels": {
+          "check": "Python: --check, --dry-run and task verify pre-flight; the land and verify suites it shares code with"
+        }
+      },
+      {
+        "name": "tests/test_land_conflict.py::test_auto_file_only_is_proven_and_prescribes_the_restore",
+        "status": "passed",
+        "duration": 702,
+        "suite": [
+          "tests/test_land_conflict.py"
+        ],
+        "labels": {
+          "check": "Python: --check, --dry-run and task verify pre-flight; the land and verify suites it shares code with"
+        }
+      },
+      {
+        "name": "tests/test_land_conflict.py::test_already_landed_is_proven_from_git_cherry",
+        "status": "passed",
+        "duration": 815,
+        "suite": [
+          "tests/test_land_conflict.py"
+        ],
+        "labels": {
+          "check": "Python: --check, --dry-run and task verify pre-flight; the land and verify suites it shares code with"
+        }
+      },
+      {
+        "name": "tests/test_land_conflict.py::test_orphaned_ledger_base_is_detected_by_content",
+        "status": "passed",
+        "duration": 911,
+        "suite": [
+          "tests/test_land_conflict.py"
+        ],
+        "labels": {
+          "check": "Python: --check, --dry-run and task verify pre-flight; the land and verify suites it shares code with"
+        }
+      },
+      {
+        "name": "tests/test_land_conflict.py::test_ledger_orphans_reports_a_prefix_run_as_contiguous",
+        "status": "passed",
+        "duration": 902,
+        "suite": [
+          "tests/test_land_conflict.py"
+        ],
+        "labels": {
+          "check": "Python: --check, --dry-run and task verify pre-flight; the land and verify suites it shares code with"
+        }
+      },
+      {
+        "name": "tests/test_land_conflict.py::test_a_missing_endless_go_degrades_instead_of_failing",
+        "status": "passed",
+        "duration": 933,
+        "suite": [
+          "tests/test_land_conflict.py"
+        ],
+        "labels": {
+          "check": "Python: --check, --dry-run and task verify pre-flight; the land and verify suites it shares code with"
+        }
+      },
+      {
+        "name": "tests/test_land_conflict.py::test_a_prescription_appears_only_where_the_class_is_proven[_supersession_repo-symbol-supersession]",
+        "status": "passed",
+        "duration": 586,
+        "suite": [
+          "tests/test_land_conflict.py"
+        ],
+        "labels": {
+          "check": "Python: --check, --dry-run and task verify pre-flight; the land and verify suites it shares code with"
+        }
+      },
+      {
+        "name": "tests/test_land_conflict.py::test_a_prescription_appears_only_where_the_class_is_proven[_overlap_repo-semantic-overlap]",
+        "status": "passed",
+        "duration": 576,
+        "suite": [
+          "tests/test_land_conflict.py"
+        ],
+        "labels": {
+          "check": "Python: --check, --dry-run and task verify pre-flight; the land and verify suites it shares code with"
+        }
+      },
+      {
+        "name": "tests/test_land_conflict.py::test_a_prescription_appears_only_where_the_class_is_proven[_auto_file_repo-auto-file-only]",
+        "status": "passed",
+        "duration": 682,
+        "suite": [
+          "tests/test_land_conflict.py"
+        ],
+        "labels": {
+          "check": "Python: --check, --dry-run and task verify pre-flight; the land and verify suites it shares code with"
+        }
+      },
+      {
+        "name": "tests/test_land_conflict.py::test_a_prescription_appears_only_where_the_class_is_proven[_already_landed_repo-already-landed]",
+        "status": "passed",
+        "duration": 794,
+        "suite": [
+          "tests/test_land_conflict.py"
+        ],
+        "labels": {
+          "check": "Python: --check, --dry-run and task verify pre-flight; the land and verify suites it shares code with"
+        }
+      },
+      {
+        "name": "tests/test_land_conflict.py::test_the_two_hazardous_recoveries_are_never_printed[_supersession_repo]",
+        "status": "passed",
+        "duration": 1084,
+        "suite": [
+          "tests/test_land_conflict.py"
+        ],
+        "labels": {
+          "check": "Python: --check, --dry-run and task verify pre-flight; the land and verify suites it shares code with"
+        }
+      },
+      {
+        "name": "tests/test_land_conflict.py::test_the_two_hazardous_recoveries_are_never_printed[_overlap_repo]",
+        "status": "passed",
+        "duration": 990,
+        "suite": [
+          "tests/test_land_conflict.py"
+        ],
+        "labels": {
+          "check": "Python: --check, --dry-run and task verify pre-flight; the land and verify suites it shares code with"
+        }
+      },
+      {
+        "name": "tests/test_land_conflict.py::test_json_output_carries_the_evidence_and_the_verdict",
+        "status": "passed",
+        "duration": 835,
+        "suite": [
+          "tests/test_land_conflict.py"
+        ],
+        "labels": {
+          "check": "Python: --check, --dry-run and task verify pre-flight; the land and verify suites it shares code with"
+        }
+      },
+      {
+        "name": "tests/test_land_conflict.py::test_diagnose_says_so_and_exits_non_zero_when_nothing_is_recorded",
+        "status": "passed",
+        "duration": 185,
+        "suite": [
+          "tests/test_land_conflict.py"
+        ],
+        "labels": {
+          "check": "Python: --check, --dry-run and task verify pre-flight; the land and verify suites it shares code with"
+        }
+      },
+      {
+        "name": "tests/test_land_conflict.py::test_diagnose_renders_the_recorded_conflict",
+        "status": "passed",
+        "duration": 752,
+        "suite": [
+          "tests/test_land_conflict.py"
+        ],
+        "labels": {
+          "check": "Python: --check, --dry-run and task verify pre-flight; the land and verify suites it shares code with"
+        }
+      },
+      {
+        "name": "tests/test_land_conflict.py::test_diagnose_json_is_the_same_verdict_for_a_machine",
+        "status": "passed",
+        "duration": 753,
+        "suite": [
+          "tests/test_land_conflict.py"
+        ],
+        "labels": {
+          "check": "Python: --check, --dry-run and task verify pre-flight; the land and verify suites it shares code with"
+        }
+      },
+      {
+        "name": "tests/test_land_conflict.py::test_diagnose_is_registered_under_the_worktree_group",
+        "status": "passed",
+        "duration": 246,
+        "suite": [
+          "tests/test_land_conflict.py"
+        ],
+        "labels": {
+          "check": "Python: --check, --dry-run and task verify pre-flight; the land and verify suites it shares code with"
+        }
+      },
+      {
+        "name": "tests/test_land_conflict.py::test_rehearsal_predicts_the_conflict_and_leaves_nothing_behind",
+        "status": "passed",
+        "duration": 1162,
+        "suite": [
+          "tests/test_land_conflict.py"
+        ],
+        "labels": {
+          "check": "Python: --check, --dry-run and task verify pre-flight; the land and verify suites it shares code with"
+        }
+      },
+      {
+        "name": "tests/test_land_conflict.py::test_dry_run_reports_the_predicted_conflict_and_exits_non_zero",
+        "status": "passed",
+        "duration": 1640,
+        "suite": [
+          "tests/test_land_conflict.py"
+        ],
+        "labels": {
+          "check": "Python: --check, --dry-run and task verify pre-flight; the land and verify suites it shares code with"
+        }
+      },
+      {
+        "name": "tests/test_land_conflict.py::test_dry_run_says_so_and_exits_zero_when_the_rebase_is_clean",
+        "status": "passed",
+        "duration": 894,
+        "suite": [
+          "tests/test_land_conflict.py"
+        ],
+        "labels": {
+          "check": "Python: --check, --dry-run and task verify pre-flight; the land and verify suites it shares code with"
+        }
+      },
+      {
+        "name": "tests/test_land_conflict.py::test_rehearsal_returns_none_when_the_rebase_is_clean",
+        "status": "passed",
+        "duration": 743,
+        "suite": [
+          "tests/test_land_conflict.py"
+        ],
+        "labels": {
+          "check": "Python: --check, --dry-run and task verify pre-flight; the land and verify suites it shares code with"
+        }
+      },
+      {
+        "name": "tests/test_land_conflict.py::test_rehearsal_cleans_up_when_the_rebase_machinery_raises",
+        "status": "passed",
+        "duration": 605,
+        "suite": [
+          "tests/test_land_conflict.py"
+        ],
+        "labels": {
+          "check": "Python: --check, --dry-run and task verify pre-flight; the land and verify suites it shares code with"
+        }
+      },
+      {
+        "name": "tests/test_land_conflict.py::test_rehearsal_carries_the_live_verbs_across_without_touching_them",
+        "status": "passed",
+        "duration": 1066,
+        "suite": [
+          "tests/test_land_conflict.py"
+        ],
+        "labels": {
+          "check": "Python: --check, --dry-run and task verify pre-flight; the land and verify suites it shares code with"
+        }
+      },
+      {
+        "name": "tests/test_land_conflict.py::test_rehearsal_needs_no_endless_go",
+        "status": "passed",
+        "duration": 828,
+        "suite": [
+          "tests/test_land_conflict.py"
+        ],
+        "labels": {
+          "check": "Python: --check, --dry-run and task verify pre-flight; the land and verify suites it shares code with"
+        }
+      },
+      {
+        "name": "tests/test_verify_cmd.py::test_explicit_id_builds_command_and_propagates_exit",
+        "status": "passed",
+        "duration": 136,
+        "suite": [
+          "tests/test_verify_cmd.py"
+        ],
+        "labels": {
+          "check": "Python: --check, --dry-run and task verify pre-flight; the land and verify suites it shares code with"
+        }
+      },
+      {
+        "name": "tests/test_verify_cmd.py::test_keep_flag_passed_through",
+        "status": "passed",
+        "duration": 176,
+        "suite": [
+          "tests/test_verify_cmd.py"
+        ],
+        "labels": {
+          "check": "Python: --check, --dry-run and task verify pre-flight; the land and verify suites it shares code with"
+        }
+      },
+      {
+        "name": "tests/test_verify_cmd.py::test_nonzero_exit_propagates",
+        "status": "passed",
+        "duration": 162,
+        "suite": [
+          "tests/test_verify_cmd.py"
+        ],
+        "labels": {
+          "check": "Python: --check, --dry-run and task verify pre-flight; the land and verify suites it shares code with"
+        }
+      },
+      {
+        "name": "tests/test_verify_cmd.py::test_runner_env_drops_the_exported_audience",
+        "status": "passed",
+        "duration": 274,
+        "suite": [
+          "tests/test_verify_cmd.py"
+        ],
+        "labels": {
+          "check": "Python: --check, --dry-run and task verify pre-flight; the land and verify suites it shares code with"
+        }
+      },
+      {
+        "name": "tests/test_verify_cmd.py::test_none_id_resolves_active_task",
+        "status": "passed",
+        "duration": 193,
+        "suite": [
+          "tests/test_verify_cmd.py"
+        ],
+        "labels": {
+          "check": "Python: --check, --dry-run and task verify pre-flight; the land and verify suites it shares code with"
+        }
+      },
+      {
+        "name": "tests/test_verify_cmd.py::test_none_id_falls_back_to_the_cwd_worktree",
+        "status": "passed",
+        "duration": 303,
+        "suite": [
+          "tests/test_verify_cmd.py"
+        ],
+        "labels": {
+          "check": "Python: --check, --dry-run and task verify pre-flight; the land and verify suites it shares code with"
+        }
+      },
+      {
+        "name": "tests/test_verify_cmd.py::test_session_wins_over_cwd",
+        "status": "passed",
+        "duration": 229,
+        "suite": [
+          "tests/test_verify_cmd.py"
+        ],
+        "labels": {
+          "check": "Python: --check, --dry-run and task verify pre-flight; the land and verify suites it shares code with"
+        }
+      },
+      {
+        "name": "tests/test_verify_cmd.py::test_an_unreadable_session_is_not_the_answer",
+        "status": "passed",
+        "duration": 148,
+        "suite": [
+          "tests/test_verify_cmd.py"
+        ],
+        "labels": {
+          "check": "Python: --check, --dry-run and task verify pre-flight; the land and verify suites it shares code with"
+        }
+      },
+      {
+        "name": "tests/test_verify_cmd.py::test_none_id_no_active_task_raises",
+        "status": "passed",
+        "duration": 139,
+        "suite": [
+          "tests/test_verify_cmd.py"
+        ],
+        "labels": {
+          "check": "Python: --check, --dry-run and task verify pre-flight; the land and verify suites it shares code with"
+        }
+      },
+      {
+        "name": "tests/test_verify_cmd.py::test_cwd_task_id_reads_the_worktree_path",
+        "status": "passed",
+        "duration": 220,
+        "suite": [
+          "tests/test_verify_cmd.py"
+        ],
+        "labels": {
+          "check": "Python: --check, --dry-run and task verify pre-flight; the land and verify suites it shares code with"
+        }
+      },
+      {
+        "name": "tests/test_verify_cmd.py::test_runs_in_the_tasks_worktree",
+        "status": "passed",
+        "duration": 210,
+        "suite": [
+          "tests/test_verify_cmd.py"
+        ],
+        "labels": {
+          "check": "Python: --check, --dry-run and task verify pre-flight; the land and verify suites it shares code with"
+        }
+      },
+      {
+        "name": "tests/test_verify_cmd.py::test_missing_worktree_inherits_cwd",
+        "status": "passed",
+        "duration": 148,
+        "suite": [
+          "tests/test_verify_cmd.py"
+        ],
+        "labels": {
+          "check": "Python: --check, --dry-run and task verify pre-flight; the land and verify suites it shares code with"
+        }
+      },
+      {
+        "name": "tests/test_verify_cmd.py::test_dirty_worktree_is_refused_before_anything_runs",
+        "status": "passed",
+        "duration": 251,
+        "suite": [
+          "tests/test_verify_cmd.py"
+        ],
+        "labels": {
+          "check": "Python: --check, --dry-run and task verify pre-flight; the land and verify suites it shares code with"
+        }
+      },
+      {
+        "name": "tests/test_verify_cmd.py::test_endless_managed_change_is_not_refused",
+        "status": "passed",
+        "duration": 312,
+        "suite": [
+          "tests/test_verify_cmd.py"
+        ],
+        "labels": {
+          "check": "Python: --check, --dry-run and task verify pre-flight; the land and verify suites it shares code with"
+        }
+      },
+      {
+        "name": "tests/test_verify_cmd.py::test_failing_runs_commit_nothing_and_accumulate_in_cache",
+        "status": "passed",
+        "duration": 502,
+        "suite": [
+          "tests/test_verify_cmd.py"
+        ],
+        "labels": {
+          "check": "Python: --check, --dry-run and task verify pre-flight; the land and verify suites it shares code with"
+        }
+      },
+      {
+        "name": "tests/test_verify_cmd.py::test_passing_run_commits_one_report_and_empties_the_cache",
+        "status": "passed",
+        "duration": 764,
+        "suite": [
+          "tests/test_verify_cmd.py"
+        ],
+        "labels": {
+          "check": "Python: --check, --dry-run and task verify pre-flight; the land and verify suites it shares code with"
+        }
+      },
+      {
+        "name": "tests/test_verify_cmd.py::test_only_a_recorded_pass_reaches_unlanded_with_the_full_commit",
+        "status": "passed",
+        "duration": 469,
+        "suite": [
+          "tests/test_verify_cmd.py"
+        ],
+        "labels": {
+          "check": "Python: --check, --dry-run and task verify pre-flight; the land and verify suites it shares code with"
+        }
+      },
+      {
+        "name": "tests/test_verify_cmd.py::test_commit_failure_fails_the_command_and_keeps_the_cache",
+        "status": "passed",
+        "duration": 328,
+        "suite": [
+          "tests/test_verify_cmd.py"
+        ],
+        "labels": {
+          "check": "Python: --check, --dry-run and task verify pre-flight; the land and verify suites it shares code with"
+        }
+      },
+      {
+        "name": "tests/test_verify_cmd.py::test_a_pinned_database_without_the_task_is_refused_before_the_suite",
+        "status": "passed",
+        "duration": 110,
+        "suite": [
+          "tests/test_verify_cmd.py"
+        ],
+        "labels": {
+          "check": "Python: --check, --dry-run and task verify pre-flight; the land and verify suites it shares code with"
+        }
+      },
+      {
+        "name": "tests/test_verify_cmd.py::test_the_refusal_names_the_database_and_an_invocation_that_records",
+        "status": "passed",
+        "duration": 111,
+        "suite": [
+          "tests/test_verify_cmd.py"
+        ],
+        "labels": {
+          "check": "Python: --check, --dry-run and task verify pre-flight; the land and verify suites it shares code with"
+        }
+      },
+      {
+        "name": "tests/test_verify_cmd.py::test_a_task_missing_from_main_is_an_id_problem",
+        "status": "passed",
+        "duration": 107,
+        "suite": [
+          "tests/test_verify_cmd.py"
+        ],
+        "labels": {
+          "check": "Python: --check, --dry-run and task verify pre-flight; the land and verify suites it shares code with"
+        }
+      },
+      {
+        "name": "tests/test_verify_cmd.py::test_a_pre_flight_that_cannot_answer_lets_the_suite_run",
+        "status": "passed",
+        "duration": 98,
+        "suite": [
+          "tests/test_verify_cmd.py"
+        ],
+        "labels": {
+          "check": "Python: --check, --dry-run and task verify pre-flight; the land and verify suites it shares code with"
+        }
+      },
+      {
+        "name": "tests/test_verify_cmd.py::test_a_pre_flight_that_finds_the_task_lets_the_suite_run",
+        "status": "passed",
+        "duration": 95,
+        "suite": [
+          "tests/test_verify_cmd.py"
+        ],
+        "labels": {
+          "check": "Python: --check, --dry-run and task verify pre-flight; the land and verify suites it shares code with"
+        }
+      },
+      {
+        "name": "tests/test_verify_cmd.py::test_record_pass_on_an_empty_read_says_so_and_fails",
+        "status": "passed",
+        "duration": 69,
+        "suite": [
+          "tests/test_verify_cmd.py"
+        ],
+        "labels": {
+          "check": "Python: --check, --dry-run and task verify pre-flight; the land and verify suites it shares code with"
+        }
+      },
+      {
+        "name": "tests/test_worktree_land_modified_guard.py::test_clean_worktree_passes",
+        "status": "passed",
+        "duration": 151,
+        "suite": [
+          "tests/test_worktree_land_modified_guard.py"
+        ],
+        "labels": {
+          "check": "Python: --check, --dry-run and task verify pre-flight; the land and verify suites it shares code with"
+        }
+      },
+      {
+        "name": "tests/test_worktree_land_modified_guard.py::test_auto_managed_modification_refuses_with_writer_message",
+        "status": "passed",
+        "duration": 193,
+        "suite": [
+          "tests/test_worktree_land_modified_guard.py"
+        ],
+        "labels": {
+          "check": "Python: --check, --dry-run and task verify pre-flight; the land and verify suites it shares code with"
+        }
+      },
+      {
+        "name": "tests/test_worktree_land_modified_guard.py::test_unmanaged_modification_refuses_with_recovery_hints",
+        "status": "passed",
+        "duration": 154,
+        "suite": [
+          "tests/test_worktree_land_modified_guard.py"
+        ],
+        "labels": {
+          "check": "Python: --check, --dry-run and task verify pre-flight; the land and verify suites it shares code with"
+        }
+      },
+      {
+        "name": "tests/test_worktree_land_modified_guard.py::test_auto_managed_modification_wins_when_both_kinds_present",
+        "status": "passed",
+        "duration": 183,
+        "suite": [
+          "tests/test_worktree_land_modified_guard.py"
+        ],
+        "labels": {
+          "check": "Python: --check, --dry-run and task verify pre-flight; the land and verify suites it shares code with"
+        }
+      },
+      {
+        "name": "tests/test_worktree_land_modified_guard.py::test_db_ledger_modification_is_auto_managed",
+        "status": "passed",
+        "duration": 223,
+        "suite": [
+          "tests/test_worktree_land_modified_guard.py"
+        ],
+        "labels": {
+          "check": "Python: --check, --dry-run and task verify pre-flight; the land and verify suites it shares code with"
+        }
+      },
+      {
+        "name": "tests/test_worktree_land_modified_guard.py::test_verbs_jsonl_modification_is_auto_managed",
+        "status": "passed",
+        "duration": 181,
+        "suite": [
+          "tests/test_worktree_land_modified_guard.py"
+        ],
+        "labels": {
+          "check": "Python: --check, --dry-run and task verify pre-flight; the land and verify suites it shares code with"
+        }
+      },
+      {
+        "name": "tests/test_worktree_land_modified_guard.py::test_modified_tracked_file_refuses",
+        "status": "passed",
+        "duration": 181,
+        "suite": [
+          "tests/test_worktree_land_modified_guard.py"
+        ],
+        "labels": {
+          "check": "Python: --check, --dry-run and task verify pre-flight; the land and verify suites it shares code with"
+        }
+      },
+      {
+        "name": "tests/test_worktree_land_modified_guard.py::test_many_files_get_truncated_in_message",
+        "status": "passed",
+        "duration": 145,
+        "suite": [
+          "tests/test_worktree_land_modified_guard.py"
+        ],
+        "labels": {
+          "check": "Python: --check, --dry-run and task verify pre-flight; the land and verify suites it shares code with"
+        }
+      },
+      {
+        "name": "tests/test_worktree_land_dbledger_gate.py::test_ledger_dir_pathspec",
+        "status": "passed",
+        "duration": 91,
+        "suite": [
+          "tests/test_worktree_land_dbledger_gate.py"
+        ],
+        "labels": {
+          "check": "Python: --check, --dry-run and task verify pre-flight; the land and verify suites it shares code with"
+        }
+      },
+      {
+        "name": "tests/test_worktree_land_dbledger_gate.py::test_clean_branch_no_offenders",
+        "status": "passed",
+        "duration": 235,
+        "suite": [
+          "tests/test_worktree_land_dbledger_gate.py"
+        ],
+        "labels": {
+          "check": "Python: --check, --dry-run and task verify pre-flight; the land and verify suites it shares code with"
+        }
+      },
+      {
+        "name": "tests/test_worktree_land_dbledger_gate.py::test_empty_branch_no_offenders",
+        "status": "passed",
+        "duration": 165,
+        "suite": [
+          "tests/test_worktree_land_dbledger_gate.py"
+        ],
+        "labels": {
+          "check": "Python: --check, --dry-run and task verify pre-flight; the land and verify suites it shares code with"
+        }
+      },
+      {
+        "name": "tests/test_worktree_land_dbledger_gate.py::test_standalone_ledger_commit_is_offender",
+        "status": "passed",
+        "duration": 266,
+        "suite": [
+          "tests/test_worktree_land_dbledger_gate.py"
+        ],
+        "labels": {
+          "check": "Python: --check, --dry-run and task verify pre-flight; the land and verify suites it shares code with"
+        }
+      },
+      {
+        "name": "tests/test_worktree_land_dbledger_gate.py::test_multiple_ledger_commits_all_reported",
+        "status": "passed",
+        "duration": 356,
+        "suite": [
+          "tests/test_worktree_land_dbledger_gate.py"
+        ],
+        "labels": {
+          "check": "Python: --check, --dry-run and task verify pre-flight; the land and verify suites it shares code with"
+        }
+      },
+      {
+        "name": "tests/test_worktree_land_dbledger_gate.py::test_non_ledger_endless_files_not_offenders",
+        "status": "passed",
+        "duration": 224,
+        "suite": [
+          "tests/test_worktree_land_dbledger_gate.py"
+        ],
+        "labels": {
+          "check": "Python: --check, --dry-run and task verify pre-flight; the land and verify suites it shares code with"
+        }
+      },
+      {
+        "name": "tests/test_worktree_land_dbledger_gate.py::test_orphan_no_false_positive_after_step_3_7",
+        "status": "passed",
+        "duration": 484,
+        "suite": [
+          "tests/test_worktree_land_dbledger_gate.py"
+        ],
+        "labels": {
+          "check": "Python: --check, --dry-run and task verify pre-flight; the land and verify suites it shares code with"
+        }
+      },
+      {
+        "name": "tests/test_worktree_land_dbledger_gate.py::test_mid_branch_ledger_commit_survives_step_3_7_and_is_caught",
+        "status": "passed",
+        "duration": 341,
+        "suite": [
+          "tests/test_worktree_land_dbledger_gate.py"
+        ],
+        "labels": {
+          "check": "Python: --check, --dry-run and task verify pre-flight; the land and verify suites it shares code with"
+        }
+      },
+      {
+        "name": "tests/test_worktree_land_migration_gate.py::test_text_is_the_summary_then_the_marked_block",
+        "status": "passed",
+        "duration": 102,
+        "suite": [
+          "tests/test_worktree_land_migration_gate.py"
+        ],
+        "labels": {
+          "check": "Python: --check, --dry-run and task verify pre-flight; the land and verify suites it shares code with"
+        }
+      },
+      {
+        "name": "tests/test_worktree_land_migration_gate.py::test_no_block_means_no_markers",
+        "status": "passed",
+        "duration": 101,
+        "suite": [
+          "tests/test_worktree_land_migration_gate.py"
+        ],
+        "labels": {
+          "check": "Python: --check, --dry-run and task verify pre-flight; the land and verify suites it shares code with"
+        }
+      },
+      {
+        "name": "tests/test_worktree_land_migration_gate.py::test_a_person_sees_the_text_unchanged",
+        "status": "passed",
+        "duration": 96,
+        "suite": [
+          "tests/test_worktree_land_migration_gate.py"
+        ],
+        "labels": {
+          "check": "Python: --check, --dry-run and task verify pre-flight; the land and verify suites it shares code with"
+        }
+      },
+      {
+        "name": "tests/test_worktree_land_migration_gate.py::test_agent_gets_the_verdict_at_both_ends",
+        "status": "passed",
+        "duration": 100,
+        "suite": [
+          "tests/test_worktree_land_migration_gate.py"
+        ],
+        "labels": {
+          "check": "Python: --check, --dry-run and task verify pre-flight; the land and verify suites it shares code with"
+        }
+      },
+      {
+        "name": "tests/test_worktree_land_migration_gate.py::test_each_source_has_its_class[migrations-no-report]",
+        "status": "passed",
+        "duration": 104,
+        "suite": [
+          "tests/test_worktree_land_migration_gate.py"
+        ],
+        "labels": {
+          "check": "Python: --check, --dry-run and task verify pre-flight; the land and verify suites it shares code with"
+        }
+      },
+      {
+        "name": "tests/test_worktree_land_migration_gate.py::test_each_source_has_its_class[base_rewritten-no-report]",
+        "status": "passed",
+        "duration": 109,
+        "suite": [
+          "tests/test_worktree_land_migration_gate.py"
+        ],
+        "labels": {
+          "check": "Python: --check, --dry-run and task verify pre-flight; the land and verify suites it shares code with"
+        }
+      },
+      {
+        "name": "tests/test_worktree_land_migration_gate.py::test_each_source_has_its_class[hook-report-if]",
+        "status": "passed",
+        "duration": 72,
+        "suite": [
+          "tests/test_worktree_land_migration_gate.py"
+        ],
+        "labels": {
+          "check": "Python: --check, --dry-run and task verify pre-flight; the land and verify suites it shares code with"
+        }
+      },
+      {
+        "name": "tests/test_worktree_land_migration_gate.py::test_each_source_has_its_class[hook_not_executable-report]",
+        "status": "passed",
+        "duration": 98,
+        "suite": [
+          "tests/test_worktree_land_migration_gate.py"
+        ],
+        "labels": {
+          "check": "Python: --check, --dry-run and task verify pre-flight; the land and verify suites it shares code with"
+        }
+      },
+      {
+        "name": "tests/test_worktree_land_migration_gate.py::test_collision_is_refused_with_the_rename",
+        "status": "passed",
+        "duration": 329,
+        "suite": [
+          "tests/test_worktree_land_migration_gate.py"
+        ],
+        "labels": {
+          "check": "Python: --check, --dry-run and task verify pre-flight; the land and verify suites it shares code with"
+        }
+      },
+      {
+        "name": "tests/test_worktree_land_migration_gate.py::test_no_collision_passes",
+        "status": "passed",
+        "duration": 342,
+        "suite": [
+          "tests/test_worktree_land_migration_gate.py"
+        ],
+        "labels": {
+          "check": "Python: --check, --dry-run and task verify pre-flight; the land and verify suites it shares code with"
+        }
+      },
+      {
+        "name": "tests/test_worktree_land_migration_gate.py::test_gate_that_cannot_answer_refuses",
+        "status": "passed",
+        "duration": 320,
+        "suite": [
+          "tests/test_worktree_land_migration_gate.py"
+        ],
+        "labels": {
+          "check": "Python: --check, --dry-run and task verify pre-flight; the land and verify suites it shares code with"
+        }
+      },
+      {
+        "name": "tests/test_unlanded.py::test_a_users_pass_sets_unlanded_at_the_passed_commit",
+        "status": "passed",
+        "duration": 463,
+        "suite": [
+          "tests/test_unlanded.py"
+        ],
+        "labels": {
+          "check": "Python: --check, --dry-run and task verify pre-flight; the land and verify suites it shares code with"
+        }
+      },
+      {
+        "name": "tests/test_unlanded.py::test_an_agents_pass_does_not",
+        "status": "passed",
+        "duration": 361,
+        "suite": [
+          "tests/test_unlanded.py"
+        ],
+        "labels": {
+          "check": "Python: --check, --dry-run and task verify pre-flight; the land and verify suites it shares code with"
+        }
+      },
+      {
+        "name": "tests/test_unlanded.py::test_a_pass_on_a_task_not_awaiting_verify_changes_nothing",
+        "status": "passed",
+        "duration": 346,
+        "suite": [
+          "tests/test_unlanded.py"
+        ],
+        "labels": {
+          "check": "Python: --check, --dry-run and task verify pre-flight; the land and verify suites it shares code with"
+        }
+      },
+      {
+        "name": "tests/test_unlanded.py::test_reverifying_an_unlanded_task_records_the_newer_commit",
+        "status": "passed",
+        "duration": 886,
+        "suite": [
+          "tests/test_unlanded.py"
+        ],
+        "labels": {
+          "check": "Python: --check, --dry-run and task verify pre-flight; the land and verify suites it shares code with"
+        }
+      },
+      {
+        "name": "tests/test_unlanded.py::test_a_commit_after_the_pass_returns_the_task_to_unverified",
+        "status": "passed",
+        "duration": 533,
+        "suite": [
+          "tests/test_unlanded.py"
+        ],
+        "labels": {
+          "check": "Python: --check, --dry-run and task verify pre-flight; the land and verify suites it shares code with"
+        }
+      },
+      {
+        "name": "tests/test_unlanded.py::test_a_ledger_commit_after_the_pass_does_not",
+        "status": "passed",
+        "duration": 436,
+        "suite": [
+          "tests/test_unlanded.py"
+        ],
+        "labels": {
+          "check": "Python: --check, --dry-run and task verify pre-flight; the land and verify suites it shares code with"
+        }
+      },
+      {
+        "name": "tests/test_unlanded.py::test_a_read_announces_the_reset_on_stderr",
+        "status": "passed",
+        "duration": 438,
+        "suite": [
+          "tests/test_unlanded.py"
+        ],
+        "labels": {
+          "check": "Python: --check, --dry-run and task verify pre-flight; the land and verify suites it shares code with"
+        }
+      },
+      {
+        "name": "tests/test_unlanded.py::test_land_refuses_research_and_brainstorm",
+        "status": "passed",
+        "duration": 211,
+        "suite": [
+          "tests/test_unlanded.py"
+        ],
+        "labels": {
+          "check": "Python: --check, --dry-run and task verify pre-flight; the land and verify suites it shares code with"
+        }
+      },
+      {
+        "name": "tests/test_unlanded.py::test_land_refuses_a_todo_that_is_not_unlanded",
+        "status": "passed",
+        "duration": 205,
+        "suite": [
+          "tests/test_unlanded.py"
+        ],
+        "labels": {
+          "check": "Python: --check, --dry-run and task verify pre-flight; the land and verify suites it shares code with"
+        }
+      },
+      {
+        "name": "tests/test_unlanded.py::test_land_refuses_a_stale_pass_and_says_why",
+        "status": "passed",
+        "duration": 408,
+        "suite": [
+          "tests/test_unlanded.py"
+        ],
+        "labels": {
+          "check": "Python: --check, --dry-run and task verify pre-flight; the land and verify suites it shares code with"
+        }
+      },
+      {
+        "name": "tests/test_unlanded.py::test_land_refuses_a_todo_with_no_suite",
+        "status": "passed",
+        "duration": 206,
+        "suite": [
+          "tests/test_unlanded.py"
+        ],
+        "labels": {
+          "check": "Python: --check, --dry-run and task verify pre-flight; the land and verify suites it shares code with"
+        }
+      },
+      {
+        "name": "tests/test_unlanded.py::test_land_accepts_a_fresh_unlanded_todo",
+        "status": "passed",
+        "duration": 271,
+        "suite": [
+          "tests/test_unlanded.py"
+        ],
+        "labels": {
+          "check": "Python: --check, --dry-run and task verify pre-flight; the land and verify suites it shares code with"
+        }
+      },
+      {
+        "name": "tests/test_unlanded.py::test_an_epic_without_a_suite_is_not_gated",
+        "status": "passed",
+        "duration": 181,
+        "suite": [
+          "tests/test_unlanded.py"
+        ],
+        "labels": {
+          "check": "Python: --check, --dry-run and task verify pre-flight; the land and verify suites it shares code with"
+        }
+      },
+      {
+        "name": "tests/test_unlanded.py::test_land_settles_a_todo_as_assumed",
+        "status": "passed",
+        "duration": 527,
+        "suite": [
+          "tests/test_unlanded.py"
+        ],
+        "labels": {
+          "check": "Python: --check, --dry-run and task verify pre-flight; the land and verify suites it shares code with"
+        }
+      },
+      {
+        "name": "tests/test_unlanded.py::test_keep_status_leaves_it_unlanded",
+        "status": "passed",
+        "duration": 396,
+        "suite": [
+          "tests/test_unlanded.py"
+        ],
+        "labels": {
+          "check": "Python: --check, --dry-run and task verify pre-flight; the land and verify suites it shares code with"
+        }
+      },
+      {
+        "name": "tests/test_unlanded.py::test_worktree_land_runs_the_gate_before_anything_moves",
+        "status": "passed",
+        "duration": 243,
+        "suite": [
+          "tests/test_unlanded.py"
+        ],
+        "labels": {
+          "check": "Python: --check, --dry-run and task verify pre-flight; the land and verify suites it shares code with"
+        }
+      },
+      {
+        "name": "TestRender_Claim_ArrivalMechanicsClose/todo",
+        "status": "passed",
+        "duration": 350,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/templatecmd"
+        ],
+        "labels": {
+          "check": "Go: handoff templates"
+        }
+      },
+      {
+        "name": "TestRender_Claim_ArrivalMechanicsClose/bugfix",
+        "status": "passed",
+        "duration": 20,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/templatecmd"
+        ],
+        "labels": {
+          "check": "Go: handoff templates"
+        }
+      },
+      {
+        "name": "TestRender_Claim_ArrivalMechanicsClose/research",
+        "status": "passed",
+        "duration": 10,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/templatecmd"
+        ],
+        "labels": {
+          "check": "Go: handoff templates"
+        }
+      },
+      {
+        "name": "TestRender_Claim_ArrivalMechanicsClose/epic",
+        "status": "passed",
+        "duration": 30,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/templatecmd"
+        ],
+        "labels": {
+          "check": "Go: handoff templates"
+        }
+      },
+      {
+        "name": "TestRender_Claim_ArrivalMechanicsClose/brainstorm",
+        "status": "passed",
+        "duration": 20,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/templatecmd"
+        ],
+        "labels": {
+          "check": "Go: handoff templates"
+        }
+      },
+      {
+        "name": "TestRender_Claim_ArrivalMechanicsClose/release",
+        "status": "passed",
+        "duration": 20,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/templatecmd"
+        ],
+        "labels": {
+          "check": "Go: handoff templates"
+        }
+      },
+      {
+        "name": "TestRender_Claim_ArrivalMechanicsClose",
+        "status": "passed",
+        "duration": 440,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/templatecmd"
+        ],
+        "labels": {
+          "check": "Go: handoff templates"
+        }
+      },
+      {
+        "name": "TestRender_Claim_TerminalRulePerType/todo",
+        "status": "passed",
+        "duration": 20,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/templatecmd"
+        ],
+        "labels": {
+          "check": "Go: handoff templates"
+        }
+      },
+      {
+        "name": "TestRender_Claim_TerminalRulePerType/bugfix",
+        "status": "passed",
+        "duration": 10,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/templatecmd"
+        ],
+        "labels": {
+          "check": "Go: handoff templates"
+        }
+      },
+      {
+        "name": "TestRender_Claim_TerminalRulePerType/research",
+        "status": "passed",
+        "duration": 10,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/templatecmd"
+        ],
+        "labels": {
+          "check": "Go: handoff templates"
+        }
+      },
+      {
+        "name": "TestRender_Claim_TerminalRulePerType/brainstorm",
+        "status": "passed",
+        "duration": 20,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/templatecmd"
+        ],
+        "labels": {
+          "check": "Go: handoff templates"
+        }
+      },
+      {
+        "name": "TestRender_Claim_TerminalRulePerType/epic",
+        "status": "passed",
+        "duration": 20,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/templatecmd"
+        ],
+        "labels": {
+          "check": "Go: handoff templates"
+        }
+      },
+      {
+        "name": "TestRender_Claim_TerminalRulePerType",
+        "status": "passed",
+        "duration": 90,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/templatecmd"
+        ],
+        "labels": {
+          "check": "Go: handoff templates"
+        }
+      },
+      {
+        "name": "TestRender_MechanicsPartial_SharedBySpawnAndClaim/todo",
+        "status": "passed",
+        "duration": 50,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/templatecmd"
+        ],
+        "labels": {
+          "check": "Go: handoff templates"
+        }
+      },
+      {
+        "name": "TestRender_MechanicsPartial_SharedBySpawnAndClaim/bugfix",
+        "status": "passed",
+        "duration": 30,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/templatecmd"
+        ],
+        "labels": {
+          "check": "Go: handoff templates"
+        }
+      },
+      {
+        "name": "TestRender_MechanicsPartial_SharedBySpawnAndClaim/research",
+        "status": "passed",
+        "duration": 40,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/templatecmd"
+        ],
+        "labels": {
+          "check": "Go: handoff templates"
+        }
+      },
+      {
+        "name": "TestRender_MechanicsPartial_SharedBySpawnAndClaim/epic",
+        "status": "passed",
+        "duration": 30,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/templatecmd"
+        ],
+        "labels": {
+          "check": "Go: handoff templates"
+        }
+      },
+      {
+        "name": "TestRender_MechanicsPartial_SharedBySpawnAndClaim/brainstorm",
+        "status": "passed",
+        "duration": 40,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/templatecmd"
+        ],
+        "labels": {
+          "check": "Go: handoff templates"
+        }
+      },
+      {
+        "name": "TestRender_MechanicsPartial_SharedBySpawnAndClaim/release",
+        "status": "passed",
+        "duration": 50,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/templatecmd"
+        ],
+        "labels": {
+          "check": "Go: handoff templates"
+        }
+      },
+      {
+        "name": "TestRender_MechanicsPartial_SharedBySpawnAndClaim",
+        "status": "passed",
+        "duration": 230,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/templatecmd"
+        ],
+        "labels": {
+          "check": "Go: handoff templates"
+        }
+      },
+      {
+        "name": "TestRender_Claim_UnknownTaskType_FallsBackToTodo/unknown",
+        "status": "passed",
+        "duration": 20,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/templatecmd"
+        ],
+        "labels": {
+          "check": "Go: handoff templates"
+        }
+      },
+      {
+        "name": "TestRender_Claim_UnknownTaskType_FallsBackToTodo/absent",
+        "status": "passed",
+        "duration": 20,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/templatecmd"
+        ],
+        "labels": {
+          "check": "Go: handoff templates"
+        }
+      },
+      {
+        "name": "TestRender_Claim_UnknownTaskType_FallsBackToTodo",
+        "status": "passed",
+        "duration": 40,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/templatecmd"
+        ],
+        "labels": {
+          "check": "Go: handoff templates"
+        }
+      },
+      {
+        "name": "TestRender_Claim_EpicCarriesChildrenState",
+        "status": "passed",
+        "duration": 40,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/templatecmd"
+        ],
+        "labels": {
+          "check": "Go: handoff templates"
+        }
+      },
+      {
+        "name": "TestRender_Handoff_WorktreeRemovalIsCategorical/todo",
+        "status": "passed",
+        "duration": 60,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/templatecmd"
+        ],
+        "labels": {
+          "check": "Go: handoff templates"
+        }
+      },
+      {
+        "name": "TestRender_Handoff_WorktreeRemovalIsCategorical/bugfix",
+        "status": "passed",
+        "duration": 60,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/templatecmd"
+        ],
+        "labels": {
+          "check": "Go: handoff templates"
+        }
+      },
+      {
+        "name": "TestRender_Handoff_WorktreeRemovalIsCategorical/research",
+        "status": "passed",
+        "duration": 50,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/templatecmd"
+        ],
+        "labels": {
+          "check": "Go: handoff templates"
+        }
+      },
+      {
+        "name": "TestRender_Handoff_WorktreeRemovalIsCategorical/epic",
+        "status": "passed",
+        "duration": 40,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/templatecmd"
+        ],
+        "labels": {
+          "check": "Go: handoff templates"
+        }
+      },
+      {
+        "name": "TestRender_Handoff_WorktreeRemovalIsCategorical/brainstorm",
+        "status": "passed",
+        "duration": 50,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/templatecmd"
+        ],
+        "labels": {
+          "check": "Go: handoff templates"
+        }
+      },
+      {
+        "name": "TestRender_Handoff_WorktreeRemovalIsCategorical/release",
+        "status": "passed",
+        "duration": 50,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/templatecmd"
+        ],
+        "labels": {
+          "check": "Go: handoff templates"
+        }
+      },
+      {
+        "name": "TestRender_Handoff_WorktreeRemovalIsCategorical",
+        "status": "passed",
+        "duration": 310,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/templatecmd"
+        ],
+        "labels": {
+          "check": "Go: handoff templates"
+        }
+      },
+      {
+        "name": "TestRender_Handoff_DiscoveryBranchesSurviveCompression/todo",
+        "status": "passed",
+        "duration": 110,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/templatecmd"
+        ],
+        "labels": {
+          "check": "Go: handoff templates"
+        }
+      },
+      {
+        "name": "TestRender_Handoff_DiscoveryBranchesSurviveCompression/bugfix",
+        "status": "passed",
+        "duration": 70,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/templatecmd"
+        ],
+        "labels": {
+          "check": "Go: handoff templates"
+        }
+      },
+      {
+        "name": "TestRender_Handoff_DiscoveryBranchesSurviveCompression/research",
+        "status": "passed",
+        "duration": 50,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/templatecmd"
+        ],
+        "labels": {
+          "check": "Go: handoff templates"
+        }
+      },
+      {
+        "name": "TestRender_Handoff_DiscoveryBranchesSurviveCompression/epic",
+        "status": "passed",
+        "duration": 50,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/templatecmd"
+        ],
+        "labels": {
+          "check": "Go: handoff templates"
+        }
+      },
+      {
+        "name": "TestRender_Handoff_DiscoveryBranchesSurviveCompression/brainstorm",
+        "status": "passed",
+        "duration": 40,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/templatecmd"
+        ],
+        "labels": {
+          "check": "Go: handoff templates"
+        }
+      },
+      {
+        "name": "TestRender_Handoff_DiscoveryBranchesSurviveCompression/release",
+        "status": "passed",
+        "duration": 50,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/templatecmd"
+        ],
+        "labels": {
+          "check": "Go: handoff templates"
+        }
+      },
+      {
+        "name": "TestRender_Handoff_DiscoveryBranchesSurviveCompression",
+        "status": "passed",
+        "duration": 380,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/templatecmd"
+        ],
+        "labels": {
+          "check": "Go: handoff templates"
+        }
+      },
+      {
+        "name": "TestRender_Handoff_VerifyPartialNamesTheSuiteLocation/todo",
+        "status": "passed",
+        "duration": 40,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/templatecmd"
+        ],
+        "labels": {
+          "check": "Go: handoff templates"
+        }
+      },
+      {
+        "name": "TestRender_Handoff_VerifyPartialNamesTheSuiteLocation/bugfix",
+        "status": "passed",
+        "duration": 40,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/templatecmd"
+        ],
+        "labels": {
+          "check": "Go: handoff templates"
+        }
+      },
+      {
+        "name": "TestRender_Handoff_VerifyPartialNamesTheSuiteLocation/research",
+        "status": "passed",
+        "duration": 50,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/templatecmd"
+        ],
+        "labels": {
+          "check": "Go: handoff templates"
+        }
+      },
+      {
+        "name": "TestRender_Handoff_VerifyPartialNamesTheSuiteLocation/epic",
+        "status": "passed",
+        "duration": 40,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/templatecmd"
+        ],
+        "labels": {
+          "check": "Go: handoff templates"
+        }
+      },
+      {
+        "name": "TestRender_Handoff_VerifyPartialNamesTheSuiteLocation/brainstorm",
+        "status": "passed",
+        "duration": 50,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/templatecmd"
+        ],
+        "labels": {
+          "check": "Go: handoff templates"
+        }
+      },
+      {
+        "name": "TestRender_Handoff_VerifyPartialNamesTheSuiteLocation/release",
+        "status": "passed",
+        "duration": 40,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/templatecmd"
+        ],
+        "labels": {
+          "check": "Go: handoff templates"
+        }
+      },
+      {
+        "name": "TestRender_Handoff_VerifyPartialNamesTheSuiteLocation",
+        "status": "passed",
+        "duration": 270,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/templatecmd"
+        ],
+        "labels": {
+          "check": "Go: handoff templates"
+        }
+      },
+      {
+        "name": "TestRender_Handoff_LandCheckOnlyWhereWorkLands/handoff/todo/todo",
+        "status": "passed",
+        "duration": 20,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/templatecmd"
+        ],
+        "labels": {
+          "check": "Go: handoff templates"
+        }
+      },
+      {
+        "name": "TestRender_Handoff_LandCheckOnlyWhereWorkLands/handoff/claim/todo",
+        "status": "passed",
+        "duration": 20,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/templatecmd"
+        ],
+        "labels": {
+          "check": "Go: handoff templates"
+        }
+      },
+      {
+        "name": "TestRender_Handoff_LandCheckOnlyWhereWorkLands/handoff/bugfix/bugfix",
+        "status": "passed",
+        "duration": 20,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/templatecmd"
+        ],
+        "labels": {
+          "check": "Go: handoff templates"
+        }
+      },
+      {
+        "name": "TestRender_Handoff_LandCheckOnlyWhereWorkLands/handoff/claim/bugfix",
+        "status": "passed",
+        "duration": 30,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/templatecmd"
+        ],
+        "labels": {
+          "check": "Go: handoff templates"
+        }
+      },
+      {
+        "name": "TestRender_Handoff_LandCheckOnlyWhereWorkLands/handoff/research/research",
+        "status": "passed",
+        "duration": 20,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/templatecmd"
+        ],
+        "labels": {
+          "check": "Go: handoff templates"
+        }
+      },
+      {
+        "name": "TestRender_Handoff_LandCheckOnlyWhereWorkLands/handoff/claim/research",
+        "status": "passed",
+        "duration": 20,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/templatecmd"
+        ],
+        "labels": {
+          "check": "Go: handoff templates"
+        }
+      },
+      {
+        "name": "TestRender_Handoff_LandCheckOnlyWhereWorkLands/handoff/epic/epic",
+        "status": "passed",
+        "duration": 20,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/templatecmd"
+        ],
+        "labels": {
+          "check": "Go: handoff templates"
+        }
+      },
+      {
+        "name": "TestRender_Handoff_LandCheckOnlyWhereWorkLands/handoff/claim/epic",
+        "status": "passed",
+        "duration": 20,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/templatecmd"
+        ],
+        "labels": {
+          "check": "Go: handoff templates"
+        }
+      },
+      {
+        "name": "TestRender_Handoff_LandCheckOnlyWhereWorkLands/handoff/brainstorm/brainstorm",
+        "status": "passed",
+        "duration": 20,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/templatecmd"
+        ],
+        "labels": {
+          "check": "Go: handoff templates"
+        }
+      },
+      {
+        "name": "TestRender_Handoff_LandCheckOnlyWhereWorkLands/handoff/claim/brainstorm",
+        "status": "passed",
+        "duration": 20,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/templatecmd"
+        ],
+        "labels": {
+          "check": "Go: handoff templates"
+        }
+      },
+      {
+        "name": "TestRender_Handoff_LandCheckOnlyWhereWorkLands/handoff/release/release",
+        "status": "passed",
+        "duration": 30,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/templatecmd"
+        ],
+        "labels": {
+          "check": "Go: handoff templates"
+        }
+      },
+      {
+        "name": "TestRender_Handoff_LandCheckOnlyWhereWorkLands/handoff/claim/release",
+        "status": "passed",
+        "duration": 20,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/templatecmd"
+        ],
+        "labels": {
+          "check": "Go: handoff templates"
+        }
+      },
+      {
+        "name": "TestRender_Handoff_LandCheckOnlyWhereWorkLands",
+        "status": "passed",
+        "duration": 250,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/templatecmd"
+        ],
+        "labels": {
+          "check": "Go: handoff templates"
+        }
+      },
+      {
+        "name": "TestHandoffStatusInstructionsAreLegalTransitions/todo/todo",
+        "status": "passed",
+        "duration": 30,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/templatecmd"
+        ],
+        "labels": {
+          "check": "Go: handoff templates"
+        }
+      },
+      {
+        "name": "TestHandoffStatusInstructionsAreLegalTransitions/todo/bugfix",
+        "status": "passed",
+        "duration": 30,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/templatecmd"
+        ],
+        "labels": {
+          "check": "Go: handoff templates"
+        }
+      },
+      {
+        "name": "TestHandoffStatusInstructionsAreLegalTransitions/todo/research",
+        "status": "passed",
+        "duration": 20,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/templatecmd"
+        ],
+        "labels": {
+          "check": "Go: handoff templates"
+        }
+      },
+      {
+        "name": "TestHandoffStatusInstructionsAreLegalTransitions/todo/epic",
+        "status": "passed",
+        "duration": 20,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/templatecmd"
+        ],
+        "labels": {
+          "check": "Go: handoff templates"
+        }
+      },
+      {
+        "name": "TestHandoffStatusInstructionsAreLegalTransitions/todo/brainstorm",
+        "status": "passed",
+        "duration": 20,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/templatecmd"
+        ],
+        "labels": {
+          "check": "Go: handoff templates"
+        }
+      },
+      {
+        "name": "TestHandoffStatusInstructionsAreLegalTransitions/todo/release",
+        "status": "passed",
+        "duration": 20,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/templatecmd"
+        ],
+        "labels": {
+          "check": "Go: handoff templates"
+        }
+      },
+      {
+        "name": "TestHandoffStatusInstructionsAreLegalTransitions/bugfix/todo",
+        "status": "passed",
+        "duration": 30,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/templatecmd"
+        ],
+        "labels": {
+          "check": "Go: handoff templates"
+        }
+      },
+      {
+        "name": "TestHandoffStatusInstructionsAreLegalTransitions/bugfix/bugfix",
+        "status": "passed",
+        "duration": 20,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/templatecmd"
+        ],
+        "labels": {
+          "check": "Go: handoff templates"
+        }
+      },
+      {
+        "name": "TestHandoffStatusInstructionsAreLegalTransitions/bugfix/research",
+        "status": "passed",
+        "duration": 20,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/templatecmd"
+        ],
+        "labels": {
+          "check": "Go: handoff templates"
+        }
+      },
+      {
+        "name": "TestHandoffStatusInstructionsAreLegalTransitions/bugfix/epic",
+        "status": "passed",
+        "duration": 10,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/templatecmd"
+        ],
+        "labels": {
+          "check": "Go: handoff templates"
+        }
+      },
+      {
+        "name": "TestHandoffStatusInstructionsAreLegalTransitions/bugfix/brainstorm",
+        "status": "passed",
+        "duration": 20,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/templatecmd"
+        ],
+        "labels": {
+          "check": "Go: handoff templates"
+        }
+      },
+      {
+        "name": "TestHandoffStatusInstructionsAreLegalTransitions/bugfix/release",
+        "status": "passed",
+        "duration": 20,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/templatecmd"
+        ],
+        "labels": {
+          "check": "Go: handoff templates"
+        }
+      },
+      {
+        "name": "TestHandoffStatusInstructionsAreLegalTransitions/research/todo",
+        "status": "passed",
+        "duration": 20,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/templatecmd"
+        ],
+        "labels": {
+          "check": "Go: handoff templates"
+        }
+      },
+      {
+        "name": "TestHandoffStatusInstructionsAreLegalTransitions/research/bugfix",
+        "status": "passed",
+        "duration": 20,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/templatecmd"
+        ],
+        "labels": {
+          "check": "Go: handoff templates"
+        }
+      },
+      {
+        "name": "TestHandoffStatusInstructionsAreLegalTransitions/research/research",
+        "status": "passed",
+        "duration": 20,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/templatecmd"
+        ],
+        "labels": {
+          "check": "Go: handoff templates"
+        }
+      },
+      {
+        "name": "TestHandoffStatusInstructionsAreLegalTransitions/research/epic",
+        "status": "passed",
+        "duration": 20,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/templatecmd"
+        ],
+        "labels": {
+          "check": "Go: handoff templates"
+        }
+      },
+      {
+        "name": "TestHandoffStatusInstructionsAreLegalTransitions/research/brainstorm",
+        "status": "passed",
+        "duration": 20,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/templatecmd"
+        ],
+        "labels": {
+          "check": "Go: handoff templates"
+        }
+      },
+      {
+        "name": "TestHandoffStatusInstructionsAreLegalTransitions/research/release",
+        "status": "passed",
+        "duration": 20,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/templatecmd"
+        ],
+        "labels": {
+          "check": "Go: handoff templates"
+        }
+      },
+      {
+        "name": "TestHandoffStatusInstructionsAreLegalTransitions/epic/todo",
+        "status": "passed",
+        "duration": 20,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/templatecmd"
+        ],
+        "labels": {
+          "check": "Go: handoff templates"
+        }
+      },
+      {
+        "name": "TestHandoffStatusInstructionsAreLegalTransitions/epic/bugfix",
+        "status": "passed",
+        "duration": 20,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/templatecmd"
+        ],
+        "labels": {
+          "check": "Go: handoff templates"
+        }
+      },
+      {
+        "name": "TestHandoffStatusInstructionsAreLegalTransitions/epic/research",
+        "status": "passed",
+        "duration": 20,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/templatecmd"
+        ],
+        "labels": {
+          "check": "Go: handoff templates"
+        }
+      },
+      {
+        "name": "TestHandoffStatusInstructionsAreLegalTransitions/epic/epic",
+        "status": "passed",
+        "duration": 20,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/templatecmd"
+        ],
+        "labels": {
+          "check": "Go: handoff templates"
+        }
+      },
+      {
+        "name": "TestHandoffStatusInstructionsAreLegalTransitions/epic/brainstorm",
+        "status": "passed",
+        "duration": 20,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/templatecmd"
+        ],
+        "labels": {
+          "check": "Go: handoff templates"
+        }
+      },
+      {
+        "name": "TestHandoffStatusInstructionsAreLegalTransitions/epic/release",
+        "status": "passed",
+        "duration": 20,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/templatecmd"
+        ],
+        "labels": {
+          "check": "Go: handoff templates"
+        }
+      },
+      {
+        "name": "TestHandoffStatusInstructionsAreLegalTransitions/brainstorm/todo",
+        "status": "passed",
+        "duration": 20,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/templatecmd"
+        ],
+        "labels": {
+          "check": "Go: handoff templates"
+        }
+      },
+      {
+        "name": "TestHandoffStatusInstructionsAreLegalTransitions/brainstorm/bugfix",
+        "status": "passed",
+        "duration": 20,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/templatecmd"
+        ],
+        "labels": {
+          "check": "Go: handoff templates"
+        }
+      },
+      {
+        "name": "TestHandoffStatusInstructionsAreLegalTransitions/brainstorm/research",
+        "status": "passed",
+        "duration": 20,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/templatecmd"
+        ],
+        "labels": {
+          "check": "Go: handoff templates"
+        }
+      },
+      {
+        "name": "TestHandoffStatusInstructionsAreLegalTransitions/brainstorm/epic",
+        "status": "passed",
+        "duration": 20,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/templatecmd"
+        ],
+        "labels": {
+          "check": "Go: handoff templates"
+        }
+      },
+      {
+        "name": "TestHandoffStatusInstructionsAreLegalTransitions/brainstorm/brainstorm",
+        "status": "passed",
+        "duration": 20,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/templatecmd"
+        ],
+        "labels": {
+          "check": "Go: handoff templates"
+        }
+      },
+      {
+        "name": "TestHandoffStatusInstructionsAreLegalTransitions/brainstorm/release",
+        "status": "passed",
+        "duration": 20,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/templatecmd"
+        ],
+        "labels": {
+          "check": "Go: handoff templates"
+        }
+      },
+      {
+        "name": "TestHandoffStatusInstructionsAreLegalTransitions/release/todo",
+        "status": "passed",
+        "duration": 10,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/templatecmd"
+        ],
+        "labels": {
+          "check": "Go: handoff templates"
+        }
+      },
+      {
+        "name": "TestHandoffStatusInstructionsAreLegalTransitions/release/bugfix",
+        "status": "passed",
+        "duration": 10,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/templatecmd"
+        ],
+        "labels": {
+          "check": "Go: handoff templates"
+        }
+      },
+      {
+        "name": "TestHandoffStatusInstructionsAreLegalTransitions/release/research",
+        "status": "passed",
+        "duration": 20,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/templatecmd"
+        ],
+        "labels": {
+          "check": "Go: handoff templates"
+        }
+      },
+      {
+        "name": "TestHandoffStatusInstructionsAreLegalTransitions/release/epic",
+        "status": "passed",
+        "duration": 30,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/templatecmd"
+        ],
+        "labels": {
+          "check": "Go: handoff templates"
+        }
+      },
+      {
+        "name": "TestHandoffStatusInstructionsAreLegalTransitions/release/brainstorm",
+        "status": "passed",
+        "duration": 20,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/templatecmd"
+        ],
+        "labels": {
+          "check": "Go: handoff templates"
+        }
+      },
+      {
+        "name": "TestHandoffStatusInstructionsAreLegalTransitions/release/release",
+        "status": "passed",
+        "duration": 20,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/templatecmd"
+        ],
+        "labels": {
+          "check": "Go: handoff templates"
+        }
+      },
+      {
+        "name": "TestHandoffStatusInstructionsAreLegalTransitions/claim/todo",
+        "status": "passed",
+        "duration": 30,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/templatecmd"
+        ],
+        "labels": {
+          "check": "Go: handoff templates"
+        }
+      },
+      {
+        "name": "TestHandoffStatusInstructionsAreLegalTransitions/claim/bugfix",
+        "status": "passed",
+        "duration": 30,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/templatecmd"
+        ],
+        "labels": {
+          "check": "Go: handoff templates"
+        }
+      },
+      {
+        "name": "TestHandoffStatusInstructionsAreLegalTransitions/claim/research",
+        "status": "passed",
+        "duration": 20,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/templatecmd"
+        ],
+        "labels": {
+          "check": "Go: handoff templates"
+        }
+      },
+      {
+        "name": "TestHandoffStatusInstructionsAreLegalTransitions/claim/epic",
+        "status": "passed",
+        "duration": 30,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/templatecmd"
+        ],
+        "labels": {
+          "check": "Go: handoff templates"
+        }
+      },
+      {
+        "name": "TestHandoffStatusInstructionsAreLegalTransitions/claim/brainstorm",
+        "status": "passed",
+        "duration": 20,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/templatecmd"
+        ],
+        "labels": {
+          "check": "Go: handoff templates"
+        }
+      },
+      {
+        "name": "TestHandoffStatusInstructionsAreLegalTransitions/claim/release",
+        "status": "passed",
+        "duration": 20,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/templatecmd"
+        ],
+        "labels": {
+          "check": "Go: handoff templates"
+        }
+      },
+      {
+        "name": "TestHandoffStatusInstructionsAreLegalTransitions",
+        "status": "passed",
+        "duration": 890,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/templatecmd"
+        ],
+        "labels": {
+          "check": "Go: handoff templates"
+        }
+      },
+      {
+        "name": "TestFindingsHandoffsNameTheReviewGate/research/research",
+        "status": "passed",
+        "duration": 20,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/templatecmd"
+        ],
+        "labels": {
+          "check": "Go: handoff templates"
+        }
+      },
+      {
+        "name": "TestFindingsHandoffsNameTheReviewGate/claim/research",
+        "status": "passed",
+        "duration": 20,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/templatecmd"
+        ],
+        "labels": {
+          "check": "Go: handoff templates"
+        }
+      },
+      {
+        "name": "TestFindingsHandoffsNameTheReviewGate/brainstorm/brainstorm",
+        "status": "passed",
+        "duration": 30,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/templatecmd"
+        ],
+        "labels": {
+          "check": "Go: handoff templates"
+        }
+      },
+      {
+        "name": "TestFindingsHandoffsNameTheReviewGate/claim/brainstorm",
+        "status": "passed",
+        "duration": 30,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/templatecmd"
+        ],
+        "labels": {
+          "check": "Go: handoff templates"
+        }
+      },
+      {
+        "name": "TestFindingsHandoffsNameTheReviewGate",
+        "status": "passed",
+        "duration": 90,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/templatecmd"
+        ],
+        "labels": {
+          "check": "Go: handoff templates"
+        }
+      },
+      {
+        "name": "TestEveryTypeHandoffNamesSomeTerminalInstruction/todo",
+        "status": "passed",
+        "duration": 20,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/templatecmd"
+        ],
+        "labels": {
+          "check": "Go: handoff templates"
+        }
+      },
+      {
+        "name": "TestEveryTypeHandoffNamesSomeTerminalInstruction/bugfix",
+        "status": "passed",
+        "duration": 20,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/templatecmd"
+        ],
+        "labels": {
+          "check": "Go: handoff templates"
+        }
+      },
+      {
+        "name": "TestEveryTypeHandoffNamesSomeTerminalInstruction/research",
+        "status": "passed",
+        "duration": 20,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/templatecmd"
+        ],
+        "labels": {
+          "check": "Go: handoff templates"
+        }
+      },
+      {
+        "name": "TestEveryTypeHandoffNamesSomeTerminalInstruction/epic",
+        "status": "passed",
+        "duration": 20,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/templatecmd"
+        ],
+        "labels": {
+          "check": "Go: handoff templates"
+        }
+      },
+      {
+        "name": "TestEveryTypeHandoffNamesSomeTerminalInstruction/brainstorm",
+        "status": "passed",
+        "duration": 10,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/templatecmd"
+        ],
+        "labels": {
+          "check": "Go: handoff templates"
+        }
+      },
+      {
+        "name": "TestEveryTypeHandoffNamesSomeTerminalInstruction/release",
+        "status": "passed",
+        "duration": 20,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/templatecmd"
+        ],
+        "labels": {
+          "check": "Go: handoff templates"
+        }
+      },
+      {
+        "name": "TestEveryTypeHandoffNamesSomeTerminalInstruction",
+        "status": "passed",
+        "duration": 120,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/templatecmd"
+        ],
+        "labels": {
+          "check": "Go: handoff templates"
+        }
+      },
+      {
+        "name": "TestPlanHandoff",
+        "status": "passed",
+        "duration": 40,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/templatecmd"
+        ],
+        "labels": {
+          "check": "Go: handoff templates"
+        }
+      },
+      {
+        "name": "TestRender_ReleaseHandoff",
+        "status": "passed",
+        "duration": 80,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/templatecmd"
+        ],
+        "labels": {
+          "check": "Go: handoff templates"
+        }
+      },
+      {
+        "name": "TestRender_ContributingHandoffs_ReleasesGated",
+        "status": "passed",
+        "duration": 120,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/templatecmd"
+        ],
+        "labels": {
+          "check": "Go: handoff templates"
+        }
+      },
+      {
+        "name": "TestRenderFile_BothBranches",
+        "status": "passed",
+        "duration": 20,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/templatecmd"
+        ],
+        "labels": {
+          "check": "Go: handoff templates"
+        }
+      },
+      {
+        "name": "TestRenderFile_NeedsNoProjectContext",
+        "status": "passed",
+        "duration": 10,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/templatecmd"
+        ],
+        "labels": {
+          "check": "Go: handoff templates"
+        }
+      },
+      {
+        "name": "TestRenderFile_MissingFileExitsNonZero",
+        "status": "passed",
+        "duration": 10,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/templatecmd"
+        ],
+        "labels": {
+          "check": "Go: handoff templates"
+        }
+      },
+      {
+        "name": "TestRenderFile_RejectsATemplateName",
+        "status": "passed",
+        "duration": 10,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/templatecmd"
+        ],
+        "labels": {
+          "check": "Go: handoff templates"
+        }
+      },
+      {
+        "name": "TestRenderFile_RejectsProject",
+        "status": "passed",
+        "duration": 10,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/templatecmd"
+        ],
+        "labels": {
+          "check": "Go: handoff templates"
+        }
+      },
+      {
+        "name": "TestRenderFile_DoesNotMaterialize",
+        "status": "passed",
+        "duration": 20,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/templatecmd"
+        ],
+        "labels": {
+          "check": "Go: handoff templates"
+        }
+      },
+      {
+        "name": "TestRender_FullVars_ContainsExpectedSubstitutions",
+        "status": "passed",
+        "duration": 20,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/templatecmd"
+        ],
+        "labels": {
+          "check": "Go: handoff templates"
+        }
+      },
+      {
+        "name": "TestRender_HandoffClose_ExceptionRule/todo",
+        "status": "passed",
+        "duration": 20,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/templatecmd"
+        ],
+        "labels": {
+          "check": "Go: handoff templates"
+        }
+      },
+      {
+        "name": "TestRender_HandoffClose_ExceptionRule/bugfix",
+        "status": "passed",
+        "duration": 20,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/templatecmd"
+        ],
+        "labels": {
+          "check": "Go: handoff templates"
+        }
+      },
+      {
+        "name": "TestRender_HandoffClose_ExceptionRule/epic",
+        "status": "passed",
+        "duration": 20,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/templatecmd"
+        ],
+        "labels": {
+          "check": "Go: handoff templates"
+        }
+      },
+      {
+        "name": "TestRender_HandoffClose_ExceptionRule/research",
+        "status": "passed",
+        "duration": 10,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/templatecmd"
+        ],
+        "labels": {
+          "check": "Go: handoff templates"
+        }
+      },
+      {
+        "name": "TestRender_HandoffClose_ExceptionRule/brainstorm",
+        "status": "passed",
+        "duration": 20,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/templatecmd"
+        ],
+        "labels": {
+          "check": "Go: handoff templates"
+        }
+      },
+      {
+        "name": "TestRender_HandoffClose_ExceptionRule",
+        "status": "passed",
+        "duration": 100,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/templatecmd"
+        ],
+        "labels": {
+          "check": "Go: handoff templates"
+        }
+      },
+      {
+        "name": "TestRender_Brainstorm_InterviewModeFraming",
+        "status": "passed",
+        "duration": 20,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/templatecmd"
+        ],
+        "labels": {
+          "check": "Go: handoff templates"
+        }
+      },
+      {
+        "name": "TestRender_Brainstorm_DecisionTests",
+        "status": "passed",
+        "duration": 20,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/templatecmd"
+        ],
+        "labels": {
+          "check": "Go: handoff templates"
+        }
+      },
+      {
+        "name": "TestRender_MissingVar_PrintsNoValuePlaceholder",
+        "status": "passed",
+        "duration": 10,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/templatecmd"
+        ],
+        "labels": {
+          "check": "Go: handoff templates"
+        }
+      },
+      {
+        "name": "TestRender_UnknownTemplate_ExitsNonZero",
+        "status": "passed",
+        "duration": 10,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/templatecmd"
+        ],
+        "labels": {
+          "check": "Go: handoff templates"
+        }
+      },
+      {
+        "name": "TestRender_MaterializesEmbedded",
+        "status": "passed",
+        "duration": 20,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/templatecmd"
+        ],
+        "labels": {
+          "check": "Go: handoff templates"
+        }
+      },
+      {
+        "name": "TestRender_UserEditPersists",
+        "status": "passed",
+        "duration": 10,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/templatecmd"
+        ],
+        "labels": {
+          "check": "Go: handoff templates"
+        }
+      },
+      {
+        "name": "TestRender_DeleteToRestore",
+        "status": "passed",
+        "duration": 10,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/templatecmd"
+        ],
+        "labels": {
+          "check": "Go: handoff templates"
+        }
+      },
+      {
+        "name": "TestRender_LocalTmplPrecedence",
+        "status": "passed",
+        "duration": 10,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/templatecmd"
+        ],
+        "labels": {
+          "check": "Go: handoff templates"
+        }
+      },
+      {
+        "name": "TestRender_NoProjectContext_ExitsNonZero",
+        "status": "passed",
+        "duration": 20,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/templatecmd"
+        ],
+        "labels": {
+          "check": "Go: handoff templates"
+        }
+      },
+      {
+        "name": "TestRender_ProjectFlagResolvesViaDB",
+        "status": "passed",
+        "duration": 180,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/templatecmd"
+        ],
+        "labels": {
+          "check": "Go: handoff templates"
+        }
+      },
+      {
+        "name": "TestRender_UnknownProjectFlag_ExitsNonZero",
+        "status": "passed",
+        "duration": 130,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/templatecmd"
+        ],
+        "labels": {
+          "check": "Go: handoff templates"
+        }
+      },
+      {
+        "name": "TestNormalizeName_AppliesDefaultExtension",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/templatecmd"
+        ],
+        "labels": {
+          "check": "Go: handoff templates"
+        }
+      },
+      {
+        "name": "TestRender_BareNameAndExplicitMd_AreEquivalent",
+        "status": "passed",
+        "duration": 50,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/templatecmd"
+        ],
+        "labels": {
+          "check": "Go: handoff templates"
+        }
+      },
+      {
+        "name": "TestRender_SelfDev_SkipsMaterialize",
+        "status": "passed",
+        "duration": 20,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/templatecmd"
+        ],
+        "labels": {
+          "check": "Go: handoff templates"
+        }
+      },
+      {
+        "name": "TestRender_Consumer_AutoCommitsMaterialized",
+        "status": "passed",
+        "duration": 190,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/templatecmd"
+        ],
+        "labels": {
+          "check": "Go: handoff templates"
+        }
+      },
+      {
+        "name": "TestRender_Consumer_NonGit_NoError",
+        "status": "passed",
+        "duration": 40,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/templatecmd"
+        ],
+        "labels": {
+          "check": "Go: handoff templates"
+        }
+      },
+      {
+        "name": "TestRender_HandoffClose_OmitsReportingWhenGateOff/todo",
+        "status": "passed",
+        "duration": 40,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/templatecmd"
+        ],
+        "labels": {
+          "check": "Go: handoff templates"
+        }
+      },
+      {
+        "name": "TestRender_HandoffClose_OmitsReportingWhenGateOff/bugfix",
+        "status": "passed",
+        "duration": 20,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/templatecmd"
+        ],
+        "labels": {
+          "check": "Go: handoff templates"
+        }
+      },
+      {
+        "name": "TestRender_HandoffClose_OmitsReportingWhenGateOff/epic",
+        "status": "passed",
+        "duration": 20,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/templatecmd"
+        ],
+        "labels": {
+          "check": "Go: handoff templates"
+        }
+      },
+      {
+        "name": "TestRender_HandoffClose_OmitsReportingWhenGateOff/research",
+        "status": "passed",
+        "duration": 20,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/templatecmd"
+        ],
+        "labels": {
+          "check": "Go: handoff templates"
+        }
+      },
+      {
+        "name": "TestRender_HandoffClose_OmitsReportingWhenGateOff/brainstorm",
+        "status": "passed",
+        "duration": 30,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/templatecmd"
+        ],
+        "labels": {
+          "check": "Go: handoff templates"
+        }
+      },
+      {
+        "name": "TestRender_HandoffClose_OmitsReportingWhenGateOff",
+        "status": "passed",
+        "duration": 120,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/templatecmd"
+        ],
+        "labels": {
+          "check": "Go: handoff templates"
+        }
+      },
+      {
+        "name": "TestRender_EpicHandoff_ContextOrPlan",
+        "status": "passed",
+        "duration": 30,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/templatecmd"
+        ],
+        "labels": {
+          "check": "Go: handoff templates"
+        }
+      },
+      {
+        "name": "P1: a landable branch prints exactly the Landable line and exits 0",
+        "status": "passed",
+        "duration": 4050,
+        "labels": {
+          "check": "P1: a landable branch prints exactly the Landable line and exits 0"
+        }
+      },
+      {
+        "name": "P2/P3/P4: uncommitted work, ledger commits, a migration clash and a rebase conflict refuse, changing nothing",
+        "status": "passed",
+        "duration": 4869,
+        "labels": {
+          "check": "P2/P3/P4: uncommitted work, ledger commits, a migration clash and a rebase conflict refuse, changing nothing"
+        }
+      },
+      {
+        "name": "P5: the compile runs in the rehearsal checkout, never the worktree, and refuses a broken build",
+        "status": "passed",
+        "duration": 3801,
+        "labels": {
+          "check": "P5: the compile runs in the rehearsal checkout, never the worktree, and refuses a broken build"
+        }
+      },
+      {
+        "name": "P6: the checks stop at the first failure, in order",
+        "status": "passed",
+        "duration": 2932,
+        "labels": {
+          "check": "P6: the checks stop at the first failure, in order"
+        }
+      },
+      {
+        "name": "P7: --dry-run output is unchanged apart from the added refusals",
+        "status": "passed",
+        "duration": 2822,
+        "labels": {
+          "check": "P7: --dry-run output is unchanged apart from the added refusals"
+        }
+      },
+      {
+        "name": "P8: the rendered landing handoffs carry the --check instruction, the outcome handoffs do not",
+        "status": "passed",
+        "duration": 2427,
+        "labels": {
+          "check": "P8: the rendered landing handoffs carry the --check instruction, the outcome handoffs do not"
+        }
+      },
+      {
+        "name": "P10: task verify refuses a branch whose rebase conflicts, before the suite, changing nothing",
+        "status": "passed",
+        "duration": 5164,
+        "labels": {
+          "check": "P10: task verify refuses a branch whose rebase conflicts, before the suite, changing nothing"
+        }
+      },
+      {
+        "name": "worktree land --help offers --check",
+        "status": "passed",
+        "duration": 484,
+        "labels": {
+          "check": "worktree land --help offers --check"
+        }
+      },
+      {
+        "name": "the orchestration guide tells agents to run --check before unverified",
+        "status": "passed",
+        "duration": 57,
+        "labels": {
+          "check": "the orchestration guide tells agents to run --check before unverified"
+        }
+      }
+    ]
+  }
+}
