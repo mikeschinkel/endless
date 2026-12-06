@@ -5472,7 +5472,7 @@ def worktree_land(task_id, dry_run, check, record_only, sha, at, keep_status):
     (endless guide tasks/post-land). --record-only follows the same rule. A
     research or brainstorm task never lands: its deliverable is the outcome text.
 
-    --check is the agent's pre-flight (E-2222): it runs every refusal the land
+    --check is the agent's pre-flight: it runs every refusal the land
     would make about the branch — uncommitted work, ledger commits, the
     migration and pre-land gate, the rebase rehearsed on a throwaway branch and,
     in a self-dev project, its compile — and prints one `Landable:` line when
