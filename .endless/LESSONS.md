@@ -8381,3 +8381,7 @@ While planning E-2798 (trailers that record which command made each Endless auto
 ### [2026-12-06] Re-landing a settled task: don't route small post-land changes to a new task
 In the E-2799 brainstorm on re-landing a settled task, I suggested that real code showing up on a settled task's branch should become a new task or a deliberate reopen through the full cycle. Mike called that process theater: a new task costs far more than landing a small change on the existing task, so a streamlining proposal that answers with more process makes things worse. In this area, look for ways to make the small change cheap to land on the task it belongs to.
 - **Project**: endless
+
+### [2026-12-06] Chase a blocker the user raises in a brainstorm instead of only noting it
+In the E-2799 brainstorm, Mike pasted the refusal 'E-2222 ... has no active deliverable plan item, so it cannot be spawned.' I recorded it in the synthesis and didn't act. Mike meant for me to chase it: add the plan items so E-2222 can be spawned. When the user shows me a refusal that blocks a task we're relying on, fix it (here, by itemizing the plan) instead of noting it.
+- **Project**: endless
