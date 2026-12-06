@@ -176,3 +176,8 @@ statement = "A --bypass naming a target the suite does not declare is refused as
 id = "P37"
 kind = "deliverable"
 statement = "A check with as = \"agent\" or tmux = true is refused on a remote target, since only local provides them"
+
+[[item]]
+id = "P38"
+kind = "deliverable"
+statement = "A powershell shell check's CRLF output is matched as LF, so equals and contains read the same on Windows"
