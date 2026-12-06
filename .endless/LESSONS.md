@@ -8389,3 +8389,7 @@ In the E-2799 brainstorm, Mike pasted the refusal 'E-2222 ... has no active deli
 ### [2026-12-06] An Endless project is always a git repository
 While reconciling E-2684, I presented P16 (CommitChanges still writes an auto-committed file in a project that is not a git repository, and refuses only the commit) as worth keeping to preserve how non-git projects behaved. Mike pointed out that a project needs to be a git repo; that is an Endless invariant. So behavior added only to serve a non-git project is serving a state Endless does not support, and should not be presented as a compatibility requirement. Mike said this about projects in general, as an invariant.
 - **Project**: endless
+
+### [2026-12-06] Session status graph legend goes above the graph
+Discussing a glyph legend for session status's ordering graph, I suggested putting it under the graph to match the plan-item table's legend. Mike disagreed: above the graph, the legend also separates the graph from the task list above it, so the extra line earns a second job; under the graph, the line does only one. When placing a legend or similar line, weigh what separation it gives the layout, not just consistency with other legends.
+- **Project**: endless
