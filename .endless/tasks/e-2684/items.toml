@@ -110,3 +110,9 @@ id = "P19"
 kind = "deliverable"
 statement = "While a registered project's main checkout is off its default branch, the Claude Code hook blocks every tool call, saying the root is on X, not the default branch, and to switch back or tell the agent to; a Bash git switch or git checkout of the default branch run in the root is let through"
 verify = "Go tests of the PreToolUse gate: blocked off-default, allowed on default, the switch command allowed in the root and blocked when aimed elsewhere"
+
+[[item]]
+id = "P20"
+kind = "deliverable"
+statement = "Endless's git hook setup also installs a post-checkout hook that warns when the main checkout moves off its default branch, and says nothing in a task worktree or when the checkout stays on the default branch"
+verify = "Python tests of run_hook for post-checkout in a main checkout and a worktree, and of setup writing the post-checkout entry"
