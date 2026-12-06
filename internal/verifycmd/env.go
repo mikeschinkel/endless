@@ -245,37 +245,18 @@ end:
 	return err
 }
 
-// runChecks resolves each check's driver and lets it execute the run — select,
-// invoke via os/exec, capture the native stream (stdout or a per-check report
-// file), and normalize to a CTRF report. runChecks owns the per-check report-file
-// allocation and the exit-semantics guard: a check that exits non-zero without
-// reporting any test failure (a build/runner error, not a test failure) aborts
-// loudly. A driver that could not start, emit, or parse its stream returns an
-// error that aborts the run. Genuine test failures are collected and reported.
-//
-// Each check runs as a person unless it says otherwise (E-2278): `as = "agent"`
-// layers the synthesized agent onto env for that check alone, and `tmux = true`
-// puts that check in the fixture pane on the run's private server.
-func runChecks(checks []verify.Check, root dt.DirPath, env []string, runDir, tmuxDir dt.DirPath) (results []checkResult, err error) {
-	var reportsDir dt.DirPath
+// executorFor gives runChecks the Executor that runs check i: this machine
+// under the run's env, or a remote target (E-2756).
+type executorFor func(i int, chk verify.Check) (verify.Executor, error)
+
+// localExecutorFor runs each check on this machine. Each check runs as a person
+// unless it says otherwise (E-2278): `as = "agent"` layers the synthesized
+// agent onto env for that check alone, and `tmux = true` puts that check in the
+// fixture pane on the run's private server.
+func localExecutorFor(root dt.DirPath, env []string, reportsDir, tmuxDir dt.DirPath) executorFor {
 	var pane []string
 
-	reportsDir = runDir.Join("reports")
-	err = reportsDir.MkdirAll(0o755)
-	if err != nil {
-		err = NewErr(ErrMakingRunDir, err, "dir", reportsDir)
-		goto end
-	}
-
-	for i, chk := range checks {
-		reportFile := dt.FilepathJoin(reportsDir, fmtCheckReport(i))
-
-		driver, derr := verify.DriverFor(chk)
-		if derr != nil {
-			err = NewErr(derr, "check", i, "runner", chk.Runner)
-			goto end
-		}
-
+	return func(i int, chk verify.Check) (x verify.Executor, err error) {
 		chkEnv := env
 		if chk.As == verify.AsAgent {
 			chkEnv = overrideEnv(chkEnv, agentEnv())
@@ -285,15 +266,41 @@ func runChecks(checks []verify.Check, root dt.DirPath, env []string, runDir, tmu
 				pane, err = fixturePaneEnv(env, tmuxDir)
 				if err != nil {
 					err = NewErr(err, "check", i)
-					goto end
+					return nil, err
 				}
 			}
 			chkEnv = overrideEnv(chkEnv, pane)
 		}
+		x = verify.LocalExecutor{Root: root, Env: chkEnv, ReportsDir: reportsDir}
+		return x, nil
+	}
+}
+
+// runChecks resolves each check's driver and lets it execute the check through
+// the Executor execFor gives it — select, invoke, capture the native stream
+// (stdout or a per-check report file), and normalize to a CTRF report.
+// runChecks owns the per-check report-file naming and the exit-semantics
+// guard: a check that exits non-zero without reporting any test failure (a
+// build/runner error, not a test failure) aborts loudly. A driver that could
+// not start, emit, or parse its stream returns an error that aborts the run.
+// Genuine test failures are collected and reported.
+func runChecks(checks []verify.Check, execFor executorFor) (results []checkResult, err error) {
+	for i, chk := range checks {
+		driver, derr := verify.DriverFor(chk)
+		if derr != nil {
+			err = NewErr(derr, "check", i, "runner", chk.Runner)
+			goto end
+		}
+
+		x, xerr := execFor(i, chk)
+		if xerr != nil {
+			err = xerr
+			goto end
+		}
 
 		// A check with a dir runs there (a nested module or subproject); setup
 		// and teardown stay at the root.
-		res, rerr := driver.Run(chk, chk.WorkDir(root), chkEnv, reportFile)
+		res, rerr := driver.Run(chk, x, fmtCheckReport(i))
 		if rerr != nil {
 			err = NewErr(rerr, "check", i, "runner", chk.Runner)
 			goto end

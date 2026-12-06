@@ -1130,11 +1130,14 @@ sh   = "test ! -e old.conf"
 |-----|----|--------------|
 | `name` | any check | Labels the check: the summary line, and `labels.check` on every test it reports. An unnamed `sh` check is named by its command. |
 | `sh` | an `sh` check | The command, run with `sh -c`. It stands alone: `runner`, `command`, `tests`, `paths` and `format` are refused beside it. |
+| `powershell` | a shell check | The same check written for Windows PowerShell, which a target whose shell is PowerShell runs instead of `sh`. A check may carry `sh`, `powershell` or both; the matchers apply to whichever runs. See **Where a suite runs** below. |
 | `contains` / `not_contains` | an `sh` check | Its stdout must (not) contain this text. |
 | `equals` | an `sh` check | Its stdout must equal this, trailing newlines ignored as `$(...)` ignores them. `equals = ""` means no output. |
 | `dir` | any check | The directory the check runs in, relative to the worktree root, for tests in a nested module or subproject (its own `go.mod`, `pyproject.toml`, `package.json`). `paths` resolve against it, and a `pytest` check's suites carry it as a prefix so two subprojects' `tests/test_x.py` stay distinct. Absolute, outside the root (through `..` or a symlink), or missing refuses the suite. Setup and teardown stay at the root. |
 | `env` | top level (a `[env]` table) | Environment variables for `setup`, every check, `teardown` and the built-in go.mod rows. Values expand `$VAR`/`${VAR}` against the run's environment, so `$HOME` is the isolated HOME and `$ENDLESS_VERIFY_DIR` the suite directory. The project-level `.endless/verify.toml` may set it too; the task's value wins per key. `HOME`, `XDG_CONFIG_HOME` and `ENDLESS_*` keys refuse the suite. |
-| `as = "agent"`, `tmux = true` | any check | Run it with the agent's environment, or in a fixture tmux pane (see below). |
+| `as = "agent"`, `tmux = true` | any check | Run it with the agent's environment, or in a fixture tmux pane (see below). Local target only. |
+| `setup` / `teardown` | top level | Commands run before the checks and after them (always). A list of strings is `sh`; a table keyed by shell gives each shell its own, e.g. `setup = { sh = ["just build"], powershell = ["go build ./..."] }`. The project-level `.endless/verify.toml` may set them too; its steps run first. |
+| `targets` | top level | Where the suite runs: see **Where a suite runs**. |
 
 The matchers read stdout only; add `2>&1` to the command to match stderr. A failing `sh` check reports why — the exit code, or the matcher's expected value — with the command's stdout and stderr, both under its summary line and in the report.
 
@@ -1158,6 +1161,29 @@ runner = "gotest"
 dir    = "dtx"
 paths  = ["./..."]
 ```
+
+### Where a suite runs
+
+A suite runs on every **target** it declares, in parallel, from one `endless task verify`. `local` is the machine running the verify. Any other name is a remote host, reached over SSH, that each user maps to their own SSH destination:
+
+```toml
+# .endless/verify.toml — the project's default for every task
+schema  = 1
+targets = ["local", "windows"]
+```
+
+```json
+// ~/.config/endless/config.json — this user's machine only
+{"verify": {"targets": {"windows": "tester@wintest.home"}}}
+```
+
+- **Targets** come from the task's `verify.toml` when it sets `targets`, else the project-level `.endless/verify.toml`, else `["local"]` — so a suite that names none runs exactly where it always did. A task's list replaces the project's.
+- **A remote target** gets the tested commit (`git archive` of HEAD into a fresh directory under the host's login directory, `.endless-remote/<project>/e-<id>-<timestamp>`), runs `setup`, the checks and `teardown` there, and removes the directory afterwards unless `--keep`. The runner stays here: results are normalized, merged and recorded on this machine, and nothing from Endless is installed on the host. The host needs `sshd`, `tar`, the project's toolchain, and Windows PowerShell or a POSIX `sh`. Every connection uses `ssh -o BatchMode=yes`, so your SSH config, keys and agent apply, and a host you have never connected to is refused until you `ssh` to it once by hand.
+- **Shells.** A Windows host is driven through PowerShell, everything else through `sh`. A `gotest` or `pytest` check with a `tests`/`paths` selection runs on either as written. An `sh` check, a literal `command`, and `setup`/`teardown` steps are `sh` syntax; give them a `powershell` form for a PowerShell target. A run is refused before anything executes while any check, setup or teardown has no form for a target's shell, so a pass means every check ran on every target. `[env]` values expand against each host's own environment, so `$HOME` on a remote target is that host's.
+- **Only `local`** gets the isolated HOME/XDG, a fresh sandbox, the private tmux server, `as = "agent"`, `tmux = true` and the built-in go.mod rows.
+- **A declared target with no mapping** refuses the run. `--bypass <target>[,<target>]` skips targets — to run without a host you do not have, or to iterate on a subset — and a run that bypasses any never moves the task's status.
+- **Status follows the whole run.** A run by the user that executes every declared target and passes on all of them moves the task to `unlanded`; a failing target moves an `unlanded` task back to `unverified`. A target that cannot finish — an unreachable host, a failing setup step — is a refusal, not a failure, and moves nothing.
+- **Reports.** Each target's report is recorded on main as `verify-<timestamp>-<sha>-<target>.ctrf.json`; a suite that declares only `local` keeps the `verify-<timestamp>-<sha>.ctrf.json` name.
 
 ### Running one: `endless task verify`
 

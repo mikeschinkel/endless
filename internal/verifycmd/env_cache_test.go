@@ -105,7 +105,7 @@ func TestRun_ScriptSuite_SeesCallerGOCACHE(t *testing.T) {
 		t.Fatalf("WriteFile: %v", err)
 	}
 
-	code, err := run("E-95", false)
+	code, err := run(runOpts{id: "E-95", keep: false})
 	if err != nil {
 		t.Fatalf("run: %v", err)
 	}

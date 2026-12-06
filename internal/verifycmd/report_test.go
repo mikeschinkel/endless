@@ -13,7 +13,7 @@ func TestRun_EachRunWritesItsOwnReport(t *testing.T) {
 	enterScriptSuite(t, "E-11", "#!/usr/bin/env bash\nexit 1\n")
 
 	for i := 0; i < 2; i++ {
-		if _, err := run("E-11", false); err != nil {
+		if _, err := run(runOpts{id: "E-11", keep: false}); err != nil {
 			t.Fatalf("run %d: %v", i+1, err)
 		}
 	}
@@ -46,7 +46,7 @@ func TestRun_CTRFLineOnlyOnAFailingRun(t *testing.T) {
 		t.Run(tc.name, func(t *testing.T) {
 			enterScriptSuite(t, "E-12", tc.body)
 			out := captureStdout(t, func() {
-				if _, err := run("E-12", false); err != nil {
+				if _, err := run(runOpts{id: "E-12", keep: false}); err != nil {
 					t.Fatalf("run: %v", err)
 				}
 			})

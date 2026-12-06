@@ -111,6 +111,34 @@ def test_reverifying_an_unlanded_task_records_the_newer_commit(repo, as_user):
     assert (state["status"], state["verified_sha"]) == ("unlanded", _head(repo["wt"]))
 
 
+# --- a failing verify (E-2756) -----------------------------------------------
+
+
+def test_a_users_failing_verify_returns_an_unlanded_task_to_unverified(repo, as_user, capsys):
+    """The latest run the user makes decides: a suite that passed and then
+    failed — on any target — no longer proves the work."""
+    _seed_task("unverified")
+    unlanded.record_pass(TASK, _head(repo["wt"]))
+    capsys.readouterr()
+    unlanded.record_fail(TASK, _head(repo["wt"]))
+    assert _state()["status"] == "unverified"
+    assert "unverified again" in capsys.readouterr().out
+
+
+def test_an_agents_failing_verify_does_not(repo, as_user, monkeypatch):
+    _seed_task("unverified")
+    unlanded.record_pass(TASK, _head(repo["wt"]))
+    monkeypatch.setattr(unlanded.agent_env, "present", lambda: True)
+    unlanded.record_fail(TASK, _head(repo["wt"]))
+    assert _state()["status"] == "unlanded"
+
+
+def test_a_failing_verify_on_a_task_not_unlanded_changes_nothing(repo, as_user):
+    _seed_task("unverified")
+    unlanded.record_fail(TASK, _head(repo["wt"]))
+    assert _state()["status"] == "unverified"
+
+
 # --- staleness ---------------------------------------------------------------
 
 

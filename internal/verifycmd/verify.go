@@ -28,7 +28,9 @@ import (
 	"errors"
 	"flag"
 	"fmt"
+	"io"
 	"os"
+	"slices"
 	"strings"
 
 	"github.com/mikeschinkel/endless/internal/refusal"
@@ -67,6 +69,7 @@ func checkLabel(chk verify.Check) (label string) {
 // owns session/worktree context) and it passes the id through explicitly.
 func Run(args []string) {
 	var keep, printDir *bool
+	var bypass, verdictFile *string
 	var rest []string
 	var dir dt.DirPath
 	var code int
@@ -77,6 +80,10 @@ func Run(args []string) {
 		"Keep the per-run temp dir (isolated HOME/XDG + intermediates) for debugging")
 	printDir = fs.Bool("report-dir", false,
 		"Print the directory this task's run reports are written to, and run nothing")
+	bypass = fs.String("bypass", "",
+		"Comma-separated targets to skip; a run that skips any never moves the task's status")
+	verdictFile = fs.String("verdict-file", "",
+		"Write the run's per-target verdict as JSON to this file")
 	if err = fs.Parse(args); err != nil {
 		// flag.ExitOnError used to print and exit from inside the flag package,
 		// which is why there was nothing to classify at this line before. Both
@@ -95,7 +102,7 @@ func Run(args []string) {
 		// run_verify always passes exactly one id, so a wrong count is somebody
 		// invoking the binary by hand.
 		refusal.NoReport(
-			"Usage: endless-go verify [--keep|--report-dir] <task-id>",
+			"Usage: endless-go verify [--keep] [--bypass t1,t2] [--verdict-file F] <task-id> | --report-dir <task-id>",
 			"Pass exactly one task id and retry",
 		).Command("verify").Exit(2)
 	}
@@ -111,7 +118,9 @@ func Run(args []string) {
 		os.Exit(0)
 	}
 
-	code, err = run(rest[0], *keep)
+	code, err = run(runOpts{
+		id: rest[0], keep: *keep, bypass: splitList(*bypass), verdictFile: *verdictFile,
+	})
 	if err != nil {
 		classify(err).Exit(1)
 	}
@@ -228,6 +237,51 @@ func classify(err error) *refusal.Error {
 			"whether to fix the cache directory — the suite ran, but its verdict could not be written").
 			Command("verify")
 
+	case errors.Is(err, ErrUnmappedTarget):
+		return refusal.NoReport(msg,
+			`Map each target to its SSH destination under "verify": {"targets": {...}} in ~/.config/endless/config.json, or pass --bypass <target> to run without it`).
+			Command("verify")
+
+	case errors.Is(err, ErrUnknownBypass), errors.Is(err, ErrNothingToRun):
+		return refusal.NoReport(msg,
+			"Name only targets the suite declares in --bypass, and leave at least one to run").
+			Command("verify")
+
+	case errors.Is(err, ErrMissingForms):
+		return refusal.NoReport(msg,
+			"Give each listed part a form for that shell — a `powershell` key beside `sh`, or setup/teardown keyed by shell — or --bypass the target").
+			Command("verify")
+
+	case errors.Is(err, ErrRemoteUnsupported):
+		return refusal.NoReport(msg,
+			"Run checks that use `as` or `tmux` on local only: a remote target cannot provide them").
+			Command("verify")
+
+	case errors.Is(err, ErrScriptTooLong):
+		return refusal.NoReport(msg,
+			"Shorten the check's command or the suite's [env] values for this target").
+			Command("verify")
+
+	case errors.Is(err, ErrRemoteUnreachable):
+		return refusal.Report(msg,
+			"whether the host is up and reachable as that destination — ssh to it once by hand to accept its host key and confirm the key-based login works").
+			Command("verify")
+
+	case errors.Is(err, ErrRemoteNoShell), errors.Is(err, ErrRemoteNoTar):
+		return refusal.Report(msg,
+			"installing what the host is missing: a remote target needs PowerShell or a POSIX sh, and tar").
+			Command("verify")
+
+	case errors.Is(err, ErrRemotePrepare), errors.Is(err, ErrRemoteFetch):
+		return refusal.Report(msg,
+			"what is wrong on the remote host — its disk, its tar, or the user's permissions there").
+			Command("verify")
+
+	case errors.Is(err, ErrReadingTargets):
+		return refusal.Report(msg,
+			"how to fix ~/.config/endless/config.json so verify can read verify.targets").
+			Command("verify")
+
 	case errors.Is(err, verify.ErrNoResultStream):
 		// The script path's stat/read of the TAP file in the run dir. The
 		// driver path shares this sentinel with a condition of its own
@@ -239,22 +293,32 @@ func classify(err error) *refusal.Error {
 	return refusal.Faultf("%s", msg).Cause(err).Command("verify")
 }
 
-// run orchestrates one verification. It returns an exit code (0 all-pass,
-// non-zero otherwise) and a non-nil error only for an infrastructure failure
-// (bad discovery, setup abort, a runner that emitted no parseable stream) — a
-// suite that runs cleanly but has failing tests returns (1, nil) after printing
-// its summary.
-func run(id string, keep bool) (code int, err error) {
+// splitList splits a comma-separated flag value, dropping empty items.
+func splitList(v string) (items []string) {
+	for item := range strings.SplitSeq(v, ",") {
+		item = strings.TrimSpace(item)
+		if item != "" {
+			items = append(items, item)
+		}
+	}
+	return items
+}
+
+// run orchestrates one verification across every target the suite declares
+// (E-2756). It returns an exit code (0 only when every executed target passed)
+// and a non-nil error for anything that stops the run before a verdict: bad
+// discovery, a refused target plan, an unreachable host, a suite with no form
+// for a target's shell. With one target, that target's own infrastructure
+// failure is that error too, exactly as before targets existed; with several,
+// each target's failure is printed in its own block and the run fails.
+func run(o runOpts) (code int, err error) {
 	var root dt.DirPath
-	var scripts map[string]dt.Filepath
-	var script dt.Filepath
-	var eff *verify.Manifest
-	var ok bool
-	var runDir, tmuxDir dt.DirPath
-	var env []string
-	var results, builtin []checkResult
-	var merged *verify.Report
-	var ctrfPath dt.Filepath
+	var s suite
+	var mapping map[string]string
+	var p targetPlan
+	var hosts map[string]*remoteHost
+	var sha string
+	var outcomes []targetOutcome
 
 	root, err = findProjectRoot()
 	if err != nil {
@@ -264,48 +328,137 @@ func run(id string, keep bool) (code int, err error) {
 	// The own-task-only refusal comes FIRST — before discovery, before the temp
 	// dir, before anything runs. Nothing below this line may execute on behalf
 	// of a task that is not the caller's.
-	err = guardOwnTaskOnly(id, root)
+	err = guardOwnTaskOnly(o.id, root)
 	if err != nil {
 		goto end
 	}
 
-	// Only this task's suite is read: another task's, landed and since rotted,
-	// must not refuse this run.
-	eff, ok, err = verify.LoadSuite(root, id)
+	s, err = loadSuite(root, o.id)
 	if err != nil {
 		goto end
 	}
-	if !ok {
-		// A manifest is the documented form and wins when a task has both, so
-		// the script is a FALLBACK rather than a second search path: same
-		// directory, other filename.
-		scripts, err = verify.DiscoverScripts(root)
+
+	if len(s.targets) > 1 || s.targets[0] != verify.TargetLocal || len(o.bypass) > 0 {
+		mapping, err = targetMapping()
 		if err != nil {
 			goto end
 		}
-		script, ok = scripts[verify.NormalizeTaskID(id)]
-		if !ok {
-			err = NewErr(ErrNoSuiteForTask,
-				"task", id, "dir", suiteDir(root, id),
-				"looked_for", verify.ManifestFile+", "+verify.ScriptFile,
-				"suites_found", suiteCount(root, scripts), "root", root)
+	}
+	p, err = planTargets(s.targets, o.bypass, mapping)
+	if err != nil {
+		goto end
+	}
+	hosts, err = probeAll(p.dests)
+	if err != nil {
+		goto end
+	}
+	err = preflight(s, p, hosts)
+	if err != nil {
+		goto end
+	}
+	if len(hosts) > 0 {
+		sha, err = headCommit(root)
+		if err != nil {
 			goto end
 		}
-		code, err = runScriptSuite(id, script, root, keep)
+	}
+
+	outcomes = runTargets(o, s, root, p, hosts, sha)
+	if o.verdictFile != "" {
+		if verr := writeVerdict(o.verdictFile, p, outcomes); verr != nil {
+			err = verr
+			goto end
+		}
+	}
+
+	if len(p.active) == 1 && !p.partial() {
+		// One target, as every run was before targets existed: its own
+		// failure is the run's.
+		code, err = outcomes[0].code, outcomes[0].err
+		goto end
+	}
+	if !printRunSummary(o.id, p, outcomes) {
+		code = 1
+	}
+end:
+	return code, err
+}
+
+// loadSuite reads the task's suite — its manifest, else its verify.sh — and
+// where it runs. A manifest is the documented form and wins when a task has
+// both, so the script is a FALLBACK rather than a second search path: same
+// directory, other filename. A script suite takes its targets from the
+// project's verify.toml, having none of its own.
+func loadSuite(root dt.DirPath, id string) (s suite, err error) {
+	var scripts map[string]dt.Filepath
+	var ok bool
+	var pc *verify.ProjectConfig
+
+	// Only this task's suite is read: another task's, landed and since rotted,
+	// must not refuse this run.
+	s.eff, ok, err = verify.LoadSuite(root, id)
+	if err != nil {
+		goto end
+	}
+	if ok {
+		// Tier-0 boundary. needs selects a heavier substrate (containers/PTY,
+		// Stage 3+); seed is E-1606. Running unisolated or unseeded would
+		// silently do less than the manifest asked, so refuse loudly instead.
+		if len(s.eff.Needs) > 0 {
+			err = NewErr(ErrTierNotSupported, "task", id, "needs", strings.Join(s.eff.Needs, ", "))
+			goto end
+		}
+		if len(s.eff.Seed) > 0 {
+			err = NewErr(ErrSeedNotSupported, "task", id, "seed", strings.Join(s.eff.Seed, ", "))
+			goto end
+		}
+		s.targets = s.eff.EffectiveTargets()
 		goto end
 	}
 
-	// Tier-0 boundary. needs selects a heavier substrate (containers/PTY,
-	// Stage 3+); seed is E-1606. Running unisolated or unseeded would silently
-	// do less than the manifest asked, so refuse loudly instead.
-	if len(eff.Needs) > 0 {
-		err = NewErr(ErrTierNotSupported, "task", id, "needs", strings.Join(eff.Needs, ", "))
+	scripts, err = verify.DiscoverScripts(root)
+	if err != nil {
 		goto end
 	}
-	if len(eff.Seed) > 0 {
-		err = NewErr(ErrSeedNotSupported, "task", id, "seed", strings.Join(eff.Seed, ", "))
+	s.script, ok = scripts[verify.NormalizeTaskID(id)]
+	if !ok {
+		err = NewErr(ErrNoSuiteForTask,
+			"task", id, "dir", suiteDir(root, id),
+			"looked_for", verify.ManifestFile+", "+verify.ScriptFile,
+			"suites_found", suiteCount(root, scripts), "root", root)
 		goto end
 	}
+	pc, err = verify.LoadProjectConfig(root)
+	if err != nil {
+		goto end
+	}
+	s.targets = []string{verify.TargetLocal}
+	if pc != nil && len(pc.Targets) > 0 {
+		s.targets = slices.Clone(pc.Targets)
+	}
+end:
+	return s, err
+}
+
+// runLocalTarget runs the suite on this machine.
+func runLocalTarget(o runOpts, s suite, root dt.DirPath, stem, title string, w, errw io.Writer) (code int, report dt.Filepath, err error) {
+	if s.eff == nil {
+		code, report, err = runScriptSuite(o.id, s.script, root, o.keep, stem, title, w, errw)
+		return code, report, err
+	}
+	code, report, err = runLocalManifest(o.id, s.eff, root, o.keep, stem, title, w)
+	return code, report, err
+}
+
+// runLocalManifest runs a manifest suite here, under the Tier-0 isolation:
+// a fresh run dir, a temp HOME/XDG, a fresh sandbox, a private tmux server.
+// Only the local target does any of that, or the built-in go.mod rows; they
+// exist for this machine and for Endless's own suites.
+func runLocalManifest(id string, eff *verify.Manifest, root dt.DirPath, keep bool, stem, title string, w io.Writer) (code int, report dt.Filepath, err error) {
+	var runDir, tmuxDir, reportsDir dt.DirPath
+	var env []string
+	var results, builtin []checkResult
+	var merged *verify.Report
 
 	runDir, err = makeRunDir()
 	if err != nil {
@@ -320,7 +473,7 @@ func run(id string, keep bool) (code int, err error) {
 	// triggers teardown + cleanup (E-1618's shell-trap parity). env is captured
 	// by reference; if isolation below fails it stays nil and teardown skips its
 	// steps (they must run under the isolated env or not at all).
-	defer teardown(root, &env, eff.Teardown, runDir, tmuxDir, keep)
+	defer teardown(root, &env, eff.Teardown.For(verify.ShellSh), runDir, tmuxDir, keep)
 
 	env, err = prepareEnv(id, root, runDir, tmuxDir)
 	if err != nil {
@@ -332,7 +485,7 @@ func run(id string, keep bool) (code int, err error) {
 
 	// Preconditions, in order: provision (Tier-0 no-op) -> setup -> seed
 	// (guarded out above). A failing setup step aborts loudly.
-	err = runSetup(eff.Setup, root, env)
+	err = runSetup(eff.Setup.For(verify.ShellSh), root, env)
 	if err != nil {
 		goto end
 	}
@@ -346,25 +499,31 @@ func run(id string, keep bool) (code int, err error) {
 		goto end
 	}
 
-	results, err = runChecks(eff.Checks, root, env, runDir, tmuxDir)
+	reportsDir = runDir.Join("reports")
+	err = reportsDir.MkdirAll(0o755)
+	if err != nil {
+		err = NewErr(ErrMakingRunDir, err, "dir", reportsDir)
+		goto end
+	}
+	results, err = runChecks(eff.Checks, localExecutorFor(root, env, reportsDir, tmuxDir))
 	if err != nil {
 		goto end
 	}
 	results = append(builtin, results...)
 
 	merged = mergeResults(results)
-	ctrfPath, err = writeCTRF(id, merged)
+	report, err = writeCTRF(id, stem, merged)
 	if err != nil {
 		goto end
 	}
 
-	printSummary(id, results, merged, ctrfPath)
+	printSummary(w, title, results, merged, report)
 	if merged.Results.Summary.Failed > 0 || merged.Results.Summary.Tests == 0 {
 		code = 1
 	}
 
 end:
-	return code, err
+	return code, report, err
 }
 
 // prepareEnv builds the environment a suite runs under, in the order each step

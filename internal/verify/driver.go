@@ -12,11 +12,11 @@ import (
 
 // RunnerDriver owns a registered runner-type's level-2 behavioral contract
 // (ED-1535/1536) and EXECUTES a check itself: it selects (translates the
-// structured tests/paths into the native filter), invokes the tool via os/exec
-// under the caller's root + isolated env, captures the native result stream
-// (stdout or a report file), and normalizes it to the CTRF-subset Report. A
-// driver never emits a command string for an outer shell to run — delegating
-// execution to a shell would be a second engine Endless does not control.
+// structured tests/paths into the native filter), builds the command for the
+// Executor's shell, runs it through that Executor, captures the native result
+// stream (stdout or a report file), and normalizes it to the CTRF-subset
+// Report. The Executor decides where the command runs — this machine or a
+// remote target (E-2756) — so a driver is the same code for every target.
 //
 // Drivers are keyed by runner FAMILY (the part before an optional "/variant";
 // see parseRunner). One driver serves every variant of its family — the pytest
@@ -45,13 +45,13 @@ type RunnerDriver interface {
 	// variant (a custom "family/variant" it runs verbatim).
 	SupportsVariant(variant string) (ok bool)
 
-	// Run executes check under root with env, captures its native result stream
-	// (writing a file-emitting runner's stream to reportPath), and normalizes it
-	// to a CTRF-subset report. The returned RunResult carries the process exit
+	// Run executes check through x, in the check's Dir, captures its native
+	// result stream (a file-emitting runner writes it to x.ReportFile(report)),
+	// and normalizes it to a CTRF-subset report. The returned RunResult carries the process exit
 	// code and captured stderr so the caller can apply the non-zero-exit /
 	// no-failures build-error guard. An error means the tool could not run, emit
 	// a stream, or produce a parseable result — never a mere test failure.
-	Run(check Check, root dt.DirPath, env []string, reportPath dt.Filepath) (result RunResult, err error)
+	Run(check Check, x Executor, report string) (result RunResult, err error)
 }
 
 // SelectionKind classifies a driver's contract by whether it accepts a
@@ -130,7 +130,7 @@ end:
 // shell check (which names no runner), otherwise the driver its runner names
 // (see LookupDriver).
 func DriverFor(check Check) (d RunnerDriver, err error) {
-	if check.Sh != "" {
+	if check.IsShell() {
 		d = shellDriver{}
 		goto end
 	}
@@ -175,20 +175,18 @@ func driverFamilies() (list string) {
 	return list
 }
 
-// runAndNormalize is the shared execution core every driver's Run funnels
-// through: it runs argv under root+env, captures stdout/stderr/exit, reads the
-// native stream per src (stdout, or reportPath for a file-emitting tool), and
-// normalizes it with format. It returns a RunResult on any completed run —
-// including a failing one — and a non-nil error only when the tool could not
-// start, wrote no readable stream, or emitted an unparseable one.
-func runAndNormalize(argv []string, src StreamSource, format Format, root dt.DirPath, env []string, reportPath dt.Filepath) (result RunResult, err error) {
+// runAndNormalize runs cmd through x in dir, reads the native stream from
+// stdout or from the report file named report, and normalizes it. A command
+// that cannot start is ErrCheckStart; a missing or unparseable stream is an
+// error carrying the exit code and the tail of stderr.
+func runAndNormalize(x Executor, cmd, dir string, src StreamSource, format Format, report string) (result RunResult, err error) {
 	var stdout, stderr, raw []byte
 	var exit int
 	var rpt *Report
 
-	stdout, stderr, exit, err = execCapture(argv, root, env)
+	stdout, stderr, exit, err = x.Exec(cmd, dir)
 	if err != nil {
-		err = NewErr(ErrCheckStart, err, "command", strings.Join(argv, " "))
+		err = NewErr(ErrCheckStart, err, "command", cmd)
 		goto end
 	}
 
@@ -196,10 +194,10 @@ func runAndNormalize(argv []string, src StreamSource, format Format, root dt.Dir
 	case StreamStdout:
 		raw = stdout
 	case StreamFile:
-		raw, err = reportPath.ReadFile()
+		raw, err = x.ReadReport(report)
 		if err != nil {
 			err = NewErr(ErrNoResultStream, err,
-				"report", string(reportPath), "exit", exit, "stderr", tailBytes(stderr))
+				"report", x.ReportFile(report), "exit", exit, "stderr", tailBytes(stderr))
 			goto end
 		}
 	}

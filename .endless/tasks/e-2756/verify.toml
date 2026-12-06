@@ -1,0 +1,39 @@
+# Verification suite for E-2756 — run a task's suite on remote targets over SSH.
+# DO NOT EDIT unless you ARE E-2756. See .endless/tasks/CLAUDE.md.
+#
+# The Go tests drive real two-target runs end to end against stub ssh and scp
+# that act on a local stand-in for the remote host's login directory: probe,
+# git-archive transfer, sh scripts, [env] expansion against the host, a
+# file-stream check copied back, --keep, --bypass and every refusal. The
+# PowerShell side is pinned by rendering (script, encoding, length limit).
+schema = 1
+task   = "E-2756"
+setup  = ["just build"]
+
+[[check]]
+name   = "targets, shells, executor seam and remote runs (go test)"
+runner = "gotest"
+paths  = ["./internal/verify/...", "./internal/verifycmd/...",
+          "./internal/taskstatus/...", "./internal/settings/...",
+          "./internal/settingscmd/...", "./internal/config/...",
+          "./internal/shipped/...", "./internal/refusal/..."]
+
+[[check]]
+name   = "verdict-driven status, --bypass and per-target reports (pytest)"
+runner = "pytest/uv"
+paths  = ["tests/test_verify_cmd.py", "tests/test_unlanded.py",
+          "tests/test_status_lifecycle_sync.py"]
+
+[[check]]
+name = "the lifecycle diagram is in step with the transition table"
+sh   = "just lifecycle-check"
+
+[[check]]
+name     = "verify.targets is a registered machine setting"
+sh       = "./bin/endless-go settings list 2>&1"
+contains = "verify.targets"
+
+[[check]]
+name     = "task verify offers --bypass"
+sh       = "uv run --no-sync endless task verify --help 2>&1"
+contains = "--bypass"

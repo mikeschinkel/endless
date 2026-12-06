@@ -2,10 +2,9 @@ package verifycmd
 
 import (
 	"errors"
-	"os"
+	"io"
 	"os/exec"
 
-	"github.com/mikeschinkel/endless/internal/refusal"
 	"github.com/mikeschinkel/endless/internal/verify"
 	"github.com/mikeschinkel/go-dt"
 )
@@ -61,14 +60,13 @@ const tapFile = "verify.tap"
 // The returned code is the SCRIPT's exit code, verbatim — so a suite's verdict
 // through the runner is identical to what it was when it was executed directly,
 // including the exit-2 setup-error convention these scripts share.
-func runScriptSuite(id string, script dt.Filepath, root dt.DirPath, keep bool) (code int, err error) {
+func runScriptSuite(id string, script dt.Filepath, root dt.DirPath, keep bool, stem, title string, w, errw io.Writer) (code int, ctrfPath dt.Filepath, err error) {
 	var runDir, tmuxDir dt.DirPath
 	var env []string
 	var snapshot dt.Filepath
 	var tapPath dt.Filepath
 	var rpt *verify.Report
 	var merged *verify.Report
-	var ctrfPath dt.Filepath
 	var results []checkResult
 
 	runDir, err = makeRunDir()
@@ -105,7 +103,7 @@ func runScriptSuite(id string, script dt.Filepath, root dt.DirPath, keep bool) (
 	}
 	env = append(env, EnvTAPPath+"="+string(tapPath))
 
-	code, err = execScript(snapshot, root, env)
+	code, err = execScript(snapshot, root, env, w, errw)
 	if err != nil {
 		goto end
 	}
@@ -117,13 +115,13 @@ func runScriptSuite(id string, script dt.Filepath, root dt.DirPath, keep bool) (
 
 	results = append(results, checkResult{index: len(results), label: verify.ScriptFile, report: rpt, echoed: true})
 	merged = mergeResults(results)
-	ctrfPath, err = writeCTRF(id, merged)
+	ctrfPath, err = writeCTRF(id, stem, merged)
 	if err != nil {
 		goto end
 	}
-	printSummary(id, results, merged, ctrfPath)
+	printSummary(w, title, results, merged, ctrfPath)
 end:
-	return code, err
+	return code, ctrfPath, err
 }
 
 // suiteEnv appends the variables every suite gets, in EITHER form: the task id
@@ -182,18 +180,18 @@ end:
 // interpreter — these are bash scripts, and running them under `sh` would change
 // what they mean. A non-zero exit is a result, not an error; err is non-nil only
 // when the script could not be started at all.
-func execScript(script dt.Filepath, root dt.DirPath, env []string) (exit int, err error) {
+func execScript(script dt.Filepath, root dt.DirPath, env []string, w, errw io.Writer) (exit int, err error) {
 	var cmd *exec.Cmd
 	var ee *exec.ExitError
 
 	cmd = exec.Command(string(script))
 	cmd.Dir = string(root)
 	cmd.Env = env
-	cmd.Stdout = os.Stdout
+	cmd.Stdout = w
 	// The suite's own stream, not Endless's: its live pass/fail lines and its
 	// _guard.sh refusals are already classified by whoever wrote them, and a
 	// reader watching a two-minute suite has to see them as they happen.
-	cmd.Stderr = refusal.Passthrough()
+	cmd.Stderr = errw
 
 	err = cmd.Run()
 	switch {

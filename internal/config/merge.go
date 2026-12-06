@@ -95,6 +95,10 @@ func (c *EndlessConfig) Merge(other cfgstore.RootConfig) cfgstore.RootConfig {
 	// so nothing a project sets here may reach the merged config.
 	out.Tmux = o.Tmux
 
+	// Verify is CLI-only (E-2756): a target's SSH destination is one user's
+	// machine, so nothing a project sets here may reach the merged config.
+	out.Verify = o.Verify
+
 	// Layered field: ProjectStatus.Colors, per list and per attribute, so a
 	// project recoloring one list keeps the others it inherits.
 	out.ProjectStatus.Colors.Urgent = mergeListColor(c.ProjectStatus.Colors.Urgent, o.ProjectStatus.Colors.Urgent)

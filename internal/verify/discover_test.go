@@ -113,8 +113,8 @@ func TestLoadSuite_MergesProjectConfig(t *testing.T) {
 		t.Fatalf("LoadSuite: ok=%v err=%v", ok, err)
 	}
 	want := []string{"just build", "task-setup"}
-	if len(m.Setup) != 2 || m.Setup[0] != want[0] || m.Setup[1] != want[1] {
-		t.Errorf("Setup = %v, want %v (project first, then task)", m.Setup, want)
+	if len(m.Setup.For(verify.ShellSh)) != 2 || m.Setup.For(verify.ShellSh)[0] != want[0] || m.Setup.For(verify.ShellSh)[1] != want[1] {
+		t.Errorf("Setup = %v, want %v (project first, then task)", m.Setup.For(verify.ShellSh), want)
 	}
 }
 

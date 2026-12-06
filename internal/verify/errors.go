@@ -22,11 +22,18 @@ var (
 	ErrEnvKeyReserved  = errors.New("env key names an ENDLESS_* variable, which the runner owns")
 	ErrEnvKeyMalformed = errors.New("env key contains '=' or whitespace")
 
+	// Shells and targets (E-2756).
+	ErrUnknownShell    = errors.New("unknown shell")
+	ErrStepsShape      = errors.New("setup and teardown must be a list of strings or a table of them keyed by shell")
+	ErrNoTargets       = errors.New("targets is empty: name at least one target, or leave it out for local")
+	ErrMalformedTarget = errors.New("malformed target name")
+	ErrDuplicateTarget = errors.New("target listed twice")
+
 	// Check-level validation.
 	ErrNoChecks                  = errors.New("manifest declares no [[check]] entries")
-	ErrCheckMissingRunner        = errors.New("check is missing required field: runner or sh")
-	ErrShConflict                = errors.New("sh is exclusive with runner, command, tests, paths and format")
-	ErrMatcherRequiresSh         = errors.New("contains, not_contains and equals are only valid on an sh check")
+	ErrCheckMissingRunner        = errors.New("check is missing required field: runner, sh or powershell")
+	ErrShConflict                = errors.New("sh and powershell are exclusive with runner, command, tests, paths and format")
+	ErrMatcherRequiresSh         = errors.New("contains, not_contains and equals are only valid on an sh or powershell check")
 	ErrTestsRequireFirstClass    = errors.New("tests is only valid on a runner with a structured selection")
 	ErrPathsRequireFirstClass    = errors.New("paths is only valid on a runner with a structured selection")
 	ErrRawCheckNeedsCommand      = errors.New("command-only runner requires command")

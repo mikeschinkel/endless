@@ -3954,8 +3954,12 @@ def task_clear_risk(item_ids):
 @click.argument("item_id", type=TASK_ID, required=False)
 @click.option("--keep", is_flag=True,
               help="Keep the per-run temp dir (isolated HOME/XDG + "
-                   "intermediates) for debugging instead of removing it.")
-def task_verify(item_id, keep):
+                   "intermediates), and each remote target's run dir, for "
+                   "debugging instead of removing them.")
+@click.option("--bypass", multiple=True, metavar="TARGET[,TARGET]",
+              help="Skip these of the suite's targets. A run that skips any "
+                   "never moves the task's status.")
+def task_verify(item_id, keep, bypass):
     """Run a task's Tier-0 verification suite.
 
     Discovers the task's .endless/tasks/<id>/verify.toml, runs its checks
@@ -3965,9 +3969,15 @@ def task_verify(item_id, keep):
     exits 0 on all-pass / non-zero otherwise. With no id, verifies the current
     session's active task. Run it before `task confirm`/`task assume` to prove
     the task's acceptance criteria.
+
+    The suite runs on every target it declares (`targets` in verify.toml, or
+    the project's .endless/verify.toml), in parallel: `local` is this
+    machine, and each other target is the SSH destination mapped to it under
+    "verify": {"targets": {...}} in ~/.config/endless/config.json.
     """
     from endless.verify_cmd import run_verify
-    run_verify(item_id, keep)
+    names = tuple(n.strip() for b in bypass for n in b.split(",") if n.strip())
+    run_verify(item_id, keep, names)
 
 
 @task_cmd.command("confirm")

@@ -3,9 +3,9 @@ package verifycmd
 import (
 	"bytes"
 	"fmt"
+	"io"
 	"os"
 	"strings"
-	"time"
 
 	"github.com/mattn/go-runewidth"
 
@@ -59,14 +59,16 @@ end:
 }
 
 // writeCTRF writes the merged CTRF report to a new file named for this run,
-// <reportDir>/<UTC timestamp>.ctrf.json, and returns its path (E-2243).
+// <reportDir>/<stem>.ctrf.json, and returns its path (E-2243). The stem is the
+// run's UTC timestamp, followed by "-<target>" when the suite declares targets
+// beyond local (E-2756), so every target of one run shares its timestamp.
 //
 // One file per run, never a fixed name: a failed run's report is what a person
 // diagnoses from, so a later run must not overwrite it. What happens to the
 // files afterwards is not the runner's business — it knows nothing about git.
 // `endless task verify` moves a passing run's report onto main and clears the
 // task's earlier ones; a failing run's report stays here.
-func writeCTRF(id string, r *verify.Report) (fp dt.Filepath, err error) {
+func writeCTRF(id, stem string, r *verify.Report) (fp dt.Filepath, err error) {
 	var dir dt.DirPath
 	var buf bytes.Buffer
 
@@ -84,7 +86,7 @@ func writeCTRF(id string, r *verify.Report) (fp dt.Filepath, err error) {
 		err = NewErr(ErrWritingCTRF, err)
 		goto end
 	}
-	fp = dt.FilepathJoin(dir, time.Now().UTC().Format(ReportTimeLayout)+ReportFileSuffix)
+	fp = dt.FilepathJoin(dir, stem+ReportFileSuffix)
 	err = fp.WriteFile(buf.Bytes(), 0o644)
 	if err != nil {
 		err = NewErr(ErrWritingCTRF, err, "filepath", fp)
@@ -101,7 +103,7 @@ end:
 // A passing run prints no `CTRF:` line because its report does not stay where
 // it was written: `endless task verify` moves it and names where it landed.
 // Printing the cache path too would name a file that is gone a moment later.
-func printSummary(id string, results []checkResult, merged *verify.Report, ctrfPath dt.Filepath) {
+func printSummary(w io.Writer, title string, results []checkResult, merged *verify.Report, ctrfPath dt.Filepath) {
 	var s verify.Summary
 	var mark, verdict string
 	var width int
@@ -111,28 +113,28 @@ func printSummary(id string, results []checkResult, merged *verify.Report, ctrfP
 		width = max(width, runewidth.StringWidth(r.label))
 	}
 
-	fmt.Printf("verify %s — %d check(s)\n", id, len(results))
+	fmt.Fprintf(w, "verify %s — %d check(s)\n", title, len(results))
 	for _, r := range results {
 		cs := r.report.Results.Summary
 		mark = "✓"
 		if cs.Failed > 0 || cs.Tests == 0 {
 			mark = "✗"
 		}
-		fmt.Printf("  %s %s %s\n", mark, runewidth.FillRight(r.label, width), countsLine(cs))
+		fmt.Fprintf(w, "  %s %s %s\n", mark, runewidth.FillRight(r.label, width), countsLine(cs))
 		if !r.echoed {
-			printFailures(r.report)
+			printFailures(w, r.report)
 		}
 	}
 
 	s = merged.Results.Summary
-	fmt.Println("  " + strings.Repeat("─", 5))
+	fmt.Fprintln(w, "  "+strings.Repeat("─", 5))
 	verdict = "PASSED"
 	if s.Failed > 0 || s.Tests == 0 {
 		verdict = "FAILED"
 	}
-	fmt.Printf("%s: %s\n", verdict, countsLine(s))
+	fmt.Fprintf(w, "%s: %s\n", verdict, countsLine(s))
 	if verdict == "FAILED" {
-		fmt.Printf("CTRF: %s\n", displayPath(string(ctrfPath)))
+		fmt.Fprintf(w, "CTRF: %s\n", displayPath(string(ctrfPath)))
 	}
 }
 
@@ -143,14 +145,14 @@ const failureLines = 20
 // printFailures prints each failed test of a check under its summary line: the
 // test's name, then its message indented, capped at failureLines. Without it a
 // failing shell check says only that it failed, and why is in a JSON file.
-func printFailures(r *verify.Report) {
+func printFailures(w io.Writer, r *verify.Report) {
 	var lines []string
 
 	for _, t := range r.Results.Tests {
 		if t.Status != verify.StatusFailed {
 			continue
 		}
-		fmt.Printf("      ✗ %s\n", t.Name)
+		fmt.Fprintf(w, "      ✗ %s\n", t.Name)
 		if t.Message == "" {
 			continue
 		}
@@ -159,7 +161,7 @@ func printFailures(r *verify.Report) {
 			lines = append(lines[:failureLines], fmt.Sprintf("… %d more line(s) in the CTRF report", len(lines)-failureLines))
 		}
 		for _, line := range lines {
-			fmt.Printf("        %s\n", line)
+			fmt.Fprintf(w, "        %s\n", line)
 		}
 	}
 }

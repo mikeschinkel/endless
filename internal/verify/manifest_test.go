@@ -71,11 +71,11 @@ func TestParseManifest_ValidFull(t *testing.T) {
 	if len(m.Seed) != 1 || m.Seed[0] != "fixtures/baseline.json" {
 		t.Errorf("Seed = %v, want [fixtures/baseline.json]", m.Seed)
 	}
-	if len(m.Setup) != 2 || m.Setup[0] != "just build" || m.Setup[1] != ".endless/tasks/E-1234/setup.sh" {
-		t.Errorf("Setup = %v", m.Setup)
+	if len(m.Setup.For(verify.ShellSh)) != 2 || m.Setup.For(verify.ShellSh)[0] != "just build" || m.Setup.For(verify.ShellSh)[1] != ".endless/tasks/E-1234/setup.sh" {
+		t.Errorf("Setup = %v", m.Setup.For(verify.ShellSh))
 	}
-	if len(m.Teardown) != 1 || m.Teardown[0] != "docker compose down" {
-		t.Errorf("Teardown = %v, want [docker compose down]", m.Teardown)
+	if len(m.Teardown.For(verify.ShellSh)) != 1 || m.Teardown.For(verify.ShellSh)[0] != "docker compose down" {
+		t.Errorf("Teardown = %v, want [docker compose down]", m.Teardown.For(verify.ShellSh))
 	}
 	if len(m.Needs) != 0 {
 		t.Errorf("Needs = %v, want []", m.Needs)
@@ -90,7 +90,7 @@ func TestParseManifest_ValidMinimal(t *testing.T) {
 	if len(m.Checks) != 1 || m.Checks[0].Runner != "gotest" {
 		t.Errorf("Checks = %+v, want one gotest check", m.Checks)
 	}
-	if len(m.Setup) != 0 || len(m.Teardown) != 0 || len(m.Tiers) != 0 || len(m.Seed) != 0 || len(m.Needs) != 0 {
+	if len(m.Setup.For(verify.ShellSh)) != 0 || len(m.Teardown.For(verify.ShellSh)) != 0 || len(m.Tiers) != 0 || len(m.Seed) != 0 || len(m.Needs) != 0 {
 		t.Errorf("optional fields should be empty: %+v", m)
 	}
 }

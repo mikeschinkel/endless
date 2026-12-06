@@ -47,7 +47,7 @@ func TestRun_ScriptSuite_ExitCodeIsTheVerdict(t *testing.T) {
 	for _, tc := range cases {
 		t.Run(tc.name, func(t *testing.T) {
 			enterScriptSuite(t, "E-1", tc.body)
-			code, err := run("E-1", false)
+			code, err := run(runOpts{id: "E-1", keep: false})
 			if err != nil {
 				t.Fatalf("run: %v", err)
 			}
@@ -66,7 +66,7 @@ func TestRun_ScriptSuite_ExportsTAPPathAndTaskID(t *testing.T) {
 [[ "${ENDLESS_VERIFY_TASK:-}" == "E-2" ]] || exit 12
 exit 0
 `)
-	code, err := run("E-2", false)
+	code, err := run(runOpts{id: "E-2", keep: false})
 	if err != nil {
 		t.Fatalf("run: %v", err)
 	}
@@ -108,7 +108,7 @@ func TestRun_ScriptSuite_NormalizesTAP(t *testing.T) {
 printf 'ok 1 - a\nok 2 - b\nnot ok 3 - c\n' >> "$ENDLESS_VERIFY_TAP"
 exit 1
 `)
-	code, err := run("E-3", false)
+	code, err := run(runOpts{id: "E-3", keep: false})
 	if err != nil {
 		t.Fatalf("run: %v", err)
 	}
@@ -128,7 +128,7 @@ func TestRun_ScriptSuite_ReconcilesAnUnexplainedExit(t *testing.T) {
 printf 'ok 1 - a\n' >> "$ENDLESS_VERIFY_TAP"
 exit 3
 `)
-	code, err := run("E-4", false)
+	code, err := run(runOpts{id: "E-4", keep: false})
 	if err != nil {
 		t.Fatalf("run: %v", err)
 	}
@@ -151,7 +151,7 @@ func TestRun_ManifestWinsOverScript(t *testing.T) {
 		t.Fatalf("WriteFile: %v", err)
 	}
 
-	code, err := run("E-5", false)
+	code, err := run(runOpts{id: "E-5", keep: false})
 	if err != nil {
 		t.Fatalf("run: %v", err)
 	}
@@ -168,7 +168,7 @@ func TestRun_ManifestWinsOverScript(t *testing.T) {
 // in, so the error is an instruction rather than a dead end.
 func TestRun_NoSuiteNamesBothFilenames(t *testing.T) {
 	enterScriptSuite(t, "E-6", "#!/usr/bin/env bash\nexit 0\n")
-	_, err := run("E-8", false)
+	_, err := run(runOpts{id: "E-8", keep: false})
 	if err == nil {
 		t.Fatal("expected a no-suite error")
 	}
@@ -207,7 +207,7 @@ runners_own "$HOME/.config/endless" || exit 24
 runners_own "$XDG_CONFIG_HOME/endless" || exit 25
 exit 0
 `)
-	code, err := run("E-9", false)
+	code, err := run(runOpts{id: "E-9", keep: false})
 	if err != nil {
 		t.Fatalf("run: %v", err)
 	}

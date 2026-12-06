@@ -33,5 +33,6 @@ var versions = map[Kind][]string{
 		"37fce06a87bbaa5c1b9c6edb9156d9243649cd266b8908af90fb11063438bb33", // E-2569
 		"9d5d39511ca4b7c8259216f21ff7715c13411adbc421327fc9c6db0a8a6de175", // E-2586
 		"bcf48f354939d76c80b52dcc0479d8e24efbc8cec51ad47ec64f99f563b465cd", // E-2714
+		"57d6be8e0eba26a118af7c183fa6fbb846a5fae46adff98711211e6fee51ab20", // E-2756
 	},
 }

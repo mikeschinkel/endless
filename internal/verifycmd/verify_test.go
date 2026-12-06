@@ -44,7 +44,7 @@ runner  = "bats"
 command = "printf '1..2\nok 1 a\nok 2 b\n'"
 format  = "tap"
 `)
-	code, err := run("E-PASS", false)
+	code, err := run(runOpts{id: "E-PASS", keep: false})
 	if err != nil {
 		t.Fatalf("run: unexpected error: %v", err)
 	}
@@ -62,7 +62,7 @@ runner  = "bats"
 command = "printf '1..2\nok 1 a\nnot ok 2 b\n'; exit 1"
 format  = "tap"
 `)
-	code, err := run("E-FAIL", false)
+	code, err := run(runOpts{id: "E-FAIL", keep: false})
 	if err != nil {
 		t.Fatalf("run: unexpected error: %v", err)
 	}
@@ -82,7 +82,7 @@ runner  = "bats"
 command = "printf '1..1\nok 1 a\n'; exit 3"
 format  = "tap"
 `)
-	_, err := run("E-ERR", false)
+	_, err := run(runOpts{id: "E-ERR", keep: false})
 	if err == nil {
 		t.Fatal("expected a loud error for non-zero exit with no failures, got nil")
 	}
@@ -98,7 +98,7 @@ runner  = "bats"
 command = "printf '1..1\nok 1 a\n'"
 format  = "tap"
 `)
-	_, err := run("E-NEEDS", false)
+	_, err := run(runOpts{id: "E-NEEDS", keep: false})
 	if err == nil || !strings.Contains(err.Error(), "Tier 0") {
 		t.Fatalf("expected a Tier-0 needs guard error, got %v", err)
 	}
@@ -114,7 +114,7 @@ runner  = "bats"
 command = "printf '1..1\nok 1 a\n'"
 format  = "tap"
 `)
-	_, err := run("E-SEED", false)
+	_, err := run(runOpts{id: "E-SEED", keep: false})
 	if err == nil || !strings.Contains(err.Error(), "seed") {
 		t.Fatalf("expected a seed guard error, got %v", err)
 	}
@@ -129,7 +129,7 @@ runner  = "bats"
 command = "printf '1..1\nok 1 a\n'"
 format  = "tap"
 `)
-	_, err := run("E-NOPE", false)
+	_, err := run(runOpts{id: "E-NOPE", keep: false})
 	if err == nil || !strings.Contains(err.Error(), "no verification suite") {
 		t.Fatalf("expected a no-suite error naming the missing task, got %v", err)
 	}

@@ -23,11 +23,11 @@ func TestParseProjectConfig_ValidFull(t *testing.T) {
 	if pc.Schema != 1 {
 		t.Errorf("Schema = %d, want 1", pc.Schema)
 	}
-	if len(pc.Setup) != 2 || pc.Setup[0] != "just build" || pc.Setup[1] != ".endless/verify/setup.sh" {
-		t.Errorf("Setup = %v, want [just build .endless/verify/setup.sh]", pc.Setup)
+	if len(pc.Setup.For(verify.ShellSh)) != 2 || pc.Setup.For(verify.ShellSh)[0] != "just build" || pc.Setup.For(verify.ShellSh)[1] != ".endless/verify/setup.sh" {
+		t.Errorf("Setup = %v, want [just build .endless/verify/setup.sh]", pc.Setup.For(verify.ShellSh))
 	}
-	if len(pc.Teardown) != 1 || pc.Teardown[0] != "docker compose down" {
-		t.Errorf("Teardown = %v, want [docker compose down]", pc.Teardown)
+	if len(pc.Teardown.For(verify.ShellSh)) != 1 || pc.Teardown.For(verify.ShellSh)[0] != "docker compose down" {
+		t.Errorf("Teardown = %v, want [docker compose down]", pc.Teardown.For(verify.ShellSh))
 	}
 	if len(pc.Seed) != 1 || pc.Seed[0] != "fixtures/shared.json" {
 		t.Errorf("Seed = %v, want [fixtures/shared.json]", pc.Seed)
@@ -45,7 +45,7 @@ func TestParseProjectConfig_MinimalSchemaOnly(t *testing.T) {
 	if err != nil {
 		t.Fatalf("ParseProjectConfig returned error for schema-only config: %v", err)
 	}
-	if len(pc.Setup) != 0 || len(pc.Teardown) != 0 || len(pc.Seed) != 0 || len(pc.Needs) != 0 {
+	if len(pc.Setup.For(verify.ShellSh)) != 0 || len(pc.Teardown.For(verify.ShellSh)) != 0 || len(pc.Seed) != 0 || len(pc.Needs) != 0 {
 		t.Errorf("optional fields should be empty: %+v", pc)
 	}
 }

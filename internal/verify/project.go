@@ -29,10 +29,14 @@ const ProjectDir = ".endless"
 //
 // The project config is optional: a project with no .endless/verify.toml simply
 // contributes no shared layer, and each per-task manifest stands on its own.
+//
+// Targets is the project's default list of where every task's suite runs
+// (E-2756); a task that sets its own replaces it.
 type ProjectConfig struct {
 	Schema   int               `toml:"schema"`
-	Setup    []string          `toml:"setup"`
-	Teardown []string          `toml:"teardown"`
+	Setup    Steps             `toml:"setup"`
+	Teardown Steps             `toml:"teardown"`
+	Targets  []string          `toml:"targets"`
 	Seed     []string          `toml:"seed"`
 	Needs    []string          `toml:"needs"`
 	Env      map[string]string `toml:"env"`
@@ -61,6 +65,12 @@ func ParseProjectConfig(data []byte) (pc *ProjectConfig, err error) {
 	}
 
 	err = ValidateEnvKeys(pc.Env)
+	if err != nil {
+		err = NewErr(ErrInvalidProjectConfig, err)
+		goto end
+	}
+
+	err = ValidateTargets(pc.Targets)
 	if err != nil {
 		err = NewErr(ErrInvalidProjectConfig, err)
 		goto end

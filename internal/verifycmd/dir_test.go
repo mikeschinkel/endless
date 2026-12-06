@@ -74,7 +74,7 @@ command = "cat report.json"
 	t.Setenv("HOME", t.TempDir())
 	t.Setenv("XDG_CONFIG_HOME", "")
 
-	code, err := run("E-DIR", false)
+	code, err := run(runOpts{id: "E-DIR", keep: false})
 	if err != nil {
 		t.Fatalf("run: %v", err)
 	}
@@ -141,11 +141,11 @@ sh = "true"
 	t.Setenv("HOME", t.TempDir())
 	t.Setenv("XDG_CONFIG_HOME", "")
 
-	code, err := run("E-OK", false)
+	code, err := run(runOpts{id: "E-OK", keep: false})
 	if err != nil || code != 0 {
 		t.Fatalf("run(E-OK) = %d, %v; want 0, nil", code, err)
 	}
-	if _, err := run("E-ROT", false); !errors.Is(err, verify.ErrCheckDirMissing) {
+	if _, err := run(runOpts{id: "E-ROT", keep: false}); !errors.Is(err, verify.ErrCheckDirMissing) {
 		t.Errorf("run(E-ROT) error = %v, want ErrCheckDirMissing", err)
 	}
 }

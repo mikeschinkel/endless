@@ -1,9 +1,5 @@
 package verify
 
-import (
-	"github.com/mikeschinkel/go-dt"
-)
-
 // genericDriver serves every runner family with no registered driver — the
 // "shell" type and any arbitrary/vendor tool (bats, Zig, Erlang, …). It execs the
 // check's literal command via `sh -c` and requires a normalizable result stream
@@ -30,14 +26,13 @@ func (genericDriver) SupportsVariant(_ string) (ok bool) { return true }
 // Run execs the check's literal command via `sh -c` under root+env, reads the
 // declared-format stream from stdout, and normalizes it. The declared format
 // defaults to tap when unset (the committed shell/TAP suites rely on this).
-func (genericDriver) Run(check Check, root dt.DirPath, env []string, reportPath dt.Filepath) (result RunResult, err error) {
+func (genericDriver) Run(check Check, x Executor, report string) (result RunResult, err error) {
 	var format Format
 
 	format = check.Format
 	if format == "" {
 		format = FormatTAP
 	}
-	result, err = runAndNormalize([]string{"sh", "-c", check.Command},
-		StreamStdout, format, root, env, reportPath)
+	result, err = runAndNormalize(x, check.Command, check.Dir, StreamStdout, format, report)
 	return result, err
 }

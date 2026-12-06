@@ -66,7 +66,7 @@ sh   = "echo to-stdout; echo to-stderr >&2; exit 4"
 	t.Setenv("HOME", realHome)
 	t.Setenv("XDG_CONFIG_HOME", "")
 
-	code, err := run("E-SH", false)
+	code, err := run(runOpts{id: "E-SH", keep: false})
 	if err != nil {
 		t.Fatalf("run: %v", err)
 	}
@@ -142,7 +142,7 @@ as     = "agent"
 sh     = 'printf %s "${CLAUDECODE:-}"'
 equals = "1"
 `)
-	code, err := run("E-SHA", false)
+	code, err := run(runOpts{id: "E-SHA", keep: false})
 	if err != nil {
 		t.Fatalf("run: %v", err)
 	}

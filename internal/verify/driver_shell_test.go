@@ -17,7 +17,7 @@ func runShell(t *testing.T, chk verify.Check) (test verify.Test, result verify.R
 	if err != nil {
 		t.Fatalf("DriverFor: %v", err)
 	}
-	result, err = d.Run(chk, dt.DirPath(t.TempDir()), []string{"PATH=/usr/bin:/bin"}, "")
+	result, err = d.Run(chk, verify.LocalExecutor{Root: dt.DirPath(t.TempDir()), Env: []string{"PATH=/usr/bin:/bin"}}, "")
 	if err != nil {
 		t.Fatalf("Run: %v", err)
 	}

@@ -20,10 +20,10 @@ func taskManifest() *verify.Manifest {
 
 func TestMerge_NilProjectIsIdentity(t *testing.T) {
 	task := taskManifest()
-	task.Setup = []string{"task-step"}
+	task.Setup = verify.ShSteps("task-step")
 	eff := verify.Merge(nil, task)
-	if !reflect.DeepEqual(eff.Setup, []string{"task-step"}) {
-		t.Errorf("Setup = %v, want [task-step]", eff.Setup)
+	if !reflect.DeepEqual(eff.Setup.For(verify.ShellSh), []string{"task-step"}) {
+		t.Errorf("Setup = %v, want [task-step]", eff.Setup.For(verify.ShellSh))
 	}
 	if eff.Task != task.Task || !reflect.DeepEqual(eff.Checks, task.Checks) {
 		t.Errorf("identity merge changed a per-task field: %+v", eff)
@@ -31,26 +31,26 @@ func TestMerge_NilProjectIsIdentity(t *testing.T) {
 }
 
 func TestMerge_SetupProjectFirstThenTask(t *testing.T) {
-	pc := &verify.ProjectConfig{Schema: 1, Setup: []string{"just build", "schema-init"}}
+	pc := &verify.ProjectConfig{Schema: 1, Setup: verify.ShSteps("just build", "schema-init")}
 	task := taskManifest()
-	task.Setup = []string{"task-setup"}
+	task.Setup = verify.ShSteps("task-setup")
 
 	eff := verify.Merge(pc, task)
 	want := []string{"just build", "schema-init", "task-setup"}
-	if !reflect.DeepEqual(eff.Setup, want) {
-		t.Errorf("Setup = %v, want %v", eff.Setup, want)
+	if !reflect.DeepEqual(eff.Setup.For(verify.ShellSh), want) {
+		t.Errorf("Setup = %v, want %v", eff.Setup.For(verify.ShellSh), want)
 	}
 }
 
 func TestMerge_TeardownProjectFirstThenTask(t *testing.T) {
-	pc := &verify.ProjectConfig{Schema: 1, Teardown: []string{"stop-shared"}}
+	pc := &verify.ProjectConfig{Schema: 1, Teardown: verify.ShSteps("stop-shared")}
 	task := taskManifest()
-	task.Teardown = []string{"stop-task"}
+	task.Teardown = verify.ShSteps("stop-task")
 
 	eff := verify.Merge(pc, task)
 	want := []string{"stop-shared", "stop-task"}
-	if !reflect.DeepEqual(eff.Teardown, want) {
-		t.Errorf("Teardown = %v, want %v", eff.Teardown, want)
+	if !reflect.DeepEqual(eff.Teardown.For(verify.ShellSh), want) {
+		t.Errorf("Teardown = %v, want %v", eff.Teardown.For(verify.ShellSh), want)
 	}
 }
 
@@ -94,17 +94,17 @@ func TestMerge_NeedsDefaultVsExplicitEmptyOverride(t *testing.T) {
 
 // Merge must not mutate either input slice.
 func TestMerge_DoesNotMutateInputs(t *testing.T) {
-	pc := &verify.ProjectConfig{Schema: 1, Setup: []string{"a"}, Seed: []string{"s"}}
+	pc := &verify.ProjectConfig{Schema: 1, Setup: verify.ShSteps("a"), Seed: []string{"s"}}
 	task := taskManifest()
-	task.Setup = []string{"b"}
+	task.Setup = verify.ShSteps("b")
 	task.Seed = []string{"t"}
 
 	_ = verify.Merge(pc, task)
 
-	if !reflect.DeepEqual(pc.Setup, []string{"a"}) || !reflect.DeepEqual(pc.Seed, []string{"s"}) {
-		t.Errorf("project config mutated: setup=%v seed=%v", pc.Setup, pc.Seed)
+	if !reflect.DeepEqual(pc.Setup.For(verify.ShellSh), []string{"a"}) || !reflect.DeepEqual(pc.Seed, []string{"s"}) {
+		t.Errorf("project config mutated: setup=%v seed=%v", pc.Setup.For(verify.ShellSh), pc.Seed)
 	}
-	if !reflect.DeepEqual(task.Setup, []string{"b"}) || !reflect.DeepEqual(task.Seed, []string{"t"}) {
-		t.Errorf("task manifest mutated: setup=%v seed=%v", task.Setup, task.Seed)
+	if !reflect.DeepEqual(task.Setup.For(verify.ShellSh), []string{"b"}) || !reflect.DeepEqual(task.Seed, []string{"t"}) {
+		t.Errorf("task manifest mutated: setup=%v seed=%v", task.Setup.For(verify.ShellSh), task.Seed)
 	}
 }

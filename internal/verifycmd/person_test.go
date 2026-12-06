@@ -185,7 +185,7 @@ func TestRun_ScriptSuite_RunsASnapshot(t *testing.T) {
 echo "the original carried on"
 exit 0
 `)
-	code, err := run("E-8", false)
+	code, err := run(runOpts{id: "E-8", keep: false})
 	if err != nil {
 		t.Fatalf("run: %v", err)
 	}
@@ -215,7 +215,7 @@ exit 0
 			os.Unsetenv(k)
 		}
 		enterScriptSuite(t, "E-9", body)
-		code, err := run("E-9", false)
+		code, err := run(runOpts{id: "E-9", keep: false})
 		if err != nil || code != 0 {
 			t.Errorf("run = %d, %v; want 0", code, err)
 		}
@@ -223,7 +223,7 @@ exit 0
 	t.Run("agent", func(t *testing.T) {
 		setCallerIdentity(t)
 		enterScriptSuite(t, "E-9", body)
-		code, err := run("E-9", false)
+		code, err := run(runOpts{id: "E-9", keep: false})
 		if err != nil || code != 0 {
 			t.Errorf("run = %d, %v; want 0 (11 = an identity variable leaked)", code, err)
 		}
@@ -244,7 +244,7 @@ as      = "agent"
 runner  = "bats"
 command = "if [ -z \"${CLAUDECODE:-}\" ] && [ -z \"${ENDLESS_AUDIENCE:-}\" ]; then echo 'ok 1 person'; else echo 'not ok 1 person'; fi; echo 1..1"
 `)
-	code, err := run("E-AS", false)
+	code, err := run(runOpts{id: "E-AS", keep: false})
 	if err != nil {
 		t.Fatalf("run: %v", err)
 	}
@@ -267,7 +267,7 @@ tmux new-session -d -s probe sh || exit 3
 tmux has-session -t probe || exit 4
 exit 1
 `)
-	code, err := run("E-10", false)
+	code, err := run(runOpts{id: "E-10", keep: false})
 	if err != nil {
 		t.Fatalf("run: %v", err)
 	}
@@ -308,7 +308,7 @@ tmux    = true
 runner  = "bats"
 command = "if [ -z \"${TMUX:-}\" ] && [ -z \"${TMUX_PANE:-}\" ]; then echo 'ok 1 outside'; else echo 'not ok 1 outside'; fi; echo 1..1"
 `)
-	code, err := run("E-TM", false)
+	code, err := run(runOpts{id: "E-TM", keep: false})
 	if err != nil {
 		t.Fatalf("run: %v", err)
 	}

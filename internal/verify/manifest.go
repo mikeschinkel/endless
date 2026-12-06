@@ -82,16 +82,22 @@ func (f Format) Valid() (valid bool) {
 // block in a verify.toml file, or TOML binds them to that check table instead of
 // the document root (and the unknown-key check then rejects them). An [env]
 // table header may appear anywhere, since it opens a top-level table of its own.
+//
+// Setup and Teardown are by shell (see Steps). Targets names where the suite
+// runs (E-2756): "local" is the machine running the verify, and any other name
+// is a remote host the user maps to an SSH destination. Nil means "inherit the
+// project's list, else local" (see EffectiveTargets).
 type Manifest struct {
 	Schema   int               `toml:"schema"`
 	Task     string            `toml:"task"`
 	Checks   []Check           `toml:"check"`
-	Setup    []string          `toml:"setup"`
-	Teardown []string          `toml:"teardown"`
+	Setup    Steps             `toml:"setup"`
+	Teardown Steps             `toml:"teardown"`
 	Tiers    []string          `toml:"tiers"`
 	Seed     []string          `toml:"seed"`
 	Needs    []string          `toml:"needs"`
 	Env      map[string]string `toml:"env"`
+	Targets  []string          `toml:"targets"`
 }
 
 // ParseManifest decodes a complete verify.toml document, rejects unknown keys,
@@ -138,6 +144,12 @@ func decodeManifest(data []byte) (m *Manifest, err error) {
 	}
 
 	err = ValidateEnvKeys(m.Env)
+	if err != nil {
+		err = NewErr(ErrInvalidManifest, err)
+		goto end
+	}
+
+	err = ValidateTargets(m.Targets)
 	if err != nil {
 		err = NewErr(ErrInvalidManifest, err)
 		goto end

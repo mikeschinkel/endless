@@ -74,6 +74,9 @@ type EndlessConfig struct {
 	// Tmux holds multiplexer preferences. CLI-only: see Tmux.
 	Tmux Tmux `json:"tmux,omitzero"`
 
+	// Verify holds the user's own verify settings. CLI-only: see Verify.
+	Verify Verify `json:"verify,omitzero"`
+
 	// AutoSpawn configures the auto-spawn job (E-1814). Its fields are split
 	// across the layers by who decides them: whether a project takes part is
 	// that project's decision, and the job's cadence is the user's, because one
@@ -323,3 +326,14 @@ func (c *EndlessConfig) RootConfig() {}
 
 // compile-time checks
 var _ cfgstore.RootConfig = (*EndlessConfig)(nil)
+
+// Verify is the "verify" object (E-2756).
+//
+// Targets maps a remote verify target's name (the `targets` a suite declares,
+// such as "windows") to the SSH destination this user reaches it at, such as
+// "tester@wintest.home". A destination is one person's machine, so it lives in
+// the CLI layer (~/.config/endless/config.json) only: a committed project file
+// naming one would break every other contributor's verify.
+type Verify struct {
+	Targets map[string]string `json:"targets,omitempty"`
+}

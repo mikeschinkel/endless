@@ -1,11 +1,10 @@
 package verify
 
 import (
+	"bytes"
 	"fmt"
 	"strings"
 	"time"
-
-	"github.com/mikeschinkel/go-dt"
 )
 
 // shellDriver runs a shell check (Check.Sh). Unlike every other driver it parses
@@ -29,19 +28,21 @@ func (shellDriver) SupportsVariant(variant string) (ok bool) { return variant ==
 // expected value — and carries the captured stdout and stderr, which the test's
 // stdout and stderr hold as lines too. The returned Exit is the command's own,
 // and a failing exit is always explained by the failed test it produces.
-func (shellDriver) Run(check Check, root dt.DirPath, env []string, _ dt.Filepath) (result RunResult, err error) {
+func (shellDriver) Run(check Check, x Executor, _ string) (result RunResult, err error) {
 	var stdout, stderr []byte
 	var exit int
 	var start, stop time.Time
 	var reason string
 	var t Test
 	var rpt *Report
+	var cmd string
 
+	cmd = check.ShellCommand(x.Shell())
 	start = time.Now()
-	stdout, stderr, exit, err = execCapture([]string{"sh", "-c", check.Sh}, root, env)
+	stdout, stderr, exit, err = x.Exec(cmd, check.Dir)
 	stop = time.Now()
 	if err != nil {
-		err = NewErr(ErrCheckStart, err, "command", check.Sh)
+		err = NewErr(ErrCheckStart, err, "command", cmd)
 		goto end
 	}
 
@@ -49,6 +50,11 @@ func (shellDriver) Run(check Check, root dt.DirPath, env []string, _ dt.Filepath
 		Name:     shellCheckName(check),
 		Status:   StatusPassed,
 		Duration: stop.Sub(start).Milliseconds(),
+	}
+	// Windows writes CRLF line ends; the matchers compare lines as sh
+	// writes them.
+	if x.Shell() == ShellPowerShell {
+		stdout = bytes.ReplaceAll(stdout, []byte("\r\n"), []byte("\n"))
 	}
 	reason = shellFailure(check, exit, string(stdout))
 	if reason != "" {
@@ -59,7 +65,7 @@ func (shellDriver) Run(check Check, root dt.DirPath, env []string, _ dt.Filepath
 	}
 
 	rpt = &Report{}
-	rpt.Results.Tool.Name = "sh"
+	rpt.Results.Tool.Name = string(x.Shell())
 	rpt.Results.Tests = []Test{t}
 	rpt.Results.Summary = newSummary(rpt.Results.Tests)
 	rpt.Results.Summary.Start = start.UnixMilli()
@@ -75,6 +81,9 @@ func shellCheckName(check Check) (name string) {
 	name = check.Name
 	if name == "" {
 		name = strings.TrimSpace(check.Sh)
+	}
+	if name == "" {
+		name = strings.TrimSpace(check.PowerShell)
 	}
 	return name
 }

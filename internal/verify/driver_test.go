@@ -68,7 +68,7 @@ func TestGenericDriver_RunTAP(t *testing.T) {
 		Command: `printf '1..2\nok 1 a\nok 2 b\n'`,
 		Format:  verify.FormatTAP,
 	}
-	res, err := d.Run(check, root, os.Environ(), report)
+	res, err := d.Run(check, verify.LocalExecutor{Root: root, Env: os.Environ(), ReportsDir: root}, string(report.Base()))
 	if err != nil {
 		t.Fatalf("Run: %v", err)
 	}
@@ -92,7 +92,7 @@ func TestGenericDriver_RunReportsFailures(t *testing.T) {
 		Command: `printf '1..2\nok 1 a\nnot ok 2 b\n'; exit 1`,
 		Format:  verify.FormatTAP,
 	}
-	res, err := d.Run(check, root, os.Environ(), report)
+	res, err := d.Run(check, verify.LocalExecutor{Root: root, Env: os.Environ(), ReportsDir: root}, string(report.Base()))
 	if err != nil {
 		t.Fatalf("Run: %v", err)
 	}
@@ -115,7 +115,7 @@ func TestGotestDriver_Run(t *testing.T) {
 	}
 	report := dt.FilepathJoin(root, "report.json")
 	check := verify.Check{Runner: "gotest", Paths: []string{"./..."}}
-	res, err := d.Run(check, root, os.Environ(), report)
+	res, err := d.Run(check, verify.LocalExecutor{Root: root, Env: os.Environ(), ReportsDir: root}, string(report.Base()))
 	if err != nil {
 		t.Fatalf("Run: %v", err)
 	}

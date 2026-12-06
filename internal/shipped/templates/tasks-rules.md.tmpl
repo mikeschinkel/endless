@@ -8,7 +8,7 @@ One directory per task: `.endless/tasks/e-<id>/`.
 |-----------------------------------------------|----------------|--------------------------------|
 | `verify.toml`, `land.toml`                    | the task's     | you, on the task branch        |
 | `justification.md`, `context.md`, `plan.md`, `analysis.md`, `outcome.md`, `reason.md`, `notes.md` | the database's | `endless task update`, on main |
-| `verify-<UTC timestamp>-<sha>.ctrf.json`      | the runner's   | `endless task verify`, on main |
+| `verify-<UTC timestamp>-<sha>[-<target>].ctrf.json` | the runner's | `endless task verify`, on main |
 
 Those `.md` files are **document mirrors**: each is a projection of one piece
 of the task's content in the database, and is named after it. The database is
@@ -37,8 +37,9 @@ out like any other tracked file. They go stale as main moves on, exactly as
 here.
 
 The `.ctrf.json` files are **verify-run reports**: one per passing run of the
-task's suite, in the CTRF standard, named for when the run happened and the
-commit it tested. `endless task verify` moves each one onto main and commits it
+task's suite — one per target, for a suite that declares targets beyond
+`local` — in the CTRF standard, named for when the run happened, the commit it
+tested, and the target it ran on. `endless task verify` moves each one onto main and commits it
 there as the run passes. They are a record, kept forever: never hand-edit one,
 never `git add` one, never delete one.
 

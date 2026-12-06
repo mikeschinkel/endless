@@ -68,7 +68,7 @@ func TestRun_ScriptSuite_SeesCanonicalHome(t *testing.T) {
 [[ "${HOME}" == "$(cd "${HOME}" && pwd -P)" ]] || exit 30
 exit 0
 `)
-	code, err := run("E-94", false)
+	code, err := run(runOpts{id: "E-94", keep: false})
 	if err != nil {
 		t.Fatalf("run: %v", err)
 	}

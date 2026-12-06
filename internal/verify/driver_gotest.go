@@ -2,8 +2,6 @@ package verify
 
 import (
 	"strings"
-
-	"github.com/mikeschinkel/go-dt"
 )
 
 // gotestDriver is the registered driver for the "gotest" family: a structured
@@ -28,14 +26,17 @@ func (gotestDriver) SupportsVariant(variant string) (ok bool) {
 // test -json …` invocation whose stdout is the stream; a command-mode check runs
 // its literal command (also expected to emit test2json on stdout). Either way the
 // stream normalizes with gotest-json.
-func (gotestDriver) Run(check Check, root dt.DirPath, env []string, reportPath dt.Filepath) (result RunResult, err error) {
-	var argv []string
+func (gotestDriver) Run(check Check, x Executor, report string) (result RunResult, err error) {
+	var cmd string
 
-	argv = []string{"sh", "-c", goTestCmd(check.Tests, check.Paths)}
+	// A structured selection renders the same in every shell this build knows:
+	// its only quoted argument is single-quoted, which sh and PowerShell both
+	// read literally.
+	cmd = goTestCmd(check.Tests, check.Paths)
 	if check.Command != "" {
-		argv = []string{"sh", "-c", check.Command}
+		cmd = check.Command
 	}
-	result, err = runAndNormalize(argv, StreamStdout, FormatGotestJSON, root, env, reportPath)
+	result, err = runAndNormalize(x, cmd, check.Dir, StreamStdout, FormatGotestJSON, report)
 	return result, err
 }
 

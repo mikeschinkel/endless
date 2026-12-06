@@ -66,7 +66,7 @@ func TestRun_GoModRowsComeFirst(t *testing.T) {
 	root := enterGoSuite(t, "E-GOMOD")
 	writeGoModule(t, root, "v0.0.1")
 
-	code, err := run("E-GOMOD", false)
+	code, err := run(runOpts{id: "E-GOMOD", keep: false})
 	if err != nil {
 		t.Fatalf("run: %v", err)
 	}
@@ -96,7 +96,7 @@ func TestRun_UntidyGoModFailsRunWithDiffAndRemedy(t *testing.T) {
 	root := enterGoSuite(t, "E-UNTIDY")
 	writeGoModule(t, root, "v0.0.0")
 
-	code, err := run("E-UNTIDY", false)
+	code, err := run(runOpts{id: "E-UNTIDY", keep: false})
 	if err != nil {
 		t.Fatalf("run: %v", err)
 	}
@@ -134,7 +134,7 @@ func TestRun_UntidyGoModFailsRunWithDiffAndRemedy(t *testing.T) {
 func TestRun_NoGoModRowForNonGoWorktree(t *testing.T) {
 	enterGoSuite(t, "E-NOGO")
 
-	code, err := run("E-NOGO", false)
+	code, err := run(runOpts{id: "E-NOGO", keep: false})
 	if err != nil || code != 0 {
 		t.Fatalf("run = %d, %v; want 0, nil", code, err)
 	}
@@ -153,7 +153,7 @@ func TestRun_GoModRowSkippedWhenMainHasGoWork(t *testing.T) {
 		t.Fatalf("WriteFile go.work: %v", err)
 	}
 
-	code, err := run("E-GOWORK", false)
+	code, err := run(runOpts{id: "E-GOWORK", keep: false})
 	if err != nil || code != 0 {
 		t.Fatalf("run = %d, %v; want 0, nil", code, err)
 	}
@@ -175,7 +175,7 @@ func TestRun_OldGoFailsGoModRow(t *testing.T) {
 	}
 	t.Setenv("PATH", fake+string(os.PathListSeparator)+os.Getenv("PATH"))
 
-	code, err := run("E-OLDGO", false)
+	code, err := run(runOpts{id: "E-OLDGO", keep: false})
 	if err != nil {
 		t.Fatalf("run: %v", err)
 	}

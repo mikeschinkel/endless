@@ -10,7 +10,7 @@ import "maps"
 // Merge semantics (mirrors Endless's layered config in internal/config — project
 // supplies defaults, the more-specific layer wins):
 //
-//   - Setup: list-append, PROJECT FIRST. The project's shared setup steps
+//   - Setup: list-append per shell (see Steps), PROJECT FIRST. The project's shared setup steps
 //     (e.g. build the binaries, initialize schema) run before the task's own
 //     setup. This is the ordering the runner relies on: shared preparation of
 //     the project precedes task-specific preparation.
@@ -25,6 +25,8 @@ import "maps"
 //     all — including an explicit empty list (needs = []) to override the
 //     project default down to "no needs". A task that omits needs entirely
 //     (nil) inherits the project default.
+//   - Targets: the task's list replaces the project's when the task sets the
+//     key; a task that omits it inherits the project's (E-2756).
 //   - Env: key-wise merge, TASK WINS. The project's table supplies every key
 //     the task does not set; a key both set takes the task's value. The result
 //     is a fresh map, so neither input's table is aliased.
@@ -46,14 +48,18 @@ func Merge(pc *ProjectConfig, task *Manifest) (eff *Manifest) {
 	}
 
 	// List-append preconditions: project's shared steps run first.
-	eff.Setup = concatStrings(pc.Setup, eff.Setup)
-	eff.Teardown = concatStrings(pc.Teardown, eff.Teardown)
+	eff.Setup = mergeSteps(pc.Setup, eff.Setup)
+	eff.Teardown = mergeSteps(pc.Teardown, eff.Teardown)
 	eff.Seed = concatStrings(pc.Seed, eff.Seed)
 
 	// Needs distinguishes "unset" (nil -> inherit) from "explicit empty"
 	// (non-nil, len 0 -> override the default down to none).
 	if eff.Needs == nil {
 		eff.Needs = pc.Needs
+	}
+
+	if eff.Targets == nil {
+		eff.Targets = pc.Targets
 	}
 
 	eff.Env = mergeEnv(pc.Env, eff.Env)

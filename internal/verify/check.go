@@ -52,6 +52,11 @@ type Check struct {
 	// Format.
 	Sh string `toml:"sh"`
 
+	// PowerShell is the same shell check written for PowerShell, which a target
+	// whose shell is powershell runs instead of Sh (E-2756). A check may carry
+	// either or both; the matchers apply to whichever runs.
+	PowerShell string `toml:"powershell"`
+
 	// The matchers a shell check may add to its exit code, each read against
 	// its stdout. Equals ignores trailing newlines, as `$(...)` does, and is a
 	// pointer so that equals = "" (no output at all) is a matcher too. A check
@@ -89,7 +94,7 @@ func (c Check) ResolvedFormat() (format Format) {
 
 	d, err = LookupDriver(c.Runner)
 	switch {
-	case c.Sh != "":
+	case c.IsShell():
 		// A shell check's result is built from its exit code; no stream.
 		format = ""
 	case err == nil && d.Format() != "":
@@ -122,7 +127,7 @@ func validateCheck(c Check, index int) (err error) {
 		goto end
 	}
 
-	if c.Sh != "" {
+	if c.IsShell() {
 		err = validateShellCheck(c, index)
 		goto end
 	}
@@ -280,6 +285,46 @@ func validateShellCheck(c Check, index int) (err error) {
 		err = NewErr(ErrInvalidManifest, ErrShConflict, "index", index, "key", key)
 	}
 	return err
+}
+
+// IsShell reports whether this is a shell check: one written as `sh`,
+// `powershell`, or both, rather than for a runner.
+func (c Check) IsShell() (is bool) {
+	is = c.Sh != "" || c.PowerShell != ""
+	return is
+}
+
+// ShellCommand is this shell check's command for sh, or "" when it has none.
+func (c Check) ShellCommand(sh Shell) (cmd string) {
+	switch sh {
+	case ShellSh:
+		cmd = c.Sh
+	case ShellPowerShell:
+		cmd = c.PowerShell
+	}
+	return cmd
+}
+
+// HasForm reports whether this check can run in sh (E-2756). A shell check
+// needs a command written for it. A runner check with a structured selection
+// is rendered by its driver for any shell; a literal `command` is sh syntax, so
+// it is a form for sh alone.
+func (c Check) HasForm(sh Shell) (has bool) {
+	var d RunnerDriver
+	var err error
+
+	if c.IsShell() {
+		has = c.ShellCommand(sh) != ""
+		goto end
+	}
+	if c.Command != "" {
+		has = sh == ShellSh
+		goto end
+	}
+	d, err = LookupDriver(c.Runner)
+	has = err == nil && d.Selection() == SelectionStructured
+end:
+	return has
 }
 
 // matcherKey names the first output matcher this check sets, or "" when it

@@ -8,8 +8,9 @@ commit and the work is waiting only for `endless worktree land`. The lifecycle:
 
 Three callers, one module:
 
-  - `task verify` calls `record_pass` after a passing run. An agent's run never
-    counts (agent_env.present), so only a verify the user ran unlocks a land.
+  - `task verify` calls `record_pass` after a passing run, and `record_fail`
+    after a run whose suite failed on any target (E-2756). An agent's run never
+    counts (agent_env.present), so only a verify the user ran moves either.
   - `worktree land` calls `require_landable` before anything moves, and
     `settle` after the land is recorded.
   - `task show`, `task list`, `task next`, `task verify` and `worktree land`
@@ -237,6 +238,37 @@ def record_pass(task_num: int, sha: str) -> None:
     click.echo(
         f"{task_id} is unlanded at {sha[:10]}: "
         f"`endless worktree land {task_id}` will land and settle it."
+    )
+
+
+def record_fail(task_num: int, sha: str) -> None:
+    """After a failing `task verify`: an `unlanded` task goes back to
+    `unverified` (E-2756).
+
+    The latest run the user makes decides: a suite that passed and then failed
+    — on any target — no longer proves the work, so it must not stay landable.
+    Only a run that is not an agent's counts, as with `record_pass`, and a task
+    that is not `unlanded` is left alone. A failure to read or write warns and
+    leaves the task as it was; the verify's own failure already stands.
+    """
+    task_id = f"E-{task_num}"
+    if agent_env.present():
+        return
+    try:
+        states = verify_states(task_num)
+        if not states or states[0]["status"] != UNLANDED:
+            return
+        _emit_status(states[0], UNVERIFIED)
+    except (click.ClickException, OSError, ValueError) as e:
+        detail = e.message if isinstance(e, click.ClickException) else str(e)
+        agent_help.warn.report(
+            f"{task_id}'s suite failed, but it could not be moved back to "
+            f"`unverified`, so it still reads as landable: {detail.strip()}",
+            "how to clear that failure, then verify again",
+        )
+        return
+    click.echo(
+        f"{task_id} is unverified again: its suite failed at {sha[:10]}."
     )
 
 

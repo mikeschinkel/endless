@@ -23,12 +23,21 @@ itself never learns any of this, so it stays extractable as a standalone tool.
 A passing run the user made — not an agent's — also moves the task to
 `unlanded` at the commit it tested, which is what lets `worktree land` proceed
 (E-2262, endless.unlanded).
+
+A suite runs on every target it declares (E-2756): `local`, and any remote host
+the user maps to an SSH destination. The runner says how each target did in a
+verdict file, so status follows the whole run rather than its exit code alone:
+a pass on every target moves the task to `unlanded`, a failing target sends an
+`unlanded` task back to `unverified`, a refusal is neither, and a run that
+`--bypass`ed a target moves nothing.
 """
 
+import json
 import os
 import re
 import shutil
 import subprocess
+import tempfile
 from pathlib import Path
 
 from endless import agent_help, config, unlanded
@@ -53,12 +62,14 @@ _LEGACY_REPORT = "ctrf.json"
 _ENDLESS_MANAGED = (".endless/verbs.jsonl", ".endless/db-ledger/")
 
 
-def run_verify(item_id: int | None, keep: bool) -> None:
+def run_verify(item_id: int | None, keep: bool,
+               bypass: tuple[str, ...] = ()) -> None:
     """Entry point bound by cli.py.
 
     `item_id` is the E- stripped task number (via the TASK_ID click type), or
-    None to resolve the task from context. Shells to
-    `endless-go verify [--keep] E-<id>` and exits with its return code.
+    None to resolve the task from context. `bypass` names targets to skip.
+    Shells to `endless-go verify [--keep] [--bypass ...] E-<id>` and exits with
+    its return code.
     """
     resolved = item_id
     if resolved is None:
@@ -94,20 +105,51 @@ def run_verify(item_id: int | None, keep: bool) -> None:
     sha = _head_sha(tree)
     full_sha = _head_sha(tree, short=False)
 
-    cmd = [binary, "verify"]
-    if keep:
-        cmd.append("--keep")
-    cmd.append(task_id)
+    with tempfile.TemporaryDirectory(prefix="endless-verify-") as tmp:
+        verdict_file = Path(tmp) / "verdict.json"
+        cmd = [binary, "verify"]
+        if keep:
+            cmd.append("--keep")
+        if bypass:
+            cmd += ["--bypass", ",".join(bypass)]
+        cmd += ["--verdict-file", str(verdict_file), task_id]
 
-    result = subprocess.run(cmd, cwd=run_dir, env=_runner_env())
+        result = subprocess.run(cmd, cwd=run_dir, env=_runner_env())
+        verdict = _read_verdict(verdict_file)
     # stdout and stderr were inherited, so the runner's own output — a passing
     # suite, a failing check, its own classified refusal — is already on this
     # terminal. A failing run's report stays in the cache, where the runner
-    # already named it. Only a pass has more to do: record it.
+    # already named it. A pass is recorded; status follows the verdict.
+    partial = bool(verdict and verdict.get("bypassed"))
     if result.returncode == 0:
-        _record_passing_run(binary, task_id, resolved, sha, tree)
-        unlanded.record_pass(resolved, full_sha)
+        _record_passing_run(binary, task_id, resolved, sha, tree, verdict)
+        if partial:
+            print(f"{task_id} stays as it is: this run bypassed "
+                  f"{', '.join(verdict['bypassed'])}, and only a run on every "
+                  f"target the suite declares moves its status.")
+        else:
+            unlanded.record_pass(resolved, full_sha)
+    elif not partial and _any_target_failed(verdict):
+        unlanded.record_fail(resolved, full_sha)
     agent_help.passthrough_exit(result.returncode)
+
+
+def _read_verdict(path: Path) -> dict | None:
+    """The runner's per-target verdict, or None when it wrote none — a refusal
+    before any target ran, or an endless-go that predates targets."""
+    try:
+        return json.loads(path.read_text())
+    except (OSError, ValueError):
+        return None
+
+
+def _any_target_failed(verdict: dict | None) -> bool:
+    """Whether a target's tests failed. A target that could not finish (an
+    unreachable host, a setup step) is not a test failure, so it moves
+    nothing."""
+    if not verdict:
+        return False
+    return any(t.get("status") == "failed" for t in verdict.get("targets") or [])
 
 
 def _runner_env() -> dict[str, str]:
@@ -203,23 +245,47 @@ def _head_sha(tree: Path, short: bool = True) -> str:
 
 
 def _record_passing_run(binary: str, task_id: str, task_num: int, sha: str,
-                        tree: Path) -> None:
-    """Move a passing run's report onto main, commit it, clear the cache.
+                        tree: Path, verdict: dict | None = None) -> None:
+    """Move a passing run's reports onto main, commit them, clear the cache.
 
-    MOVED, never copied: once the task passes, nothing of its runs is left in
-    the cache. Its earlier failed reports go too — they mattered only until
-    now. If the move or the commit fails, the suite's pass is not enough: the
-    command fails, naming where the report now sits, and the failed reports are
-    left in place.
+    One report per target the run executed (E-2756), as the verdict names
+    them; without a verdict, the newest report in the cache. MOVED, never
+    copied: once the task passes, nothing of its runs is left in the cache. Its
+    earlier failed reports go too — they mattered only until now. If a move or
+    a commit fails, the suite's pass is not enough: the command fails, naming
+    where the report now sits, and the failed reports are left in place.
     """
     report_dir = _report_dir(binary, task_id)
-    reports = sorted(report_dir.glob(f"*{_REPORT_SUFFIX}"))
+    reports = [Path(t["report"]) for t in (verdict or {}).get("targets") or []
+               if t.get("report")]
+    if not reports:
+        reports = sorted(report_dir.glob(f"*{_REPORT_SUFFIX}"))[-1:]
     if not reports:
         raise agent_help.fault(
             f"{task_id}'s suite passed, but the runner left no report in "
             f"{_display_path(str(report_dir))} to record.",
         )
-    newest = reports[-1]
+    for report in reports:
+        _record_report(binary, task_id, task_num, sha, tree, report)
+
+    for leftover in [*report_dir.glob(f"*{_REPORT_SUFFIX}"),
+                     report_dir / _LEGACY_REPORT]:
+        leftover.unlink(missing_ok=True)
+
+
+def _recorded_name(stem: str, sha: str) -> str:
+    """A recorded report's filename: the run's timestamp, the commit it
+    tested, and — for a suite with targets beyond local — the target."""
+    stamp, _, target = stem.partition("-")
+    name = f"verify-{stamp}-{sha}"
+    if target:
+        name += f"-{target}"
+    return name + _REPORT_SUFFIX
+
+
+def _record_report(binary: str, task_id: str, task_num: int, sha: str,
+                   tree: Path, newest: Path) -> None:
+    """Move one report onto main and commit it there."""
     stem = newest.name[: -len(_REPORT_SUFFIX)]
 
     main = _main_checkout(tree)
@@ -231,7 +297,7 @@ def _record_passing_run(binary: str, task_id: str, task_num: int, sha: str,
             "where this project's main checkout is — a passing run is recorded "
             "there",
         )
-    rel = f".endless/tasks/e-{task_num}/verify-{stem}-{sha}{_REPORT_SUFFIX}"
+    rel = f".endless/tasks/e-{task_num}/{_recorded_name(stem, sha)}"
     dest = main / rel
 
     try:
@@ -259,10 +325,6 @@ def _record_passing_run(binary: str, task_id: str, task_num: int, sha: str,
             "run can be committed",
             detail=(res.stderr or res.stdout).strip(),
         )
-
-    for leftover in [*report_dir.glob(f"*{_REPORT_SUFFIX}"),
-                     report_dir / _LEGACY_REPORT]:
-        leftover.unlink(missing_ok=True)
     print(f"CTRF: {_display_path(str(dest))}")
 
 

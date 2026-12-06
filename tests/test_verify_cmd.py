@@ -11,6 +11,7 @@ verification suite (.endless/tasks/e-1603/verify.toml): the exemplar that
 exercises the pytest first-class runner end to end.
 """
 
+import json
 import subprocess
 from pathlib import Path
 
@@ -46,6 +47,8 @@ def stub_unlanded(monkeypatch):
     monkeypatch.setattr(unlanded, "require_known", lambda *a: None)
     monkeypatch.setattr(unlanded, "record_pass",
                         lambda task, sha: passes.append((task, sha)))
+    monkeypatch.setattr(unlanded, "record_fail",
+                        lambda task, sha: passes.append(("fail", task, sha)))
     return passes
 
 
@@ -56,14 +59,26 @@ class _FakeProc:
         self.returncode = returncode
 
 
-def _stub_run(monkeypatch, returncode: int = 0) -> list:
+def _without_verdict_file(cmd: list) -> list:
+    """argv minus `--verdict-file <tmp path>`, whose path differs every run."""
+    if "--verdict-file" not in cmd:
+        return list(cmd)
+    i = cmd.index("--verdict-file")
+    return cmd[:i] + cmd[i + 2:]
+
+
+def _stub_run(monkeypatch, returncode: int = 0, verdict: dict | None = None) -> list:
     """Stub subprocess.run to record each argv and return a fake process, and
-    give the wrapper a deterministic binary. Returns the list of recorded argvs.
+    give the wrapper a deterministic binary. Returns the list of recorded argvs,
+    each without its --verdict-file (see test_a_verdict_file_is_requested).
+    With verdict, the fake runner writes it where the wrapper asked.
     """
     calls: list = []
 
     def fake_run(cmd, **kwargs):
-        calls.append(cmd)
+        if verdict is not None and "--verdict-file" in cmd:
+            Path(cmd[cmd.index("--verdict-file") + 1]).write_text(json.dumps(verdict))
+        calls.append(_without_verdict_file(cmd))
         return _FakeProc(returncode)
 
     monkeypatch.setattr(subprocess, "run", fake_run)
@@ -89,6 +104,83 @@ def test_explicit_id_builds_command_and_propagates_exit(monkeypatch):
         verify_cmd.run_verify(1603, keep=False)
     assert exc.value.code == 0
     assert calls == [["endless-go", "verify", "E-1603"]]
+
+
+def test_a_verdict_file_is_requested(monkeypatch):
+    """E-2756: the runner reports each target's outcome in a file the wrapper
+    names, so status follows the run and not only its exit code."""
+    seen: list = []
+
+    def fake_run(cmd, **kwargs):
+        seen.append(cmd)
+        return _FakeProc(1)
+
+    monkeypatch.setattr(subprocess, "run", fake_run)
+    _stub_git_side(monkeypatch)
+    with pytest.raises(SystemExit):
+        verify_cmd.run_verify(1603, keep=False)
+    cmd = seen[0]
+    assert cmd[-1] == "E-1603"
+    assert cmd[cmd.index("--verdict-file") + 1].endswith("verdict.json")
+
+
+def test_bypass_passed_through(monkeypatch):
+    calls = _stub_run(monkeypatch, returncode=1)
+    with pytest.raises(SystemExit):
+        verify_cmd.run_verify(1603, keep=False, bypass=("windows", "linux"))
+    assert calls == [["endless-go", "verify", "--bypass", "windows,linux", "E-1603"]]
+
+
+def _verdict(*targets, bypassed=()) -> dict:
+    return {"run": "", "declared": [t[0] for t in targets] + list(bypassed),
+            "bypassed": list(bypassed),
+            "targets": [{"name": n, "status": st, "report": ""} for n, st in targets]}
+
+
+def test_a_full_pass_moves_the_task_to_unlanded(monkeypatch, stub_unlanded):
+    _stub_run(monkeypatch, 0, _verdict(("local", "passed"), ("windows", "passed")))
+    with pytest.raises(SystemExit):
+        verify_cmd.run_verify(1603, keep=False)
+    assert stub_unlanded == [(1603, "abc1234")]
+
+
+def test_a_bypassed_pass_moves_nothing(monkeypatch, stub_unlanded, capsys):
+    _stub_run(monkeypatch, 0, _verdict(("local", "passed"), bypassed=("windows",)))
+    with pytest.raises(SystemExit):
+        verify_cmd.run_verify(1603, keep=False, bypass=("windows",))
+    assert stub_unlanded == []
+    assert "bypassed windows" in capsys.readouterr().out
+
+
+def test_a_failing_target_moves_the_task_back(monkeypatch, stub_unlanded):
+    _stub_run(monkeypatch, 1, _verdict(("local", "passed"), ("windows", "failed")))
+    with pytest.raises(SystemExit):
+        verify_cmd.run_verify(1603, keep=False)
+    assert stub_unlanded == [("fail", 1603, "abc1234")]
+
+
+def test_a_bypassed_failure_moves_nothing(monkeypatch, stub_unlanded):
+    _stub_run(monkeypatch, 1, _verdict(("local", "failed"), bypassed=("windows",)))
+    with pytest.raises(SystemExit):
+        verify_cmd.run_verify(1603, keep=False, bypass=("windows",))
+    assert stub_unlanded == []
+
+
+def test_a_target_that_could_not_finish_is_not_a_failure(monkeypatch, stub_unlanded):
+    """An unreachable host or a broken setup step is a refusal, not evidence
+    against the work, so it moves nothing."""
+    _stub_run(monkeypatch, 1, _verdict(("local", "passed"), ("windows", "error")))
+    with pytest.raises(SystemExit):
+        verify_cmd.run_verify(1603, keep=False)
+    assert stub_unlanded == []
+
+
+def test_no_verdict_means_no_status_move_on_failure(monkeypatch, stub_unlanded):
+    """A refusal before any target ran writes no verdict."""
+    _stub_run(monkeypatch, 1)
+    with pytest.raises(SystemExit):
+        verify_cmd.run_verify(1603, keep=False)
+    assert stub_unlanded == []
 
 
 def test_keep_flag_passed_through(monkeypatch):
@@ -371,6 +463,40 @@ def test_only_a_recorded_pass_reaches_unlanded_with_the_full_commit(
 
     assert _verify() == 0
     assert stub_unlanded == [(TASK, full)]
+
+
+def test_a_run_with_targets_records_one_report_per_target(project, monkeypatch, capsys):
+    """E-2756: each target's report is recorded under its own name, the
+    target last, from the reports the runner's verdict names."""
+    sha = _git(project["wt"], "rev-parse", "--short", "HEAD")
+    _fake_go(monkeypatch, project, exit_codes=[])
+    fake_go = subprocess.run
+
+    def fake_run(cmd, **kwargs):
+        """The runner itself: two targets' reports and a verdict naming them.
+        Everything else goes to the stand-in endless-go."""
+        if cmd[:2] != ["endless-go", "verify"] or "--report-dir" in cmd:
+            return fake_go(cmd, **kwargs)
+        project["cache"].mkdir(parents=True, exist_ok=True)
+        targets = []
+        for t in ("local", "windows"):
+            report = project["cache"] / f"20261206T101010.000000Z-{t}.ctrf.json"
+            report.write_text('{"results": {}}\n')
+            targets.append({"name": t, "status": "passed", "report": str(report)})
+        Path(cmd[cmd.index("--verdict-file") + 1]).write_text(json.dumps(
+            {"run": "", "declared": ["local", "windows"], "bypassed": [],
+             "targets": targets}))
+        return subprocess.CompletedProcess(cmd, 0)
+
+    monkeypatch.setattr(subprocess, "run", fake_run)
+
+    assert _verify() == 0
+    assert _recorded(project["main"]) == [
+        f"verify-20261206T101010.000000Z-{sha}-local.ctrf.json",
+        f"verify-20261206T101010.000000Z-{sha}-windows.ctrf.json",
+    ]
+    assert list(project["cache"].iterdir()) == []
+    assert capsys.readouterr().out.count("CTRF:") == 2
 
 
 def test_commit_failure_fails_the_command_and_keeps_the_cache(project, monkeypatch):

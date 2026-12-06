@@ -42,13 +42,13 @@ func (pytestDriver) SupportsVariant(variant string) (ok bool) {
 // --json-report writing to reportPath (the stream is that file). A command-mode
 // check runs its literal command and is expected to emit the pytest-json document
 // on stdout. Either way the stream normalizes with pytest-json.
-func (pytestDriver) Run(check Check, root dt.DirPath, env []string, reportPath dt.Filepath) (result RunResult, err error) {
+func (pytestDriver) Run(check Check, x Executor, report string) (result RunResult, err error) {
 	var argv, launcher []string
 	var variant string
 
 	if check.Command != "" {
-		result, err = runAndNormalize([]string{"sh", "-c", check.Command},
-			StreamStdout, FormatPytestJSON, root, env, reportPath)
+		result, err = runAndNormalize(x, check.Command, check.Dir,
+			StreamStdout, FormatPytestJSON, report)
 		goto end
 	}
 
@@ -56,7 +56,7 @@ func (pytestDriver) Run(check Check, root dt.DirPath, env []string, reportPath d
 	if err != nil {
 		goto end
 	}
-	launcher, err = resolvePytestLauncher(variant, root)
+	launcher, err = x.PytestLauncher(variant, check.Dir)
 	if err != nil {
 		goto end
 	}
@@ -65,9 +65,10 @@ func (pytestDriver) Run(check Check, root dt.DirPath, env []string, reportPath d
 	argv = append(argv, launcher...)
 	argv = append(argv, check.Paths...)
 	argv = append(argv, check.Tests...)
-	argv = append(argv, "--json-report", "--json-report-file="+string(reportPath))
+	argv = append(argv, "--json-report", "--json-report-file="+x.ReportFile(report))
 
-	result, err = runAndNormalize(argv, StreamFile, FormatPytestJSON, root, env, reportPath)
+	result, err = runAndNormalize(x, x.Shell().Command(argv), check.Dir,
+		StreamFile, FormatPytestJSON, report)
 end:
 	if err == nil {
 		prefixPytestSuites(result.Report, check.Dir)

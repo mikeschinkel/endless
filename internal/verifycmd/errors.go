@@ -33,5 +33,23 @@ var (
 	ErrCheckFailedNoResults = errors.New("check exited non-zero but reported no test failures")
 
 	// Reporting.
-	ErrWritingCTRF = errors.New("writing merged CTRF report")
+	ErrWritingCTRF    = errors.New("writing merged CTRF report")
+	ErrWritingVerdict = errors.New("writing the run's verdict file")
+
+	// Targets (E-2756): where a suite runs, and reaching the remote ones.
+	ErrReadingTargets     = errors.New("reading verify.targets from the machine config")
+	ErrUnmappedTarget     = errors.New("the suite declares a target this machine has no SSH destination for")
+	ErrUnknownBypass      = errors.New("--bypass names a target the suite does not declare")
+	ErrNothingToRun       = errors.New("--bypass leaves no target to run")
+	ErrMissingForms       = errors.New("the suite has no form for a target's shell")
+	ErrRemoteUnsupported  = errors.New("a check uses an Endless-only feature a remote target cannot run")
+	ErrRemoteUnreachable  = errors.New("could not reach the remote target over ssh")
+	ErrRemoteNoShell      = errors.New("the remote target runs neither PowerShell nor a POSIX sh")
+	ErrRemoteNoTar        = errors.New("the remote target has no tar to unpack the tested commit with")
+	ErrScriptTooLong      = errors.New("the PowerShell script is too long for a Windows command line")
+	ErrRemotePrepare      = errors.New("could not put the tested commit on the remote target")
+	ErrRemoteFetch        = errors.New("could not copy a result file back from the remote target")
+	ErrRemoteCleanup      = errors.New("could not remove the run directory on the remote target")
+	ErrResolvingCommit    = errors.New("resolving the commit to test")
+	ErrRemoteTargetFailed = errors.New("a remote target could not finish its run")
 )

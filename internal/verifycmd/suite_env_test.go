@@ -55,7 +55,7 @@ sh   = "test \"$PROXY_DIR\" = \"$HOME/proxy\" && printf %s \"$PROXY_DIR\" > \"$M
 `)
 	callerHome := os.Getenv("HOME")
 
-	code, err := run("E-ENV", false)
+	code, err := run(runOpts{id: "E-ENV", keep: false})
 	if err != nil || code != 0 {
 		t.Fatalf("run = %d, %v; want 0, nil", code, err)
 	}
@@ -82,7 +82,7 @@ ENDLESS_SESSION_ID = "x"
 [[check]]
 sh = "true"
 `)
-	_, err := run("E-ENVBAD", false)
+	_, err := run(runOpts{id: "E-ENVBAD", keep: false})
 	if !errors.Is(err, verify.ErrEnvKeyReserved) {
 		t.Fatalf("run err = %v, want ErrEnvKeyReserved", err)
 	}
@@ -191,7 +191,7 @@ func TestRun_GoModRowUsesSuiteEnvAfterSetup(t *testing.T) {
 	enterGoProxySuite(t, "E-PROXY", goModProxySuite("E-PROXY",
 		"[env]\nGOPROXY = \"file://$HOME/proxy\"\n"))
 
-	code, err := run("E-PROXY", false)
+	code, err := run(runOpts{id: "E-PROXY", keep: false})
 	if err != nil {
 		t.Fatalf("run: %v", err)
 	}
@@ -208,7 +208,7 @@ func TestRun_GoModRowUsesSuiteEnvAfterSetup(t *testing.T) {
 func TestRun_GoModRowFailsWithoutSuiteEnv(t *testing.T) {
 	enterGoProxySuite(t, "E-NOPROXY", goModProxySuite("E-NOPROXY", ""))
 
-	code, err := run("E-NOPROXY", false)
+	code, err := run(runOpts{id: "E-NOPROXY", keep: false})
 	if err != nil {
 		t.Fatalf("run: %v", err)
 	}

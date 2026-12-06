@@ -90,6 +90,10 @@ const (
 	// CommandKind is a command template containing {cmd}, or empty (see
 	// CheckCommand).
 	CommandKind
+
+	// MapKind is a JSON object of names to strings, e.g. verify.targets'
+	// target-to-SSH-destination map (E-2756). Its default is "{}".
+	MapKind
 )
 
 // String names the kind as the JSON export spells it.
@@ -109,6 +113,8 @@ func (k Kind) String() string {
 		return "name"
 	case CommandKind:
 		return "command"
+	case MapKind:
+		return "map"
 	}
 	return "unknown"
 }
@@ -287,6 +293,10 @@ func validate(i int, s Setting) (errs []error) {
 	case CommandKind:
 		if CheckCommand(s.Default) != nil {
 			add(ErrInvalidDefault, "default", s.Default, "want", CommandAccepts)
+		}
+	case MapKind:
+		if s.Default != "{}" {
+			add(ErrInvalidDefault, "default", s.Default, "want", `"{}"`)
 		}
 	default:
 		add(ErrUnknownKind, "kind", int(s.Kind))

@@ -245,12 +245,14 @@ var transitionGroups = []transitionGroup{
 		// their own context, never an agent's (agentenv.Present), and records
 		// the commit it passed at. `worktree land` is allowed only from here, and
 		// settles the task as `assumed`. Any change to the branch past the
-		// passed commit, other than Endless's own ledger files, sends it back.
+		// passed commit, other than Endless's own ledger files, sends it back,
+		// and so does a user's later verify whose suite fails on any target
+		// (E-2756): the latest run the user makes decides.
 		Name: "Landing — a passing user verify unlocks the land, and the land settles it",
 		Transitions: []Transition{
 			{From: Unverified, To: Unlanded, Actor: ActorUser, Types: implementation, Label: "passes verify in their own context"},
 			{From: Unlanded, To: Assumed, Actor: ActorUser, Types: implementation, Label: "lands the work"},
-			{From: Unlanded, To: Unverified, Actor: ActorSystem, Types: implementation, Label: "resets when the branch moves past the passed commit"},
+			{From: Unlanded, To: Unverified, Actor: ActorSystem, Types: implementation, Label: "resets when the branch moves past the passed commit, or a later user verify fails"},
 		},
 	},
 	{
