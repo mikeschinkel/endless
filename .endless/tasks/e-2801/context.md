@@ -1,0 +1,1 @@
+From the E-2799 brainstorm on streamlining re-landing a settled task; see E-2799's outcome. Mike: settled is a claim about the branch, and unsettled is his cue that work remains before closing a session. Today any post-land commit forces revisit, underway, reconcile, unverified, verify and land, even for a commit already on main.
