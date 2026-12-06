@@ -8385,3 +8385,7 @@ In the E-2799 brainstorm on re-landing a settled task, I suggested that real cod
 ### [2026-12-06] Chase a blocker the user raises in a brainstorm instead of only noting it
 In the E-2799 brainstorm, Mike pasted the refusal 'E-2222 ... has no active deliverable plan item, so it cannot be spawned.' I recorded it in the synthesis and didn't act. Mike meant for me to chase it: add the plan items so E-2222 can be spawned. When the user shows me a refusal that blocks a task we're relying on, fix it (here, by itemizing the plan) instead of noting it.
 - **Project**: endless
+
+### [2026-12-06] An Endless project is always a git repository
+While reconciling E-2684, I presented P16 (CommitChanges still writes an auto-committed file in a project that is not a git repository, and refuses only the commit) as worth keeping to preserve how non-git projects behaved. Mike pointed out that a project needs to be a git repo; that is an Endless invariant. So behavior added only to serve a non-git project is serving a state Endless does not support, and should not be presented as a compatibility requirement. Mike said this about projects in general, as an invariant.
+- **Project**: endless
