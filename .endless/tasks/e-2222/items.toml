@@ -55,3 +55,8 @@ id = "P10"
 kind = "deliverable"
 statement = "task verify runs the same land pre-flight and refuses, in the same one-line-summary format, when the branch would not land"
 verify = "Test: verify on a branch whose rebase onto main conflicts refuses and changes nothing"
+
+[[item]]
+id = "P11"
+kind = "deliverable"
+statement = "The land pre-flight also runs land's land.toml validation (Step 4.6) on the rebased branch in the rehearsal checkout, since a bad land.toml is a pre-merge land refusal too"
