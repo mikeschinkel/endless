@@ -24,7 +24,7 @@ These are three separate problems:
 - Add `endless task reconcile <id> --carry "<what the commit fixed>"`, where the agent asserts the prior verdicts still hold. The relaxation depends on a condition, not a status: no plan item changed since the reconciliation, and the agent carried the verdicts. It covers a failed land and a small failed verify alike. This loses no real safety: a rubber-stamp re-reconcile, by the same agent, catches nothing a carry misses, and the user still re-verifies the new code.
 - A PostToolUse hook on `git commit` in a task worktree, when the commit makes the reconciliation stale, adds context to the agent's turn (not a prompt to the user). It says to run a full reconcile if the commit changes what any plan item delivers, and `--carry` otherwise. That makes sure the agent decides at commit time instead of the user discovering it at verify.
 
-**Verify checks that the land would merge cleanly** with `git merge-tree --write-tree`, which is read-only, so there's nothing to revert. That catches the most common "verify passed, land failed" cause before verify. It complements E-2222's `land --check`.
+**Verify checks that the land would merge cleanly** with `git merge-tree --write-tree`, which is read-only, so there's nothing to revert. That catches the most common "verify passed, land failed" cause before verify. This is folded into E-2222, which adds the same pre-flight on the agent side as `land --check`.
 
 **Approval given in conversation is recorded when it's given.** A grown item Mike approves mid-work is added already approved, with his words quoted, so reconciliation files no `more` question and doesn't ask again.
 
@@ -37,18 +37,17 @@ These are three separate problems:
 ## What still needs the full cycle
 A deliberate reopen, chosen by a person, for work that is wrong. Also any change to a plan item, which needs a real reconcile.
 
-## Deferred ideas (maybe tasks)
-- An independent `claude -p` judge that reads the delta against the plan items instead of trusting the agent's carry. It's independent of the agent, but slow, non-deterministic, and it would make the Claude CLI a dependency of reconcile for other users. Try it only if carries prove wrong.
-- An actual rebase in verify, so what's verified is exactly what lands. Try it only if the read-only merge check proves insufficient. Make it easy to revert.
+## Deferred ideas (noted on the owning tasks)
+- An independent `claude -p` judge that reads the delta against the plan items instead of trusting the agent's carry. It's independent of the agent, but slow, non-deterministic, and it would make the Claude CLI a dependency of reconcile for other users. Try it only if carries prove wrong. Noted in E-2802's analysis.
+- An actual rebase in verify, so what's verified is exactly what lands. Try it only if the read-only merge check proves insufficient, and make it easy to revert. Noted in E-2222's analysis.
 
 ## Aside
-E-2222 can't be spawned until its plan is itemized ("no active deliverable plan item"). Mike will deal with it if the spawn failure recurs.
+E-2222 couldn't be spawned because its plan had no items. It now has items P1–P10, drawn from its existing plan plus the verify check folded in from this brainstorm. They are waiting for Mike's approval.
 
-## Follow-ups filed
+## Follow-ups
+Filed, then consolidated under ED-1550 into three new tasks plus a fold into an existing one:
 - E-2801 Sort a settled task's branch delta at land
-- E-2802 Let fix-up commits carry reconciliation verdicts (with the commit-time hook)
-- E-2803 Have verify check the branch merges cleanly into main
+- E-2802 Let fix-up commits carry reconciliation verdicts (with the commit-time hook; the claude -p judge is noted in its analysis)
 - E-2804 Record grown items approved in conversation
-- E-2805 (maybe) Try a claude -p judge for carried verdicts
-- E-2806 (maybe) Rebase onto main inside task verify
+- E-2222 (existing) Add a land --check pre-flight for agents. It gained P10 (verify runs the same pre-flight) and an analysis note on rebasing in verify. It supersedes E-2803 and E-2806; E-2802 supersedes E-2805.
 - Decision ED-1704: a task is settled only while its branch holds no patch that main lacks. A second decision, that the user's accept at land stands in for verify on a settled task, waits until the E-2801 trial shows whether it holds.
