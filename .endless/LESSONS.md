@@ -8393,3 +8393,7 @@ While reconciling E-2684, I presented P16 (CommitChanges still writes an auto-co
 ### [2026-12-06] Session status graph legend goes above the graph
 Discussing a glyph legend for session status's ordering graph, I suggested putting it under the graph to match the plan-item table's legend. Mike disagreed: above the graph, the legend also separates the graph from the task list above it, so the extra line earns a second job; under the graph, the line does only one. When placing a legend or similar line, weigh what separation it gives the layout, not just consistency with other legends.
 - **Project**: endless
+
+### [2026-12-06] Name the concrete place a decision points to
+Filing ED-1706 (E-2756, remote verify targets), I wrote that the host behind each target is 'per-machine configuration' without saying where. Mike pointed out it did not specify where. A decision that assigns something to a location should name it: here the verify.targets setting in the machine config file ~/.config/endless/config.json.
+- **Project**: endless
