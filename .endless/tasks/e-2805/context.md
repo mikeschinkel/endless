@@ -1,0 +1,1 @@
+From the E-2799 brainstorm on streamlining re-landing a settled task; see E-2799's outcome. Filed so the idea is not lost.
