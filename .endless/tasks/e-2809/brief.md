@@ -1,0 +1,1 @@
+Decide whether the status-transition table should let one From/To move carry more than one actor, each with its own label, and if so how the diagram draws it. Success: a move made both automatically and by a user is credited to each, without drawing the arrow twice with conflicting labels.
