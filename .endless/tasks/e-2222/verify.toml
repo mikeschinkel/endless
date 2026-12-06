@@ -1,0 +1,76 @@
+# ── DO NOT EDIT ─────────────────────────────────────────────────────
+# This suite belongs to E-2222 and records what was true when E-2222
+# landed. Edit it only if you ARE E-2222. If your change breaks a check
+# here, leave it alone — see .endless/tasks/CLAUDE.md.
+#
+# E-2222: `endless worktree land --check`, the agent's land pre-flight, shared
+# with `--dry-run` and run by `task verify`; and the handoff close telling the
+# agent to run it before setting a task unverified.
+schema = 1
+task   = "E-2222"
+
+# Native tests first, fail-fast.
+[[check]]
+name   = "Python: --check, --dry-run and task verify pre-flight; the land and verify suites it shares code with"
+runner = "pytest/uv"
+paths  = [
+  "tests/test_worktree_land_check.py",
+  "tests/test_land_conflict.py",
+  "tests/test_verify_cmd.py",
+  "tests/test_worktree_land_modified_guard.py",
+  "tests/test_worktree_land_dbledger_gate.py",
+  "tests/test_worktree_land_migration_gate.py",
+  "tests/test_unlanded.py",
+]
+
+[[check]]
+name   = "Go: handoff templates"
+runner = "gotest"
+paths  = ["./internal/templatecmd/..."]
+
+# Each plan item's test by name, so deleting one cannot turn the suite green by
+# absence.
+[[check]]
+name     = "P1: a landable branch prints exactly the Landable line and exits 0"
+sh       = "uv run pytest -q tests/test_worktree_land_check.py -k 'landable_branch_prints_one_line or skips_the_status_gate' 2>&1"
+contains = "2 passed"
+
+[[check]]
+name     = "P2/P3/P4: uncommitted work, ledger commits, a migration clash and a rebase conflict refuse, changing nothing"
+sh       = "uv run pytest -q tests/test_worktree_land_check.py -k 'refuses_uncommitted or touching_the_ledger or orphan_ledger or migration_clash or rebase_conflict' 2>&1"
+contains = "6 passed"
+
+[[check]]
+name     = "P5: the compile runs in the rehearsal checkout, never the worktree, and refuses a broken build"
+sh       = "uv run pytest -q tests/test_worktree_land_check.py -k 'does_not_build or compiles_in_the_rehearsal' 2>&1"
+contains = "2 passed"
+
+[[check]]
+name     = "P6: the checks stop at the first failure, in order"
+sh       = "uv run pytest -q tests/test_worktree_land_check.py -k stops_at_the_first_failure 2>&1"
+contains = "1 passed"
+
+[[check]]
+name     = "P7: --dry-run output is unchanged apart from the added refusals"
+sh       = "uv run pytest -q tests/test_worktree_land_check.py -k dry_run 2>&1"
+contains = "3 passed"
+
+[[check]]
+name     = "P8: the rendered landing handoffs carry the --check instruction, the outcome handoffs do not"
+sh       = "go test ./internal/templatecmd/ -run '^TestRender_Handoff_LandCheckOnlyWhereWorkLands$' -v 2>&1"
+contains = "--- PASS: TestRender_Handoff_LandCheckOnlyWhereWorkLands"
+
+[[check]]
+name     = "P10: task verify refuses a branch whose rebase conflicts, before the suite, changing nothing"
+sh       = "uv run pytest -q tests/test_worktree_land_check.py -k verify 2>&1"
+contains = "2 passed"
+
+[[check]]
+name     = "worktree land --help offers --check"
+sh       = "uv run endless worktree land --help | tr -s ' \\n' ' '"
+contains = "--check Run land's refusal gates without landing"
+
+[[check]]
+name     = "the orchestration guide tells agents to run --check before unverified"
+sh       = "cat docs/guide/orchestration.md"
+contains = "**Run `--check` before you set a task `unverified`**"

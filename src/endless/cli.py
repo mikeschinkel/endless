@@ -5450,6 +5450,9 @@ worktree_sandbox.stdout_is_captured = True
 @click.argument("task_id")
 @click.option("--dry-run", is_flag=True,
               help="Show what would happen without making changes")
+@click.option("--check", is_flag=True,
+              help="Run land's refusal gates without landing: one Landable "
+                   "line and exit 0, or the refusal the land would make.")
 @click.option("--record-only", is_flag=True,
               help="Record a landing that already happened (no git). Requires --sha.")
 @click.option("--sha", default=None,
@@ -5459,7 +5462,7 @@ worktree_sandbox.stdout_is_captured = True
 @click.option("--keep-status", is_flag=True,
               help="Leave the task's status as it is after landing, rather "
                    "than settling it as assumed (or landed).")
-def worktree_land(task_id, dry_run, record_only, sha, at, keep_status):
+def worktree_land(task_id, dry_run, check, record_only, sha, at, keep_status):
     """Auto-commit endless-managed modifications, rebase, ff-merge, settle the task.
 
     A todo or bugfix task lands only from `unlanded` — after a passing
@@ -5468,10 +5471,23 @@ def worktree_land(task_id, dry_run, record_only, sha, at, keep_status):
     `landed` while post-land plan items are still open, listing them
     (endless guide tasks/post-land). --record-only follows the same rule. A
     research or brainstorm task never lands: its deliverable is the outcome text.
+
+    --check is the agent's pre-flight (E-2222): it runs every refusal the land
+    would make about the branch — uncommitted work, ledger commits, the
+    migration and pre-land gate, the rebase rehearsed on a throwaway branch and,
+    in a self-dev project, its compile — and prints one `Landable:` line when
+    none fires. It moves nothing, and it does not need the task to be verified.
     """
     from endless.worktree_cmd import land_worktree
+    for flag, given in (("--dry-run", dry_run), ("--record-only", record_only)):
+        if check and given:
+            raise agent_help.no_report(
+                f"--check does not combine with {flag}. Nothing ran.",
+                f"Re-run with --check or {flag}, not both",
+                exit_code=2,
+                text=f"--check does not combine with {flag}.")
     land_worktree(task_id, dry_run, record_only=record_only, sha=sha, at=at,
-                  keep_status=keep_status)
+                  keep_status=keep_status, check=check)
 
 
 @worktree_cmd.command("push")

@@ -278,6 +278,32 @@ def has_suite(worktree: Path, task_num: int) -> bool:
     return any((suite / name).is_file() for name in _SUITE_FILES)
 
 
+def require_lands(task_num: int) -> dict:
+    """Refuse a land the task's type does not allow; return its state.
+
+    The half of `require_landable` that no verify changes, and that writes
+    nothing: `worktree land --check` (E-2222) runs it alone, because an agent
+    runs that pre-flight before the task has reached `unverified`.
+    """
+    task_id = f"E-{task_num}"
+    states = verify_states(task_num)
+    if not states:
+        raise agent_help.no_report(
+            f"No task {task_id} was found, so nothing was landed.",
+            "Check the task id and retry",
+        )
+    state = states[0]
+    if not state["lands"]:
+        raise agent_help.report(
+            f"{task_id} is a {state['type']} task: its deliverable is the "
+            f"outcome text, never files, so there is nothing to land. Nothing "
+            f"was landed.",
+            f"whether to accept {task_id}'s outcome — `endless task complete "
+            f"{task_id}` — rather than land it",
+        )
+    return state
+
+
 def require_landable(task_num: int, worktree: Path) -> dict:
     """Refuse a land the task's type and status do not allow; return its state.
 
@@ -287,22 +313,7 @@ def require_landable(task_num: int, worktree: Path) -> dict:
     """
     task_id = f"E-{task_num}"
     reset = reconcile(task_num)
-    states = verify_states(task_num)
-    if not states:
-        raise agent_help.no_report(
-            f"No task {task_id} was found, so nothing was landed.",
-            "Check the task id and retry",
-        )
-    state = states[0]
-
-    if not state["lands"]:
-        raise agent_help.report(
-            f"{task_id} is a {state['type']} task: its deliverable is the "
-            f"outcome text, never files, so there is nothing to land. Nothing "
-            f"was landed.",
-            f"whether to accept {task_id}'s outcome — `endless task complete "
-            f"{task_id}` — rather than land it",
-        )
+    state = require_lands(task_num)
 
     # E-2787: a delivery that submits the work outside Endless does not land;
     # `worktree push` submits it instead.

@@ -467,3 +467,36 @@ func TestRender_Handoff_VerifyPartialNamesTheSuiteLocation(t *testing.T) {
 		})
 	}
 }
+
+// TestRender_Handoff_LandCheckOnlyWhereWorkLands pins E-2222: every handoff
+// whose work lands — spawned or claimed — tells the agent to run `endless
+// worktree land --check` before setting the task unverified and to put its
+// Landable line in the final message. A handoff whose deliverable is an
+// outcome (research, brainstorm, epic) has nothing to land and says nothing
+// about it.
+func TestRender_Handoff_LandCheckOnlyWhereWorkLands(t *testing.T) {
+	lands := map[string]bool{"todo": true, "bugfix": true, "release": true}
+	want := []string{
+		"endless worktree land E-9999 --check",
+		"Before you set the task `unverified`",
+		"`Landable: E-9999 onto <base> @<sha>`",
+		"beside the `endless worktree check` result",
+	}
+	for _, typ := range handoffTypes {
+		for _, tmpl := range []string{"handoff/" + typ, "handoff/claim"} {
+			t.Run(tmpl+"/"+typ, func(t *testing.T) {
+				root := projectFixture(t)
+				out, errOut, err := runRenderInProject(t, root, tmpl, handoffVarsForType(typ))
+				if err != nil {
+					t.Fatalf("render: %v\nstderr: %s", err, errOut)
+				}
+				for _, w := range want {
+					if got := strings.Contains(out, w); got != lands[typ] {
+						t.Errorf("%s: contains %q = %v, want %v\n--- output ---\n%s",
+							typ, w, got, lands[typ], out)
+					}
+				}
+			})
+		}
+	}
+}

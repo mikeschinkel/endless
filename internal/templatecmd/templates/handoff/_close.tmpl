@@ -23,7 +23,7 @@
   new one.
 */ -}}
 {{define "handoff_verify" -}}
-Hand me exactly ONE command to verify this — `esu && endless task verify E-{{.spawned_id}}` — folding this task's own tests into that one suite as a fail-fast check. The suite goes at `.endless/tasks/e-{{.spawned_id}}/verify.toml`, a manifest whose checks run the project's native tests first and `sh` checks for whatever no native test covers; read `.endless/tasks/CLAUDE.md` before you write it. Do NOT enumerate a manual checklist. Run the project-wide regression (tests, lint, build) yourself and state the result in one line — never as commands for me to run. See `endless guide orchestration`.
+Hand me exactly ONE command to verify this — `esu && endless task verify E-{{.spawned_id}}` — folding this task's own tests into that one suite as a fail-fast check. The suite goes at `.endless/tasks/e-{{.spawned_id}}/verify.toml`, a manifest whose checks run the project's native tests first and `sh` checks for whatever no native test covers; read `.endless/tasks/CLAUDE.md` before you write it. Do NOT enumerate a manual checklist. Run the project-wide regression (tests, lint, build) yourself and state the result in one line — never as commands for me to run. {{template "handoff_land_check" .}} See `endless guide orchestration`.
 {{- end}}
 
 {{define "handoff_nonverify" -}}
@@ -36,5 +36,18 @@ This task delivers information, not testable behavior — there is nothing to ve
   one either. A suite the release DOES have still gates its land.
 */ -}}
 {{define "handoff_release_verify" -}}
-A release task needs no verify suite: what it ships was verified by the tasks that ship in it. Write one at `.endless/tasks/e-{{.spawned_id}}/verify.toml` only if this release changed something a check can prove (read `.endless/tasks/CLAUDE.md` first), and then hand me exactly ONE command — `esu && endless task verify E-{{.spawned_id}}`; otherwise say it has none. Do NOT enumerate a manual checklist. Run the project-wide regression (tests, lint, build) yourself and state the result in one line — never as commands for me to run.
+A release task needs no verify suite: what it ships was verified by the tasks that ship in it. Write one at `.endless/tasks/e-{{.spawned_id}}/verify.toml` only if this release changed something a check can prove (read `.endless/tasks/CLAUDE.md` first), and then hand me exactly ONE command — `esu && endless task verify E-{{.spawned_id}}`; otherwise say it has none. Do NOT enumerate a manual checklist. Run the project-wide regression (tests, lint, build) yourself and state the result in one line — never as commands for me to run. {{template "handoff_land_check" .}}
+{{- end}}
+
+{{/*
+  E-2222: an agent finds a land blocker — a migration clash with main, a
+  rebase conflict, a branch that no longer builds on main — before the user
+  runs the land, not after. Only the landing handoffs carry it: research,
+  brainstorm and epic tasks have nothing to land. Setting `unverified` does
+  not run the check itself; the real land re-runs every gate, so a skipped
+  pre-flight costs a failed land, never a broken one.
+*/ -}}
+
+{{define "handoff_land_check" -}}
+Before you set the task `unverified`, run `endless worktree land E-{{.spawned_id}} --check`: it runs every refusal the land would make, moving nothing. Fix whatever it reports, commit, and re-run it until it prints `Landable: E-{{.spawned_id}} onto <base> @<sha>`; put that line in your final message beside the `endless worktree check` result.
 {{- end}}

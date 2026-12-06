@@ -101,6 +101,10 @@ def run_verify(item_id: int | None, keep: bool,
     # let through: it reached `unverified` before itemized plans shipped.
     from endless import plan_items
     plan_items.require_gate(resolved, "be verified", mode="backstop")
+    # E-2222: a branch that would not land is refused before the suite runs,
+    # so nobody spends a verify on it. Check only: verify never rebases.
+    if run_dir is not None:
+        _require_landable_branch(task_id)
     sha = _head_sha(tree)
     full_sha = _head_sha(tree, short=False)
 
@@ -149,6 +153,22 @@ def _any_target_failed(verdict: dict | None) -> bool:
     if not verdict:
         return False
     return any(t.get("status") == "failed" for t in verdict.get("targets") or [])
+
+
+def _require_landable_branch(task_id: str) -> None:
+    """Run the land pre-flight `worktree land --check` runs (E-2222).
+
+    Refuses, in the land's own words, when the task's branch would not land:
+    uncommitted work, ledger commits, a migration clash or pre-land veto, a
+    rebase conflict, or (self_dev) a rebased branch that does not build. Moves
+    nothing: the rebase is rehearsed on a throwaway branch.
+    """
+    from endless.worktree_cmd import land_preflight_for_task
+
+    root = _main_checkout()
+    if root is None:
+        return
+    land_preflight_for_task(root, task_id, retry_hint="verify")
 
 
 def _runner_env() -> dict[str, str]:

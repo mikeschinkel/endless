@@ -37,6 +37,14 @@ def stub_reconcile_gate(monkeypatch):
 
 
 @pytest.fixture(autouse=True)
+def stub_land_preflight(monkeypatch):
+    """Take the land pre-flight (E-2222) out of these tests: they fake
+    subprocess.run, and the pre-flight is git and endless-go end to end. Its
+    verify path is pinned in test_worktree_land_check.py."""
+    monkeypatch.setattr(verify_cmd, "_require_landable_branch", lambda *a: None)
+
+
+@pytest.fixture(autouse=True)
 def stub_unlanded(monkeypatch):
     """Take the `unlanded` bookkeeping (E-2262) out of these tests: they pin how
     the runner is invoked and how a pass is recorded on main, and fake

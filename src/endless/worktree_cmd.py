@@ -37,6 +37,7 @@ import subprocess
 import tempfile
 import time
 import tomllib
+from collections.abc import Callable
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -493,6 +494,43 @@ def _ledger_touching_commits(
         sha, _, subject = ln.partition(" ")
         commits.append((sha, subject))
     return commits
+
+
+def _ledger_commits_refusal(
+    canonical: str, offenders: list[tuple[str, str]],
+) -> agent_help.Refusal:
+    """Land's Step 3.75 refusal for branch commits that touch the DB ledger,
+    shared with the land pre-flight (E-2222) so both say the same thing."""
+    noun = "commit" if len(offenders) == 1 else "commits"
+    listing = "\n".join(
+        f"  {sha[:12]}  {subject}" for sha, subject in offenders
+    )
+    # The message says "remove these commits", which the rule would
+    # normally make NO-REPORT. It is not. An Endless writer broke the
+    # ledger routing invariant to put them there, and the remedy
+    # rewrites durable history: the db-ledger is the permanent record
+    # the SQLite database is only a projection of, so commits dropped
+    # here may be recorded task state that exists nowhere else.
+    # Deciding they can go is the user's, and the broken writer is
+    # something they need told about.
+    return agent_help.report(
+        f"cannot land {canonical}: {len(offenders)} commit(s) on the "
+        f"branch modify the database ledger, which only the main "
+        f"checkout may do. Nothing was merged.",
+        "whether those branch-side ledger commits can be thrown away — "
+        "they may hold recorded task state that exists nowhere else, "
+        "and an Endless writer put them there",
+        text=(f"cannot land {canonical}: the branch has "
+              f"{len(offenders)} {noun} modifying the database ledger "
+              f"({DB_LEDGER_DIR}/):\n\n"
+              f"{listing}\n\n"
+              f"Ledger entries are recorded on the main checkout, "
+              f"never on a task branch — landing these would rebase a "
+              f"branch-authored ledger segment into main and corrupt "
+              f"the shared database history. Remove these commits from "
+              f"the branch before retrying (inspect each with `git "
+              f"show <sha>`)."),
+    )
 
 
 def _short_branch(ref: str | None) -> str:
@@ -1833,7 +1871,10 @@ def _rebase_failure_refusal(
 _rebase_failure_message = _rebase_failure_refusal
 
 
-def _guard_modified_worktree(worktree_path: Path, branch: str, canonical: str) -> None:
+def _guard_modified_worktree(
+    worktree_path: Path, branch: str, canonical: str,
+    ignore: tuple[str, ...] = (),
+) -> None:
     """Refuse land if the worktree's working tree has uncommitted files (E-1416).
 
     Step 1's partition runs on main; Step 4's rebase runs in the worktree.
@@ -1847,9 +1888,14 @@ def _guard_modified_worktree(worktree_path: Path, branch: str, canonical: str) -
 
     Raises CalledProcessError, rather than a ClickException, when its own `git
     status` lost the index lock (E-2174) — see the handler below.
+
+    `ignore` names paths a land would have committed itself before this guard
+    runs, which the land pre-flight (E-2222) runs ahead of: the worktree's
+    verbs.jsonl, folded in at Step 3.5.
     """
     try:
         wt_auto, wt_user = _git_status_partition(worktree_path)
+        wt_auto = [p for p in wt_auto if p not in ignore]
     except subprocess.CalledProcessError as e:
         # E-2174: lock contention is not this guard's question to answer. It
         # says nothing about whether the worktree is modified — the status
@@ -3629,9 +3675,24 @@ def _rebuild_worktree_binary(worktree_path: Path, canonical: str) -> None:
 
     self_dev only: downstream users never build endless-go.
     """
+    if _require_branch_builds(worktree_path, canonical):
+        click.echo(
+            click.style("•", fg="cyan")
+            + " Rebuilt worktree endless-go from the rebased source"
+        )
+
+
+def _require_branch_builds(tree: Path, canonical: str) -> bool:
+    """Run `just go` in tree, refusing when it does not build; self_dev only.
+
+    The compile half of Step 4.2, shared with the land pre-flight (E-2222),
+    which runs it in the rehearsal's throwaway checkout rather than the live
+    worktree. Silent: returns True when it built, False when the project is not
+    self_dev and nothing was built.
+    """
     from endless import config
-    if not config.project_is_self_dev(worktree_path):
-        return
+    if not config.project_is_self_dev(tree):
+        return False
     if shutil.which("just") is None:
         raise agent_help.report(
             f"cannot land {canonical}: `just` is not on PATH. Nothing was "
@@ -3644,7 +3705,7 @@ def _rebuild_worktree_binary(worktree_path: Path, canonical: str) -> None:
                   f"compiles before main advances."),
         )
     result = subprocess.run(
-        ["just", "go"], cwd=str(worktree_path), capture_output=True, text=True,
+        ["just", "go"], cwd=str(tree), capture_output=True, text=True,
     )
     if result.returncode != 0:
         # Compiler output stays inline (already in the message, before the
@@ -3669,10 +3730,7 @@ def _rebuild_worktree_binary(worktree_path: Path, canonical: str) -> None:
                   f"Nothing has been merged or migrated — base and the "
                   f"database are untouched. Fix the build and retry."),
         )
-    click.echo(
-        click.style("•", fg="cyan")
-        + " Rebuilt worktree endless-go from the rebased source"
-    )
+    return True
 
 
 def _resolve_land_migrate_bin(worktree_path: Path, project_root: Path) -> str | None:
@@ -4491,6 +4549,7 @@ def diagnose_land_conflict(task_id: str | None, as_json: bool) -> None:
 def _rehearse_land_rebase(
     worktree_path: Path, branch: str, base_branch: str, main_root: Path,
     canonical: str,
+    after_rebase: Callable[[Path], None] | None = None,
 ) -> land_conflict.ConflictEvidence | None:
     """Run land's rebase for real, on a copy, and return the conflict evidence
     it produced — or None when it went through cleanly (E-1957).
@@ -4513,6 +4572,11 @@ def _rehearse_land_rebase(
     One deliberate divergence: the evidence is not persisted. The capture slot
     holds "the conflict this worktree's land hit", and a rehearsal overwriting
     it would replace a real post-mortem with a hypothetical.
+
+    `after_rebase`, when given, runs on the rebased throwaway checkout after a
+    clean rebase and before the cleanup (E-2222): the land pre-flight compiles
+    there, so the live worktree is never rebuilt. Whatever it raises propagates,
+    and the checkout is still removed.
     """
     scratch = Path(tempfile.mkdtemp(prefix="endless-land-rehearsal-"))
     # git worktree add wants to create the leaf itself.
@@ -4557,6 +4621,8 @@ def _rehearse_land_rebase(
             except subprocess.CalledProcessError:
                 phase = f"rebasing your branch onto {base_branch}"
         if phase is None:
+            if after_rebase is not None:
+                after_rebase(checkout)
             return None
 
         ev = land_conflict.capture_evidence(
@@ -4586,6 +4652,187 @@ def _rehearse_land_rebase(
         _git_run(["worktree", "prune"], cwd=worktree_path, check=False)
 
 
+def land_preflight(
+    main_root: Path, worktree_path: Path, branch: str, base_branch: str,
+    canonical: str, retry_hint: str = "--check",
+) -> land_conflict.ConflictEvidence | None:
+    """Run every refusal a land makes about the BRANCH, moving nothing (E-2222).
+
+    The one pre-flight behind `worktree land --check`, `--dry-run` and `task
+    verify`, so an agent finds a land blocker before handing off and the user
+    is refused before verifying a branch that would not land. In order, stopping
+    at the first failure:
+
+      A. uncommitted work in the worktree — land's Step 3.8 guard, on land's own
+         auto-commit versus user-work partition, less the verbs.jsonl land
+         folds in itself at Step 3.5;
+      B. branch commits that touch the ledger — Step 3.75's refusal, less the
+         orphan auto-amend commits Step 3.7 would drop first;
+      the migration overlap, rewritten base and pre-land hook — Step 3.6;
+      the rebase, rehearsed on a throwaway branch in a throwaway checkout;
+      C. on a clean rehearsal, the compile (Step 4.2, self_dev only) and the
+         land.toml check (Step 4.6), both in that throwaway checkout — never
+         the live worktree.
+
+    Raises the land's own refusal for A, B, the gate and C. Returns the
+    rehearsal's conflict evidence, or None when the branch would land: a
+    conflict is rendered by the caller, which already holds the classifier.
+
+    Refusals about anything but the branch — main's own uncommitted files, the
+    task's status, an open blocker — are the caller's to add or leave out.
+    """
+    from endless import config
+
+    # A.
+    try:
+        _guard_modified_worktree(
+            worktree_path, branch, canonical, ignore=(".endless/verbs.jsonl",),
+        )
+    except subprocess.CalledProcessError as e:
+        # The guard re-raises only lock contention; land retries that, and a
+        # pre-flight that moved nothing can simply be run again.
+        raise agent_help.relay_foreign(
+            agent_help.no_report(
+                f"git status in {canonical}'s worktree could not take the "
+                f"index lock, so the land pre-flight did not run. Nothing was "
+                f"changed.",
+                f"Retry the {retry_hint}",
+                text="git status in worktree failed:",
+            ),
+            str(e.stderr or e),
+        )
+    # B.
+    offenders = _branch_ledger_offenders(worktree_path, base_branch)
+    if offenders:
+        raise _ledger_commits_refusal(canonical, offenders)
+    # Step 3.6, before anything rebases: afterwards the merge-base is base's
+    # tip and the migration check passes the very collision it is for.
+    _refuse_if_land_gated(main_root, worktree_path, base_branch, canonical)
+
+    self_dev = config.project_is_self_dev(main_root)
+
+    def after_rebase(checkout: Path) -> None:
+        # C. The checkout is the rebased branch, so this is what Step 4.2
+        # compiles and Step 4.6 reads.
+        _require_branch_builds(checkout, canonical)
+        _check_land_settings(checkout, canonical, self_dev)
+
+    try:
+        return _rehearse_land_rebase(
+            worktree_path, branch, base_branch, main_root, canonical,
+            after_rebase=after_rebase,
+        )
+    except subprocess.CalledProcessError as e:
+        # git is foreign, so the site classifies and git's words ride as
+        # detail. NO-REPORT: the rehearsal happens entirely on a throwaway
+        # branch in a throwaway checkout, both removed in a `finally`, so a
+        # failure here changed nothing anywhere — and the pre-flight is itself
+        # the safe thing to retry.
+        raise agent_help.relay_foreign(
+            agent_help.no_report(
+                f"could not rehearse {canonical}'s rebase; nothing was "
+                f"changed — the rehearsal runs on a throwaway branch.",
+                f"Act on what git said below and re-run the {retry_hint}",
+                text="could not rehearse the rebase:",
+            ),
+            str(e.stderr or e),
+        )
+
+
+def land_preflight_for_task(
+    main_root: Path, canonical: str, retry_hint: str,
+) -> bool:
+    """`land_preflight` for a task by id, refusing on a conflict too (E-2222).
+
+    For `task verify`, which has the main checkout but not the land's target.
+    Returns False, having checked nothing, when the task has no worktree on a
+    branch: there is nothing to land, so nothing to pre-flight. Prints the
+    conflict classification on a conflict, before refusing, as --check does.
+    """
+    target = _branch_for_task(_enriched_list(main_root), canonical)
+    if target is None or not target["branch"]:
+        return False
+    worktree_path = Path(target["path"])
+    base_branch = (target["companion"] or {}).get("base_branch") \
+        or _default_base_branch(main_root)
+    ev = land_preflight(main_root, worktree_path, target["branch"],
+                        base_branch, canonical, retry_hint=retry_hint)
+    if ev is not None:
+        raise _rehearsed_conflict_refusal(ev, worktree_path, base_branch,
+                                          canonical)
+    return True
+
+
+def _branch_ledger_offenders(
+    worktree_path: Path, base_branch: str,
+) -> list[tuple[str, str]]:
+    """`_ledger_touching_commits` as it will read after Step 3.7 (E-2222).
+
+    The land drops the orphan auto-amend commits at the branch's base before it
+    looks for ledger commits, so those are not offenders. The pre-flight cannot
+    drop them — it moves nothing — so it leaves out the same leading run of
+    ledger commits `_drop_orphan_amendable_commits` would.
+    """
+    offenders = _ledger_touching_commits(worktree_path, base_branch)
+    if not offenders:
+        return offenders
+    out = _git_run(
+        ["log", "--reverse", "--format=%H %s", f"{base_branch}..HEAD"],
+        cwd=worktree_path,
+    )
+    orphans: set[str] = set()
+    for line in out.stdout.splitlines():
+        if not line.strip():
+            continue
+        sha, _, subject = line.partition(" ")
+        if not _is_ledger_commit(worktree_path, sha, subject):
+            break
+        orphans.add(sha)
+    return [(sha, subj) for sha, subj in offenders if sha not in orphans]
+
+
+def _rehearsed_conflict_refusal(
+    ev: land_conflict.ConflictEvidence, worktree_path: Path, base_branch: str,
+    canonical: str,
+) -> agent_help.Refusal:
+    """Print a rehearsed conflict's classification and return its refusal.
+
+    The classification goes to STDOUT, where it has always been: it is the
+    answer, and `--dry-run > report.txt` is a real way to read it. The exit was
+    a bare SystemExit(1) — non-zero so automation can gate on a predicted
+    conflict, and silent about whether the reader has to do anything — and is
+    now a verdict with the same exit code.
+
+    The CONDITIONAL resolves off the classification itself: `prescription` is
+    non-empty exactly when the class is proven AND the steps are safe to run
+    (land_conflict asserts that invariant), so a prescription means the agent
+    can carry it out, and its absence means the repository could not settle the
+    question — mid-branch orphaned-ledger, symbol supersession, semantic
+    overlap. Those are choices between two people's intent, which is the one
+    thing this command says it does not have.
+    """
+    cl = land_conflict.classify(ev, worktree_path)
+    click.echo(land_conflict.render_human(ev, cl), nl=False)
+    conflict_summary = (
+        f"Rehearsed {canonical}'s rebase onto {base_branch} on a throwaway "
+        f"branch: it conflicts ({cl.klass}). Nothing was landed and "
+        f"nothing was changed; the classification is on stdout above."
+    )
+    if cl.prescription:
+        return agent_help.no_report(
+            conflict_summary,
+            "Run the proven recovery printed above, then land",
+            text=conflict_summary,
+        )
+    return agent_help.report(
+        conflict_summary,
+        "what this branch should become where it overlaps "
+        f"{base_branch} — nothing in the repository settles it, and no "
+        f"recovery is safe to prescribe",
+        text=conflict_summary,
+    )
+
+
 def land_worktree(
     task_id: str,
     dry_run: bool,
@@ -4593,8 +4840,14 @@ def land_worktree(
     sha: str | None = None,
     at: str | None = None,
     keep_status: bool = False,
+    check: bool = False,
 ) -> None:
     """Land the worktree for <task-id> into main per E-987 + E-1337.
+
+    With check (E-2222), runs `land_preflight` and stops: one `Landable:` line
+    and exit 0, or the land's own refusal. It skips the status gate below,
+    since an agent runs it before the task reaches `unverified`, and keeps the
+    type and blocker gates, which no verify changes.
 
     With record_only (E-1719), skips all git work and just emits `task.landed`
     for the given (task, --sha) pair — used to backfill historical landings
@@ -4713,7 +4966,10 @@ def land_worktree(
     # E-2262: before the dry run's report and before anything moves — after
     # the rebase, the branch differs from the passed commit by everything the
     # base gained, and a land the task may not take must not start.
-    land_state = unlanded.require_landable(int(canonical[2:]), worktree_path)
+    if check:
+        unlanded.require_lands(int(canonical[2:]))
+    else:
+        land_state = unlanded.require_landable(int(canonical[2:]), worktree_path)
 
     # E-2461: the blocker gate claim, spawn and prime run (E-2296), here before
     # the dry run's report so the rehearsal refuses the same way. Skipped for a
@@ -4723,85 +4979,42 @@ def land_worktree(
     if not _branch_merged_into(main_root, branch, base_branch):
         _require_unblocked(int(canonical[2:]), "land")
 
-    if dry_run:
-        click.echo(f"Would land: {canonical}")
-        click.echo(f"  Worktree: {worktree_path}")
-        click.echo(f"  Branch:   {branch}")
-        click.echo(f"  Base:     {base_branch}")
-        click.echo(f"  Main:     {main_root}")
-        click.echo("")
-        # E-2184: the gate is part of what a real land would do first.
-        _refuse_if_land_gated(main_root, worktree_path, base_branch, canonical)
-        # E-1957: rehearse the rebase rather than describe it. A preview that
-        # cannot preview the failure it exists to preview is a preview of
-        # nothing, and the rebase is the only step of a land that fails in a way
-        # the operator has to reason about.
-        try:
-            ev = _rehearse_land_rebase(
-                worktree_path, branch, base_branch, main_root, canonical,
-            )
-        except subprocess.CalledProcessError as e:
-            # git is foreign, so the site classifies and git's words ride as
-            # detail. NO-REPORT: the rehearsal happens entirely on a throwaway
-            # branch in a throwaway checkout, both removed in a `finally`, so a
-            # failure here changed nothing anywhere — and `--dry-run` is itself
-            # the safe thing to retry.
-            raise agent_help.relay_foreign(
-                agent_help.no_report(
-                    f"could not rehearse {canonical}'s rebase; nothing was "
-                    f"changed — the rehearsal runs on a throwaway branch.",
-                    "Act on what git said below and re-run the --dry-run",
-                    text="could not rehearse the rebase:",
-                ),
-                str(e.stderr or e),
-            )
+    if dry_run or check:
+        if dry_run:
+            click.echo(f"Would land: {canonical}")
+            click.echo(f"  Worktree: {worktree_path}")
+            click.echo(f"  Branch:   {branch}")
+            click.echo(f"  Base:     {base_branch}")
+            click.echo(f"  Main:     {main_root}")
+            click.echo("")
+        # E-2222: the sha the verdict holds for, read before the rehearsal so
+        # the line names the base it rebased onto, not a later one.
+        base_sha = _git_run(
+            ["rev-parse", "--short", base_branch], cwd=main_root,
+        ).stdout.strip()
+        ev = land_preflight(
+            main_root, worktree_path, branch, base_branch, canonical,
+            retry_hint="--check" if check else "--dry-run",
+        )
         if ev is None:
-            click.echo(
-                click.style("✓", fg="green")
-                + f" Rehearsed the rebase onto {base_branch} on a throwaway "
-                f"branch: no conflict."
-            )
+            if check:
+                click.echo(
+                    f"Landable: {canonical} onto {base_branch} @{base_sha}")
+            else:
+                click.echo(
+                    click.style("✓", fg="green")
+                    + f" Rehearsed the rebase onto {base_branch} on a "
+                    f"throwaway branch: no conflict."
+                )
             return
-        click.echo(
-            click.style("✗", fg="red")
-            + f" Rehearsed the rebase onto {base_branch} on a throwaway "
-            f"branch: it conflicts.\n"
-        )
-        cl = land_conflict.classify(ev, worktree_path)
-        click.echo(land_conflict.render_human(ev, cl), nl=False)
-        # The classification above stays on STDOUT, where it has always been:
-        # it is this command's answer, and `--dry-run > report.txt` is a real
-        # way to read it. What changes is the exit, which was a bare
-        # SystemExit(1) — non-zero so automation can gate on a predicted
-        # conflict, and silent about whether the reader has to do anything.
-        # Same exit code, now with a verdict.
-        #
-        # The CONDITIONAL resolves off the classification itself, which is
-        # already in hand: `prescription` is non-empty exactly when the class
-        # is proven AND the steps are safe to run (land_conflict asserts that
-        # invariant), so a prescription means the agent can carry it out, and
-        # its absence means the repository could not settle the question —
-        # mid-branch orphaned-ledger, symbol supersession, semantic overlap.
-        # Those are choices between two people's intent, which is the one
-        # thing this command says it does not have.
-        conflict_summary = (
-            f"Rehearsed {canonical}'s rebase onto {base_branch} on a throwaway "
-            f"branch: it conflicts ({cl.klass}). Nothing was landed and "
-            f"nothing was changed; the classification is on stdout above."
-        )
-        if cl.prescription:
-            raise agent_help.no_report(
-                conflict_summary,
-                "Run the proven recovery printed above, then land",
-                text=conflict_summary,
+        if dry_run:
+            click.echo(
+                click.style("✗", fg="red")
+                + f" Rehearsed the rebase onto {base_branch} on a throwaway "
+                f"branch: it conflicts.\n"
             )
-        raise agent_help.report(
-            conflict_summary,
-            "what this branch should become where it overlaps "
-            f"{base_branch} — nothing in the repository settles it, and no "
-            f"recovery is safe to prescribe",
-            text=conflict_summary,
-        )
+        raise _rehearsed_conflict_refusal(ev, worktree_path, base_branch,
+                                          canonical)
 
     # Resolve the binary the record-landing emit must use BEFORE the ff-merge,
     # so a self_dev worktree that isn't built fails loudly here rather than
@@ -5027,36 +5240,7 @@ def land_worktree(
         # commit that would be rebased into main and corrupt shared history.
         offenders = _ledger_touching_commits(worktree_path, base_branch)
         if offenders:
-            noun = "commit" if len(offenders) == 1 else "commits"
-            listing = "\n".join(
-                f"  {sha[:12]}  {subject}" for sha, subject in offenders
-            )
-            # The message says "remove these commits", which the rule would
-            # normally make NO-REPORT. It is not. An Endless writer broke the
-            # ledger routing invariant to put them there, and the remedy
-            # rewrites durable history: the db-ledger is the permanent record
-            # the SQLite database is only a projection of, so commits dropped
-            # here may be recorded task state that exists nowhere else.
-            # Deciding they can go is the user's, and the broken writer is
-            # something they need told about.
-            raise agent_help.report(
-                f"cannot land {canonical}: {len(offenders)} commit(s) on the "
-                f"branch modify the database ledger, which only the main "
-                f"checkout may do. Nothing was merged.",
-                "whether those branch-side ledger commits can be thrown away — "
-                "they may hold recorded task state that exists nowhere else, "
-                "and an Endless writer put them there",
-                text=(f"cannot land {canonical}: the branch has "
-                      f"{len(offenders)} {noun} modifying the database ledger "
-                      f"({DB_LEDGER_DIR}/):\n\n"
-                      f"{listing}\n\n"
-                      f"Ledger entries are recorded on the main checkout, "
-                      f"never on a task branch — landing these would rebase a "
-                      f"branch-authored ledger segment into main and corrupt "
-                      f"the shared database history. Remove these commits from "
-                      f"the branch before retrying (inspect each with `git "
-                      f"show <sha>`)."),
-            )
+            raise _ledger_commits_refusal(canonical, offenders)
 
         # Step 3.8 (E-1416): guard against modified worktree tree before rebase.
         try:

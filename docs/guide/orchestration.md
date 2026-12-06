@@ -422,6 +422,7 @@ When your user has said to land:
 ```bash
 endless worktree land <id>
 endless worktree land <id> --dry-run        # preview without making changes
+endless worktree land <id> --check          # pre-flight: one Landable line, or the refusal
 endless worktree land <id> --keep-status    # land, but leave the status as it is
 ```
 
@@ -430,6 +431,8 @@ endless worktree land <id> --keep-status    # land, but leave the status as it i
 **A task whose delivery submits its work outside Endless does not land** (`pr`, `upstream`; see **Delivery** in `endless guide tasks`). `worktree land` refuses it; from `unlanded`, the user runs `endless worktree push <id>` instead, which pushes the branch as it is, opens or appends to its pull request, and moves the task to `awaiting`. That command is the user's alone — it speaks for them outside Endless — and an agent is refused it. Hand over the push the same way you would a land: as the user's next step, never run.
 
 `--dry-run` is the exception to the rule above: it changes nothing, so use it freely to preview what a land would do. It **rehearses the rebase** — on a throwaway branch in a throwaway checkout, both deleted afterwards — so it answers the only question about a land that is actually in doubt: whether the rebase conflicts, and if so what kind of conflict it is. Your branch, the base branch and the database are untouched either way. It exits non-zero when it predicts a conflict.
+
+**Run `--check` before you set a task `unverified`** — it is not landing, so it is yours to run. It makes every refusal the land would make about the branch, in this order, and stops at the first: uncommitted work in the worktree, branch commits that touch the ledger, a migration clash or pre-land hook veto, the rebase rehearsal, and — in a self-dev project — the compile of the rebased branch, done in the throwaway checkout, never your worktree. It does not need the task verified. Clean, it prints exactly one line, `Landable: E-NNNN onto <base> @<sha>`, naming the base commit the verdict holds for, since the base moves; fix whatever it reports instead, commit, and re-run it. `endless task verify` runs the same pre-flight before the suite, so a branch that would not land is refused before anyone spends a verify on it. `--dry-run` runs it too, under its header.
 
 `land` performs:
 
