@@ -168,3 +168,52 @@ setup   = { powershell = ["go version"] }
 		t.Error("a malformed target parsed")
 	}
 }
+
+// captureExecutor records the command a driver builds for its shell, and
+// answers with a stream the driver can normalize.
+type captureExecutor struct {
+	shell  verify.Shell
+	cmd    string
+	stdout string
+}
+
+func (c *captureExecutor) Shell() verify.Shell { return c.shell }
+func (c *captureExecutor) Exec(cmd, _ string) ([]byte, []byte, int, error) {
+	c.cmd = cmd
+	return []byte(c.stdout), nil, 0, nil
+}
+func (c *captureExecutor) ReportFile(name string) string { return `C:\r\` + name }
+func (c *captureExecutor) ReadReport(string) ([]byte, error) {
+	return []byte(`{"created": 1, "duration": 0.1, "tests": []}`), nil
+}
+func (c *captureExecutor) PytestLauncher(string, string) ([]string, error) {
+	return []string{"uv", "run", "--no-sync", "pytest"}, nil
+}
+
+// Each driver renders its command for the executor's shell: a gotest
+// selection is the same text in both, and a pytest argv is quoted and called
+// with PowerShell's call operator.
+func TestDrivers_RenderForPowerShell(t *testing.T) {
+	x := &captureExecutor{shell: verify.ShellPowerShell}
+	d, _ := verify.LookupDriver("gotest")
+	_, _ = d.Run(verify.Check{Runner: "gotest", Tests: []string{"TestA"}, Paths: []string{"./..."}}, x, "r.json")
+	if x.cmd != "go test -json -run '^(TestA)$' ./..." {
+		t.Errorf("gotest for powershell = %q", x.cmd)
+	}
+
+	d, _ = verify.LookupDriver("pytest/uv")
+	if _, err := d.Run(verify.Check{Runner: "pytest/uv", Paths: []string{"tests"}}, x, "check-0.json"); err != nil {
+		t.Fatalf("pytest Run: %v", err)
+	}
+	want := `& 'uv' 'run' '--no-sync' 'pytest' 'tests' '--json-report' '--json-report-file=C:\r\check-0.json'`
+	if x.cmd != want {
+		t.Errorf("pytest for powershell = %q, want %q", x.cmd, want)
+	}
+
+	x.stdout = "line\r\n"
+	d, _ = verify.DriverFor(verify.Check{PowerShell: "Write-Output line"})
+	res, err := d.Run(verify.Check{PowerShell: "Write-Output line", Equals: strptr("line")}, x, "")
+	if err != nil || res.Report.Results.Summary.Failed != 0 {
+		t.Errorf("a CRLF line should equal its LF form: %+v, %v", res.Report.Results.Summary, err)
+	}
+}
