@@ -1,0 +1,1 @@
+Folded into E-2802's analysis as a deferred alternative to the agent's carry (ED-1550).
