@@ -1,0 +1,1 @@
+Use git merge-tree --write-tree (or equivalent) inside task verify to test whether the branch combines cleanly with main without touching the worktree or branch. On a conflict, refuse with a message that sends the user back to the agent. Read-only, so there is nothing to revert.
