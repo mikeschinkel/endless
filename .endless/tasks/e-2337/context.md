@@ -25,3 +25,7 @@ What the user asked for:
 Today the renderer dims every in-flight id in the graph (`lineSegments`, via
 `GraphNode.InFlight`). That dimming has to stop for spawned tasks, while the
 row's dimming in the table is left as is.
+
+
+
+**Same cause for conflicts_with (2026-12-06).** Since this was filed, `SessionGraphData`'s walk follows precedes as well as blocks, but it still never follows `conflicts_with`. A conflicts_with edge is drawn only when both ends are already nodes. So an in-flight task, which `graphSeeds` excludes, vanishes from the graph along with its `<>` edges, even though it conflicts until it lands. Seen in E-2799's session: E-2222 was spawned and linked conflicts_with to E-2801 and E-2802; the graph showed `E-2802 <> E-2804` but nothing involving E-2222. Mike: it should still be in the graph, because until it lands it would conflict. The fix covers all three relation kinds alike: an open, unlanded task related to a seed stays a node until it lands.
