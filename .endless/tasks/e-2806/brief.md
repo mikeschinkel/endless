@@ -1,0 +1,1 @@
+Experiment only if the read-only merge check in verify falls short. Refuse on conflict, sending the user back to the agent. Easy to revert if it causes unintended effects, since it would rewrite a worktree a live session may be using.
