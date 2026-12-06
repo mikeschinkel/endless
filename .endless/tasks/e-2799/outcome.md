@@ -41,9 +41,6 @@ A deliberate reopen, chosen by a person, for work that is wrong. Also any change
 - An independent `claude -p` judge that reads the delta against the plan items instead of trusting the agent's carry. It's independent of the agent, but slow, non-deterministic, and it would make the Claude CLI a dependency of reconcile for other users. Try it only if carries prove wrong. Noted in E-2802's analysis.
 - An actual rebase in verify, so what's verified is exactly what lands. Try it only if the read-only merge check proves insufficient, and make it easy to revert. Noted in E-2222's analysis.
 
-## Aside
-E-2222 couldn't be spawned because its plan had no items. It now has items P1–P10, drawn from its existing plan plus the verify check folded in from this brainstorm. They are waiting for Mike's approval.
-
 ## Follow-ups
 Filed, then consolidated under ED-1550 into three new tasks plus a fold into an existing one:
 - E-2801 Sort a settled task's branch delta at land
