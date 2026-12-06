@@ -963,6 +963,11 @@ func handlePreToolUse(projectID int64, isRegistered bool, payload claudePayload)
 		return nil
 	}
 
+	// E-2684: no tool runs while the project root is off its default branch,
+	// except the switch back. Ahead of every other registered gate, since each
+	// of them judges a root whose files belong to another branch.
+	enforceRootOnDefaultBranch(projectID, payload)
+
 	// E-1012: block direct 'git commit' on main's working tree.
 	// Independent of writeTools-based enforcement so it fires even when
 	// per-task tracking is in 'off' mode.

@@ -297,6 +297,23 @@ def no_endless_tasks_server(monkeypatch, request):
 
 
 @pytest.fixture(autouse=True)
+def no_root_branch_check(monkeypatch, request):
+    """E-2684: skip the startup check that the project root is on its default
+    branch, for commands run in-process.
+
+    It reads the git checkout the test runs in, which is the developer's own:
+    left on, every in-process CLI test would pass or fail by which branch that
+    checkout has, and tests that stub `subprocess.run` would see its git calls.
+    Commands run as a subprocess are unaffected. Tests of the check opt back in
+    with `@pytest.mark.root_branch_check`.
+    """
+    if request.node.get_closest_marker("root_branch_check"):
+        return
+    from endless import root_branch
+    monkeypatch.setattr(root_branch, "off_default", lambda _cwd: None)
+
+
+@pytest.fixture(autouse=True)
 def reset_session_choice_cache():
     """E-1402: the resolver caches a single chosen session id at module
     scope so a multi-event command only prompts once. Reset before AND

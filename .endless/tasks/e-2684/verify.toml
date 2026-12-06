@@ -6,14 +6,14 @@ schema = 1
 task   = "E-2684"
 
 [[check]]
-name   = "Go: commit layer (on/off default, append, replace, delete, race retry, checkout untouched), docsweep, template render from a worktree"
+name   = "Go: commit layer (on/off default, append, replace, delete, race retry, checkout untouched), docsweep, template render from a worktree, the PreToolUse gate while the root is off its default branch"
 runner = "gotest"
-paths  = ["./internal/events/...", "./internal/docsweep/...", "./internal/templatecmd/...", "./internal/sandboxcmd/...", "./internal/eventcmd/..."]
+paths  = ["./internal/events/...", "./internal/docsweep/...", "./internal/templatecmd/...", "./internal/sandboxcmd/...", "./internal/eventcmd/...", "./internal/hookcmd/..."]
 
 [[check]]
-name   = "Python: main_commit through endless-go, mirrors, verify reports, spawn renders the task's project"
+name   = "Python: main_commit through endless-go, mirrors, verify reports, spawn renders the task's project, commands refuse and post-checkout warns while the root is off its default branch"
 runner = "pytest/uv"
-paths  = ["tests/test_main_commit.py", "tests/test_doc_mirror_commit_record.py", "tests/test_verify_cmd.py", "tests/test_handoff.py", "tests/test_verb_gate.py", "tests/test_lesson_write.py"]
+paths  = ["tests/test_main_commit.py", "tests/test_doc_mirror_commit_record.py", "tests/test_verify_cmd.py", "tests/test_handoff.py", "tests/test_verb_gate.py", "tests/test_lesson_write.py", "tests/test_root_branch.py", "tests/test_git_hook.py"]
 
 [[check]]
 name     = "end to end: worktree render and off-default commit reach main only"

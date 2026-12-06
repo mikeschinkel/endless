@@ -729,6 +729,39 @@ def main(ctx):
     # E-1962: last, so a broken cwd still reports its own (more specific)
     # diagnosis first.
     _refuse_unsupported_agent(ctx)
+    _refuse_off_default_root(ctx)
+
+
+def _refuse_off_default_root(ctx):
+    """Refuse every command while the project root is off its default branch.
+
+    E-2684: a project root stays on its default branch, since every branch of
+    work has its own worktree. Refusing here, before any command starts, means
+    nothing is half-done against another branch's files. `git-hook` and
+    `shell-init` run inside git and the shell, where a refusal would break a
+    commit or a shell launch; `--help` changes nothing.
+    """
+    if ctx.invoked_subcommand in HARNESS_EXEMPT_SUBCOMMANDS:
+        return
+    if any(a in ("--help", "-h") for a in sys.argv[1:]):
+        return
+
+    from endless import root_branch
+
+    off = root_branch.off_default(Path.cwd())
+    if off is None:
+        return
+    root = str(off.root).replace(str(Path.home()), "~", 1)
+    raise agent_help.report(
+        f"{root} is on {off.current_label}, not its default branch "
+        f"{off.default}. Nothing ran.",
+        f"whether to switch {root} back to {off.default} "
+        f"(`git -C {root} switch {off.default}`)",
+        text=(f"endless: {root} is on {off.current_label}, not its default "
+              f"branch {off.default}. Endless keeps a project root on its "
+              f"default branch; switch it back and retry:\n"
+              f"  git -C {root} switch {off.default}"),
+    )
 
 
 
@@ -1538,7 +1571,7 @@ def git_hook_cmd():
     A commit on a `task/<N>` branch gets an `Endless-Task: E-<N>` trailer, so
     `git log --format='%(trailers:key=Endless-Task,valueonly)'` maps commits to
     tasks. `endless project init` sets up the Git hooks that call these
-    commands; the first two are for those hooks, not for typing.
+    commands; the first three are for those hooks, not for typing.
     """
     pass
 
@@ -1562,6 +1595,18 @@ def git_hook_commit_msg(message_file):
     the message is empty or already has one. Always exits 0."""
     from endless import git_hook
     git_hook.run_hook("commit-msg", message_file)
+
+
+@git_hook_cmd.command("post-checkout")
+@click.argument("prev_head", required=False, default="")
+@click.argument("new_head", required=False, default="")
+@click.argument("branch_flag", required=False, default="")
+def git_hook_post_checkout(prev_head, new_head, branch_flag):
+    """Git's post-checkout hook: warn when a branch checkout moved the main
+    checkout off its default branch. Silent in a task worktree. Always exits
+    0."""
+    from endless import git_hook
+    git_hook.run_hook("post-checkout", prev_head, branch_flag)
 
 
 @git_hook_cmd.command("status")

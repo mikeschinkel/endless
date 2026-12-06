@@ -251,3 +251,19 @@ func TestCommitChanges_OutsideGitWritesTheFileAndRefusesTheCommit(t *testing.T) 
 		t.Errorf("file holds %q (%v), want it written anyway", data, rerr)
 	}
 }
+
+func TestOffDefaultBranch_ReportsTheCheckedOutBranch(t *testing.T) {
+	root, _ := initRepo(t)
+	if _, _, off, err := OffDefaultBranch(root); err != nil || off {
+		t.Fatalf("on default: off=%v err=%v", off, err)
+	}
+	offDefault(t, root)
+	cur, def, off, err := OffDefaultBranch(root)
+	if err != nil || !off || cur != "feature" || def != "main" {
+		t.Fatalf("got cur=%q def=%q off=%v err=%v", cur, def, off, err)
+	}
+	mustGit(t, root, "checkout", "-q", "--detach")
+	if cur, _, off, _ = OffDefaultBranch(root); !off || cur != "" {
+		t.Fatalf("detached: cur=%q off=%v", cur, off)
+	}
+}

@@ -41,8 +41,12 @@ from endless import agent_help
 
 TRAILER_KEY = "Endless-Task"
 
-# The two events Endless hooks, in the order git runs them.
-EVENTS = ("prepare-commit-msg", "commit-msg")
+# The events that add the trailer, in the order git runs them.
+TRAILER_EVENTS = ("prepare-commit-msg", "commit-msg")
+
+# Every event Endless hooks: the trailer's two, and post-checkout, which warns
+# when the main checkout leaves its default branch (E-2684).
+EVENTS = (*TRAILER_EVENTS, "post-checkout")
 
 # A task branch, as worktree_cmd.task_branch writes it (ED-1587).
 _TASK_BRANCH = re.compile(r"^task/(\d+)$")
@@ -127,9 +131,40 @@ def add_trailer(message_file: Path, cwd: Path | None = None) -> bool:
     return res.returncode == 0 and message_file.read_text() != text
 
 
+def warn_off_default(cwd: Path | None = None) -> bool:
+    """Warn when a checkout just moved the main checkout off its default
+    branch. Silent in a task worktree, whose branch is its own. Returns whether
+    it warned."""
+    git_dir = _git(cwd, "rev-parse", "--path-format=absolute", "--git-dir")
+    common = _git(cwd, "rev-parse", "--path-format=absolute",
+                  "--git-common-dir")
+    if git_dir.returncode != 0 or git_dir.stdout != common.stdout:
+        return False
+    from endless import root_branch
+    off = root_branch.off_default(cwd or Path.cwd())
+    if off is None:
+        return False
+    agent_help.info(
+        f"endless: {off.root} is now on {off.current_label}, not its default "
+        f"branch {off.default}. Endless keeps a project root on its default "
+        f"branch, and every endless command refuses until it is back:\n"
+        f"  git switch {off.default}", err=True)
+    return True
+
+
 def run_hook(event: str, message_file: str, source: str = "") -> None:
     """The body of `endless git-hook <event>`. Never raises: a hook that fails
-    aborts the commit."""
+    aborts the commit.
+
+    For post-checkout, message_file and source are git's previous HEAD and
+    branch flag, the latter "1" for a branch checkout and "0" for a file one."""
+    if event == "post-checkout":
+        try:
+            if source == "1":
+                warn_off_default()
+        except Exception as e:  # noqa: BLE001 — a warning is never worth failing
+            agent_help.info(f"endless git-hook post-checkout: {e}", err=True)
+        return
     try:
         if event == "prepare-commit-msg" and source in ("", "template"):
             return  # the editor has yet to run; commit-msg adds it after
@@ -238,7 +273,7 @@ def problem(repo: Repo) -> str | None:
                     "no config there, lefthook-local.yml included")
         configs = "".join(_read(repo.root / n)
                           for n in LEFTHOOK_CONFIGS + LEFTHOOK_LOCALS)
-        for event in EVENTS:
+        for event in TRAILER_EVENTS:
             hook = repo.hook_file(event)
             if _invokes(_read(hook), event):
                 continue  # the line added to a hook file lefthook leaves alone
@@ -252,7 +287,7 @@ def problem(repo: Repo) -> str | None:
                 missing.append(f"lefthook is not installed for {event} "
                                "(run `lefthook install`)")
     elif repo.manager == "husky":
-        for event in EVENTS:
+        for event in TRAILER_EVENTS:
             if not _invokes(_read(repo.root / ".husky" / event), event):
                 missing.append(f".husky/{event} does not run `endless "
                                f"git-hook {event}`")
@@ -260,7 +295,7 @@ def problem(repo: Repo) -> str | None:
         return (f"{repo.other} manages this repo's Git hooks, and Endless "
                 "cannot confirm it runs `endless git-hook`")
     else:
-        for event in EVENTS:
+        for event in TRAILER_EVENTS:
             if not _invokes(_read(repo.hook_file(event)), event):
                 missing.append(f"{repo.hook_file(event)} does not run "
                                f"`endless git-hook {event}`")

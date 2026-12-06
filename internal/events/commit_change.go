@@ -150,6 +150,19 @@ func RequireDefaultBranch(projectRoot string) error {
 	return nil
 }
 
+// OffDefaultBranch reports whether the main checkout at projectRoot has a
+// branch other than its default checked out, and which: current is "" for a
+// detached HEAD. A default branch that cannot be resolved, or that the
+// repository does not have yet, counts as on it, as it does for commits.
+func OffDefaultBranch(projectRoot string) (current, defaultBranch string, off bool, err error) {
+	target, onTarget, err := commitTarget(projectRoot)
+	if err != nil || onTarget {
+		return "", "", false, err
+	}
+	cur, _ := runGitOutput(projectRoot, "symbolic-ref", "--quiet", "--short", "HEAD")
+	return strings.TrimSpace(cur), target, true, nil
+}
+
 // commitTarget names the branch an auto-commit belongs on and whether the main
 // checkout already has it checked out.
 //
