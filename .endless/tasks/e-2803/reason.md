@@ -1,0 +1,1 @@
+Folded into E-2222 as a plan item (verify runs the land pre-flight): same cause, a land blocker found too late, and E-2222 already owned the check (ED-1550).
