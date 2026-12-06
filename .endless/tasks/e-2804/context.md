@@ -1,0 +1,1 @@
+From the E-2799 brainstorm on streamlining re-landing a settled task; see E-2799's outcome. Mike: re-approving something already approved in conversation is a waste of time more than 99% of the time. Reconciliation itself is extremely valuable; this is one of its two remaining costs.
