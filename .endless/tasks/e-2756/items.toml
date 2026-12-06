@@ -181,3 +181,8 @@ statement = "A check with as = \"agent\" or tmux = true is refused on a remote t
 id = "P38"
 kind = "deliverable"
 statement = "A powershell shell check's CRLF output is matched as LF, so equals and contains read the same on Windows"
+
+[[item]]
+id = "P39"
+kind = "deliverable"
+statement = "The orchestration guide documents targets, the powershell key, shell-keyed setup/teardown and --bypass under \"Where a suite runs\", and the tasks rules name per-target reports"
