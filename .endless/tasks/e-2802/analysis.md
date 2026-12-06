@@ -1,0 +1,1 @@
+Deferred alternative to the agent's carry: an independent claude -p judge that reads the fix-up delta against the plan items and says whether the carried verdicts hold. It's independent of the agent, but slow, non-deterministic, and for other users it would make the Claude CLI a dependency of reconcile. Try it only if carries prove wrong.
