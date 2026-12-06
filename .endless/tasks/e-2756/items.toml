@@ -171,3 +171,8 @@ statement = "The CTRF report format is unchanged, and a `local`-only run behaves
 id = "P36"
 kind = "deliverable"
 statement = "A --bypass naming a target the suite does not declare is refused as a typo, and so is a bypass that leaves nothing to run"
+
+[[item]]
+id = "P37"
+kind = "deliverable"
+statement = "A check with as = \"agent\" or tmux = true is refused on a remote target, since only local provides them"
