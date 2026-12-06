@@ -1,0 +1,1 @@
+When the user approves extra work mid-task, the agent adds the grown item already approved, with the user's words quoted as the approval. Reconciliation then files no more question for it, and the user is not asked a second time before verify. The quote keeps the approval auditable.
