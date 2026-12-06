@@ -166,3 +166,8 @@ statement = "Remote execution does not use WSL, Git Bash, a Go SSH library or `c
 id = "P23"
 kind = "exclusion"
 statement = "The CTRF report format is unchanged, and a `local`-only run behaves as before apart from a failing user run demoting an `unlanded` task and the refusal of a check that has only a `powershell` form"
+
+[[item]]
+id = "P36"
+kind = "deliverable"
+statement = "A --bypass naming a target the suite does not declare is refused as a typo, and so is a bypass that leaves nothing to run"
