@@ -8377,3 +8377,7 @@ While planning E-2756 (remote verify over SSH), I designed remote runs as endles
 ### [2026-12-06] No session ID trailer in Endless commit messages
 While planning E-2798 (trailers that record which command made each Endless auto-commit, 2026-12-06), I proposed an Endless-Session: ES-NNNN trailer next to Endless-Command and Endless-Task. Mike rejected it: a session ID means nothing on another machine, and it can mostly be worked out from the Endless-Task trailer and the commit's date and time. This was about what goes into commit messages for this task. It may also apply to other data that leaves the machine (pushed history), but Mike only said it about this trailer.
 - **Project**: endless
+
+### [2026-12-06] Re-landing a settled task: don't route small post-land changes to a new task
+In the E-2799 brainstorm on re-landing a settled task, I suggested that real code showing up on a settled task's branch should become a new task or a deliberate reopen through the full cycle. Mike called that process theater: a new task costs far more than landing a small change on the existing task, so a streamlining proposal that answers with more process makes things worse. In this area, look for ways to make the small change cheap to land on the task it belongs to.
+- **Project**: endless
