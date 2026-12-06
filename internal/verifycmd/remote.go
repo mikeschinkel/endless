@@ -119,8 +119,11 @@ end:
 // powershellArgv is the remote argv that runs script in Windows PowerShell,
 // refusing one too long for the host's command line.
 func powershellArgv(script string) (argv []string, err error) {
-	argv = []string{"powershell", "-NoProfile", "-NonInteractive", "-EncodedCommand",
-		verify.EncodePowerShell(script)}
+	// Progress records are off: with stderr redirected, Windows PowerShell
+	// writes them there as CLIXML, burying a failing check's real stderr.
+	script = "$ProgressPreference = 'SilentlyContinue'\n" + script
+	argv = []string{"powershell", "-NoProfile", "-NonInteractive", "-OutputFormat", "Text",
+		"-EncodedCommand", verify.EncodePowerShell(script)}
 	if n := len(strings.Join(argv, " ")); n > maxWindowsCommandLine {
 		err = NewErr(ErrScriptTooLong, "length", n, "limit", maxWindowsCommandLine)
 		argv = nil

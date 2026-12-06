@@ -233,8 +233,7 @@ func (o targetOutcome) status() (s string) {
 // output as one block, headed with its name, as it finishes: live output from
 // several machines interleaved cannot be read. A run with one target writes
 // straight to the terminal, as every run did before targets existed.
-func runTargets(o runOpts, s suite, root dt.DirPath, p targetPlan, hosts map[string]*remoteHost, sha string) (outcomes []targetOutcome) {
-	var stamp string
+func runTargets(o runOpts, s suite, root dt.DirPath, p targetPlan, hosts map[string]*remoteHost, sha string) (stamp string, outcomes []targetOutcome) {
 	var done chan targetOutcome
 	var single bool
 
@@ -284,7 +283,7 @@ func runTargets(o runOpts, s suite, root dt.DirPath, p targetPlan, hosts map[str
 	slices.SortFunc(outcomes, func(a, b targetOutcome) int {
 		return slices.Index(p.active, a.target) - slices.Index(p.active, b.target)
 	})
-	return outcomes
+	return stamp, outcomes
 }
 
 // targetLabel names a target for a person: its name, and for a remote target
@@ -343,10 +342,11 @@ type verdictTarget struct {
 }
 
 // writeVerdict writes the verdict file named by --verdict-file.
-func writeVerdict(file string, p targetPlan, outcomes []targetOutcome) (err error) {
+func writeVerdict(file, stamp string, p targetPlan, outcomes []targetOutcome) (err error) {
 	var v verdict
 	var data []byte
 
+	v.Run = stamp
 	v.Declared = p.declared
 	v.Bypassed = p.bypassed
 	if v.Bypassed == nil {

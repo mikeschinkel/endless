@@ -428,7 +428,7 @@ func TestSSHExecutor_PowerShellScript(t *testing.T) {
 	for i := range units {
 		units[i] = uint16(raw[2*i]) | uint16(raw[2*i+1])<<8
 	}
-	if got := string(utf16.Decode(units)); got != s {
+	if got := string(utf16.Decode(units)); !strings.HasSuffix(got, s) {
 		t.Errorf("the encoded command does not decode to the script")
 	}
 

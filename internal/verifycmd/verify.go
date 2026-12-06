@@ -319,6 +319,7 @@ func run(o runOpts) (code int, err error) {
 	var hosts map[string]*remoteHost
 	var sha string
 	var outcomes []targetOutcome
+	var stamp string
 
 	root, err = findProjectRoot()
 	if err != nil {
@@ -363,9 +364,9 @@ func run(o runOpts) (code int, err error) {
 		}
 	}
 
-	outcomes = runTargets(o, s, root, p, hosts, sha)
+	stamp, outcomes = runTargets(o, s, root, p, hosts, sha)
 	if o.verdictFile != "" {
-		if verr := writeVerdict(o.verdictFile, p, outcomes); verr != nil {
+		if verr := writeVerdict(o.verdictFile, stamp, p, outcomes); verr != nil {
 			err = verr
 			goto end
 		}
