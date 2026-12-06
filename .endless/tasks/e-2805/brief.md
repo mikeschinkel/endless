@@ -1,0 +1,1 @@
+Experiment only if agent carries turn out to be wrong. Weigh independence from the agent against slowness, non-determinism, and making the Claude CLI a dependency of reconcile for other users.
