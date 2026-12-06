@@ -1,0 +1,4882 @@
+{
+  "reportFormat": "CTRF",
+  "specVersion": "0.2.0",
+  "results": {
+    "tool": {
+      "name": "endless"
+    },
+    "summary": {
+      "tests": 443,
+      "passed": 443,
+      "failed": 0,
+      "skipped": 0,
+      "pending": 0,
+      "other": 0,
+      "start": 1796597529971,
+      "stop": 1796597561130
+    },
+    "tests": [
+      {
+        "name": "go.mod is tidy without go.work",
+        "status": "passed",
+        "duration": 0,
+        "labels": {
+          "check": "go.mod is tidy without go.work"
+        }
+      },
+      {
+        "name": "TestDiscoverScripts_KeysByNormalizedDirectoryName",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/verify"
+        ],
+        "labels": {
+          "check": "targets, shells, executor seam and remote runs (go test)"
+        }
+      },
+      {
+        "name": "TestDiscoverScripts_SkipsDirectoriesWithoutTheFile",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/verify"
+        ],
+        "labels": {
+          "check": "targets, shells, executor seam and remote runs (go test)"
+        }
+      },
+      {
+        "name": "TestDiscoverScripts_IgnoresSharedFilesBesideTheTaskDirs",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/verify"
+        ],
+        "labels": {
+          "check": "targets, shells, executor seam and remote runs (go test)"
+        }
+      },
+      {
+        "name": "TestDiscoverScripts_MissingDirectoryIsEmpty",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/verify"
+        ],
+        "labels": {
+          "check": "targets, shells, executor seam and remote runs (go test)"
+        }
+      },
+      {
+        "name": "TestDiscoverScripts_CoexistsWithAManifest",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/verify"
+        ],
+        "labels": {
+          "check": "targets, shells, executor seam and remote runs (go test)"
+        }
+      },
+      {
+        "name": "TestParseRunner/gotest",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/verify"
+        ],
+        "labels": {
+          "check": "targets, shells, executor seam and remote runs (go test)"
+        }
+      },
+      {
+        "name": "TestParseRunner/pytest",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/verify"
+        ],
+        "labels": {
+          "check": "targets, shells, executor seam and remote runs (go test)"
+        }
+      },
+      {
+        "name": "TestParseRunner/pytest/uv",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/verify"
+        ],
+        "labels": {
+          "check": "targets, shells, executor seam and remote runs (go test)"
+        }
+      },
+      {
+        "name": "TestParseRunner/vnd.newclarity.foo/bar",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/verify"
+        ],
+        "labels": {
+          "check": "targets, shells, executor seam and remote runs (go test)"
+        }
+      },
+      {
+        "name": "TestParseRunner/#00",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/verify"
+        ],
+        "labels": {
+          "check": "targets, shells, executor seam and remote runs (go test)"
+        }
+      },
+      {
+        "name": "TestParseRunner//uv",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/verify"
+        ],
+        "labels": {
+          "check": "targets, shells, executor seam and remote runs (go test)"
+        }
+      },
+      {
+        "name": "TestParseRunner/pytest/",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/verify"
+        ],
+        "labels": {
+          "check": "targets, shells, executor seam and remote runs (go test)"
+        }
+      },
+      {
+        "name": "TestParseRunner/a/b/c",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/verify"
+        ],
+        "labels": {
+          "check": "targets, shells, executor seam and remote runs (go test)"
+        }
+      },
+      {
+        "name": "TestParseRunner",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/verify"
+        ],
+        "labels": {
+          "check": "targets, shells, executor seam and remote runs (go test)"
+        }
+      },
+      {
+        "name": "TestResolvePytestLauncher_PrefersVenv",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/verify"
+        ],
+        "labels": {
+          "check": "targets, shells, executor seam and remote runs (go test)"
+        }
+      },
+      {
+        "name": "TestResolvePytestLauncher_NoneAvailable",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/verify"
+        ],
+        "labels": {
+          "check": "targets, shells, executor seam and remote runs (go test)"
+        }
+      },
+      {
+        "name": "TestResolvePytestLauncher_BareFallsToPath",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/verify"
+        ],
+        "labels": {
+          "check": "targets, shells, executor seam and remote runs (go test)"
+        }
+      },
+      {
+        "name": "TestGoTestCmd_AlwaysJSON/whole_module",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/verify"
+        ],
+        "labels": {
+          "check": "targets, shells, executor seam and remote runs (go test)"
+        }
+      },
+      {
+        "name": "TestGoTestCmd_AlwaysJSON/anchored_tests",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/verify"
+        ],
+        "labels": {
+          "check": "targets, shells, executor seam and remote runs (go test)"
+        }
+      },
+      {
+        "name": "TestGoTestCmd_AlwaysJSON/scoped_paths",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/verify"
+        ],
+        "labels": {
+          "check": "targets, shells, executor seam and remote runs (go test)"
+        }
+      },
+      {
+        "name": "TestGoTestCmd_AlwaysJSON",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/verify"
+        ],
+        "labels": {
+          "check": "targets, shells, executor seam and remote runs (go test)"
+        }
+      },
+      {
+        "name": "TestExitCodeReport/zero_exit_is_one_passing_test",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/verify"
+        ],
+        "labels": {
+          "check": "targets, shells, executor seam and remote runs (go test)"
+        }
+      },
+      {
+        "name": "TestExitCodeReport/non-zero_exit_is_one_failing_test",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/verify"
+        ],
+        "labels": {
+          "check": "targets, shells, executor seam and remote runs (go test)"
+        }
+      },
+      {
+        "name": "TestExitCodeReport/setup-error_exit_is_a_failure_too",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/verify"
+        ],
+        "labels": {
+          "check": "targets, shells, executor seam and remote runs (go test)"
+        }
+      },
+      {
+        "name": "TestExitCodeReport",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/verify"
+        ],
+        "labels": {
+          "check": "targets, shells, executor seam and remote runs (go test)"
+        }
+      },
+      {
+        "name": "TestExitCodeReport_NeverZeroTests",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/verify"
+        ],
+        "labels": {
+          "check": "targets, shells, executor seam and remote runs (go test)"
+        }
+      },
+      {
+        "name": "TestAppendExitFailure/records_an_exit_the_stream_did_not_account_for",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/verify"
+        ],
+        "labels": {
+          "check": "targets, shells, executor seam and remote runs (go test)"
+        }
+      },
+      {
+        "name": "TestAppendExitFailure/no-op_on_a_clean_exit",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/verify"
+        ],
+        "labels": {
+          "check": "targets, shells, executor seam and remote runs (go test)"
+        }
+      },
+      {
+        "name": "TestAppendExitFailure/no-op_when_the_stream_already_reported_a_failure",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/verify"
+        ],
+        "labels": {
+          "check": "targets, shells, executor seam and remote runs (go test)"
+        }
+      },
+      {
+        "name": "TestAppendExitFailure",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/verify"
+        ],
+        "labels": {
+          "check": "targets, shells, executor seam and remote runs (go test)"
+        }
+      },
+      {
+        "name": "TestCheck_ResolvedFormat/gotest_infers_gotest-json",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/verify"
+        ],
+        "labels": {
+          "check": "targets, shells, executor seam and remote runs (go test)"
+        }
+      },
+      {
+        "name": "TestCheck_ResolvedFormat/pytest_infers_pytest-json",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/verify"
+        ],
+        "labels": {
+          "check": "targets, shells, executor seam and remote runs (go test)"
+        }
+      },
+      {
+        "name": "TestCheck_ResolvedFormat/raw_with_declared_format",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/verify"
+        ],
+        "labels": {
+          "check": "targets, shells, executor seam and remote runs (go test)"
+        }
+      },
+      {
+        "name": "TestCheck_ResolvedFormat/raw_without_format_defaults_tap",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/verify"
+        ],
+        "labels": {
+          "check": "targets, shells, executor seam and remote runs (go test)"
+        }
+      },
+      {
+        "name": "TestCheck_ResolvedFormat",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/verify"
+        ],
+        "labels": {
+          "check": "targets, shells, executor seam and remote runs (go test)"
+        }
+      },
+      {
+        "name": "TestCheck_ResolvedThroughParse",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/verify"
+        ],
+        "labels": {
+          "check": "targets, shells, executor seam and remote runs (go test)"
+        }
+      },
+      {
+        "name": "TestCheck_AsAndTmuxParse",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/verify"
+        ],
+        "labels": {
+          "check": "targets, shells, executor seam and remote runs (go test)"
+        }
+      },
+      {
+        "name": "TestReport_WriteValidatesAgainstCTRFSchema",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/verify"
+        ],
+        "labels": {
+          "check": "targets, shells, executor seam and remote runs (go test)"
+        }
+      },
+      {
+        "name": "TestReport_Write",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/verify"
+        ],
+        "labels": {
+          "check": "targets, shells, executor seam and remote runs (go test)"
+        }
+      },
+      {
+        "name": "TestMergeReports",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/verify"
+        ],
+        "labels": {
+          "check": "targets, shells, executor seam and remote runs (go test)"
+        }
+      },
+      {
+        "name": "TestNormalize_UnknownFormat",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/verify"
+        ],
+        "labels": {
+          "check": "targets, shells, executor seam and remote runs (go test)"
+        }
+      },
+      {
+        "name": "TestLoadSuite_FindsSuite",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/verify"
+        ],
+        "labels": {
+          "check": "targets, shells, executor seam and remote runs (go test)"
+        }
+      },
+      {
+        "name": "TestLoadSuite_NoTasksDir",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/verify"
+        ],
+        "labels": {
+          "check": "targets, shells, executor seam and remote runs (go test)"
+        }
+      },
+      {
+        "name": "TestLoadSuite_InvalidManifestFailsLoudly",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/verify"
+        ],
+        "labels": {
+          "check": "targets, shells, executor seam and remote runs (go test)"
+        }
+      },
+      {
+        "name": "TestLoadSuite_ValidatesChecks",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/verify"
+        ],
+        "labels": {
+          "check": "targets, shells, executor seam and remote runs (go test)"
+        }
+      },
+      {
+        "name": "TestLoadSuite_MergesProjectConfig",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/verify"
+        ],
+        "labels": {
+          "check": "targets, shells, executor seam and remote runs (go test)"
+        }
+      },
+      {
+        "name": "TestLoadSuite_InvalidProjectConfigFailsLoudly",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/verify"
+        ],
+        "labels": {
+          "check": "targets, shells, executor seam and remote runs (go test)"
+        }
+      },
+      {
+        "name": "TestLoadSuite_DirCasingIsIndependentOfTaskField/lowercase_dir_canonical_task",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/verify"
+        ],
+        "labels": {
+          "check": "targets, shells, executor seam and remote runs (go test)"
+        }
+      },
+      {
+        "name": "TestLoadSuite_DirCasingIsIndependentOfTaskField/uppercase_dir_still_works",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/verify"
+        ],
+        "labels": {
+          "check": "targets, shells, executor seam and remote runs (go test)"
+        }
+      },
+      {
+        "name": "TestLoadSuite_DirCasingIsIndependentOfTaskField/lowercase_both",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/verify"
+        ],
+        "labels": {
+          "check": "targets, shells, executor seam and remote runs (go test)"
+        }
+      },
+      {
+        "name": "TestLoadSuite_DirCasingIsIndependentOfTaskField",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/verify"
+        ],
+        "labels": {
+          "check": "targets, shells, executor seam and remote runs (go test)"
+        }
+      },
+      {
+        "name": "TestLoadSuite_RejectsTaskIDMismatch",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/verify"
+        ],
+        "labels": {
+          "check": "targets, shells, executor seam and remote runs (go test)"
+        }
+      },
+      {
+        "name": "TestLoadSuite_RefusesBadCheckDir/absolute",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/verify"
+        ],
+        "labels": {
+          "check": "targets, shells, executor seam and remote runs (go test)"
+        }
+      },
+      {
+        "name": "TestLoadSuite_RefusesBadCheckDir/dot-dot",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/verify"
+        ],
+        "labels": {
+          "check": "targets, shells, executor seam and remote runs (go test)"
+        }
+      },
+      {
+        "name": "TestLoadSuite_RefusesBadCheckDir/symlink_out",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/verify"
+        ],
+        "labels": {
+          "check": "targets, shells, executor seam and remote runs (go test)"
+        }
+      },
+      {
+        "name": "TestLoadSuite_RefusesBadCheckDir/missing",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/verify"
+        ],
+        "labels": {
+          "check": "targets, shells, executor seam and remote runs (go test)"
+        }
+      },
+      {
+        "name": "TestLoadSuite_RefusesBadCheckDir/a_file",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/verify"
+        ],
+        "labels": {
+          "check": "targets, shells, executor seam and remote runs (go test)"
+        }
+      },
+      {
+        "name": "TestLoadSuite_RefusesBadCheckDir",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/verify"
+        ],
+        "labels": {
+          "check": "targets, shells, executor seam and remote runs (go test)"
+        }
+      },
+      {
+        "name": "TestLoadSuite_AcceptsCheckDirInsideRoot",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/verify"
+        ],
+        "labels": {
+          "check": "targets, shells, executor seam and remote runs (go test)"
+        }
+      },
+      {
+        "name": "TestLoadSuite_IgnoresOtherSuites",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/verify"
+        ],
+        "labels": {
+          "check": "targets, shells, executor seam and remote runs (go test)"
+        }
+      },
+      {
+        "name": "TestWithErr_NeverEnrichesAnotherPackagesError/LoadSuite:_check_dir_missing",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/verify"
+        ],
+        "labels": {
+          "check": "targets, shells, executor seam and remote runs (go test)"
+        }
+      },
+      {
+        "name": "TestWithErr_NeverEnrichesAnotherPackagesError/LoadSuite:_manifest_declares_no_checks",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/verify"
+        ],
+        "labels": {
+          "check": "targets, shells, executor seam and remote runs (go test)"
+        }
+      },
+      {
+        "name": "TestWithErr_NeverEnrichesAnotherPackagesError/LoadSuite:_manifest_is_not_TOML",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/verify"
+        ],
+        "labels": {
+          "check": "targets, shells, executor seam and remote runs (go test)"
+        }
+      },
+      {
+        "name": "TestWithErr_NeverEnrichesAnotherPackagesError/LoadSuite:_project_config_lacks_a_schema",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/verify"
+        ],
+        "labels": {
+          "check": "targets, shells, executor seam and remote runs (go test)"
+        }
+      },
+      {
+        "name": "TestWithErr_NeverEnrichesAnotherPackagesError/LoadProjectConfig:_project_config_is_not_TOML",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/verify"
+        ],
+        "labels": {
+          "check": "targets, shells, executor seam and remote runs (go test)"
+        }
+      },
+      {
+        "name": "TestWithErr_NeverEnrichesAnotherPackagesError/DiscoverScripts:_tasks_directory_unreadable",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/verify"
+        ],
+        "labels": {
+          "check": "targets, shells, executor seam and remote runs (go test)"
+        }
+      },
+      {
+        "name": "TestWithErr_NeverEnrichesAnotherPackagesError",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/verify"
+        ],
+        "labels": {
+          "check": "targets, shells, executor seam and remote runs (go test)"
+        }
+      },
+      {
+        "name": "TestShellDriver_ExitCode",
+        "status": "passed",
+        "duration": 10,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/verify"
+        ],
+        "labels": {
+          "check": "targets, shells, executor seam and remote runs (go test)"
+        }
+      },
+      {
+        "name": "TestShellDriver_Name",
+        "status": "passed",
+        "duration": 10,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/verify"
+        ],
+        "labels": {
+          "check": "targets, shells, executor seam and remote runs (go test)"
+        }
+      },
+      {
+        "name": "TestShellDriver_Matchers/contains_pass",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/verify"
+        ],
+        "labels": {
+          "check": "targets, shells, executor seam and remote runs (go test)"
+        }
+      },
+      {
+        "name": "TestShellDriver_Matchers/contains_fail",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/verify"
+        ],
+        "labels": {
+          "check": "targets, shells, executor seam and remote runs (go test)"
+        }
+      },
+      {
+        "name": "TestShellDriver_Matchers/not_contains_pass",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/verify"
+        ],
+        "labels": {
+          "check": "targets, shells, executor seam and remote runs (go test)"
+        }
+      },
+      {
+        "name": "TestShellDriver_Matchers/not_contains_fail",
+        "status": "passed",
+        "duration": 10,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/verify"
+        ],
+        "labels": {
+          "check": "targets, shells, executor seam and remote runs (go test)"
+        }
+      },
+      {
+        "name": "TestShellDriver_Matchers/equals_pass",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/verify"
+        ],
+        "labels": {
+          "check": "targets, shells, executor seam and remote runs (go test)"
+        }
+      },
+      {
+        "name": "TestShellDriver_Matchers/equals_fail",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/verify"
+        ],
+        "labels": {
+          "check": "targets, shells, executor seam and remote runs (go test)"
+        }
+      },
+      {
+        "name": "TestShellDriver_Matchers/equals_empty_pass",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/verify"
+        ],
+        "labels": {
+          "check": "targets, shells, executor seam and remote runs (go test)"
+        }
+      },
+      {
+        "name": "TestShellDriver_Matchers/equals_empty_fail",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/verify"
+        ],
+        "labels": {
+          "check": "targets, shells, executor seam and remote runs (go test)"
+        }
+      },
+      {
+        "name": "TestShellDriver_Matchers/stderr_is_not_matched",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/verify"
+        ],
+        "labels": {
+          "check": "targets, shells, executor seam and remote runs (go test)"
+        }
+      },
+      {
+        "name": "TestShellDriver_Matchers/a_failing_exit_fails_before_matchers",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/verify"
+        ],
+        "labels": {
+          "check": "targets, shells, executor seam and remote runs (go test)"
+        }
+      },
+      {
+        "name": "TestShellDriver_Matchers",
+        "status": "passed",
+        "duration": 40,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/verify"
+        ],
+        "labels": {
+          "check": "targets, shells, executor seam and remote runs (go test)"
+        }
+      },
+      {
+        "name": "TestValidate_ShellCheck/sh_alone",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/verify"
+        ],
+        "labels": {
+          "check": "targets, shells, executor seam and remote runs (go test)"
+        }
+      },
+      {
+        "name": "TestValidate_ShellCheck/sh_with_matchers",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/verify"
+        ],
+        "labels": {
+          "check": "targets, shells, executor seam and remote runs (go test)"
+        }
+      },
+      {
+        "name": "TestValidate_ShellCheck/sh_with_as_and_tmux",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/verify"
+        ],
+        "labels": {
+          "check": "targets, shells, executor seam and remote runs (go test)"
+        }
+      },
+      {
+        "name": "TestValidate_ShellCheck/sh_+_runner",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/verify"
+        ],
+        "labels": {
+          "check": "targets, shells, executor seam and remote runs (go test)"
+        }
+      },
+      {
+        "name": "TestValidate_ShellCheck/sh_+_command",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/verify"
+        ],
+        "labels": {
+          "check": "targets, shells, executor seam and remote runs (go test)"
+        }
+      },
+      {
+        "name": "TestValidate_ShellCheck/sh_+_tests",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/verify"
+        ],
+        "labels": {
+          "check": "targets, shells, executor seam and remote runs (go test)"
+        }
+      },
+      {
+        "name": "TestValidate_ShellCheck/sh_+_paths",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/verify"
+        ],
+        "labels": {
+          "check": "targets, shells, executor seam and remote runs (go test)"
+        }
+      },
+      {
+        "name": "TestValidate_ShellCheck/sh_+_format",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/verify"
+        ],
+        "labels": {
+          "check": "targets, shells, executor seam and remote runs (go test)"
+        }
+      },
+      {
+        "name": "TestValidate_ShellCheck/contains_without_sh",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/verify"
+        ],
+        "labels": {
+          "check": "targets, shells, executor seam and remote runs (go test)"
+        }
+      },
+      {
+        "name": "TestValidate_ShellCheck/not_contains_without_sh",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/verify"
+        ],
+        "labels": {
+          "check": "targets, shells, executor seam and remote runs (go test)"
+        }
+      },
+      {
+        "name": "TestValidate_ShellCheck/equals_without_sh",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/verify"
+        ],
+        "labels": {
+          "check": "targets, shells, executor seam and remote runs (go test)"
+        }
+      },
+      {
+        "name": "TestValidate_ShellCheck/neither_runner_nor_sh",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/verify"
+        ],
+        "labels": {
+          "check": "targets, shells, executor seam and remote runs (go test)"
+        }
+      },
+      {
+        "name": "TestValidate_ShellCheck/name_on_a_runner_check",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/verify"
+        ],
+        "labels": {
+          "check": "targets, shells, executor seam and remote runs (go test)"
+        }
+      },
+      {
+        "name": "TestValidate_ShellCheck",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/verify"
+        ],
+        "labels": {
+          "check": "targets, shells, executor seam and remote runs (go test)"
+        }
+      },
+      {
+        "name": "TestLookupDriver/gotest",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/verify"
+        ],
+        "labels": {
+          "check": "targets, shells, executor seam and remote runs (go test)"
+        }
+      },
+      {
+        "name": "TestLookupDriver/pytest",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/verify"
+        ],
+        "labels": {
+          "check": "targets, shells, executor seam and remote runs (go test)"
+        }
+      },
+      {
+        "name": "TestLookupDriver/pytest/uv",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/verify"
+        ],
+        "labels": {
+          "check": "targets, shells, executor seam and remote runs (go test)"
+        }
+      },
+      {
+        "name": "TestLookupDriver/bats",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/verify"
+        ],
+        "labels": {
+          "check": "targets, shells, executor seam and remote runs (go test)"
+        }
+      },
+      {
+        "name": "TestLookupDriver/vnd.newclarity.foo/bar",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/verify"
+        ],
+        "labels": {
+          "check": "targets, shells, executor seam and remote runs (go test)"
+        }
+      },
+      {
+        "name": "TestLookupDriver/pytest/poetry",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/verify"
+        ],
+        "labels": {
+          "check": "targets, shells, executor seam and remote runs (go test)"
+        }
+      },
+      {
+        "name": "TestLookupDriver/gotest/uv",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/verify"
+        ],
+        "labels": {
+          "check": "targets, shells, executor seam and remote runs (go test)"
+        }
+      },
+      {
+        "name": "TestLookupDriver/a/b/c",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/verify"
+        ],
+        "labels": {
+          "check": "targets, shells, executor seam and remote runs (go test)"
+        }
+      },
+      {
+        "name": "TestLookupDriver/pytest/",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/verify"
+        ],
+        "labels": {
+          "check": "targets, shells, executor seam and remote runs (go test)"
+        }
+      },
+      {
+        "name": "TestLookupDriver//uv",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/verify"
+        ],
+        "labels": {
+          "check": "targets, shells, executor seam and remote runs (go test)"
+        }
+      },
+      {
+        "name": "TestLookupDriver",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/verify"
+        ],
+        "labels": {
+          "check": "targets, shells, executor seam and remote runs (go test)"
+        }
+      },
+      {
+        "name": "TestGenericDriver_RunTAP",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/verify"
+        ],
+        "labels": {
+          "check": "targets, shells, executor seam and remote runs (go test)"
+        }
+      },
+      {
+        "name": "TestGenericDriver_RunReportsFailures",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/verify"
+        ],
+        "labels": {
+          "check": "targets, shells, executor seam and remote runs (go test)"
+        }
+      },
+      {
+        "name": "TestAccessorsRefuseBeforeInitialize",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/settings"
+        ],
+        "labels": {
+          "check": "targets, shells, executor seam and remote runs (go test)"
+        }
+      },
+      {
+        "name": "TestInitialize_ValidRegistryIsOrderedAndFrozen",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/settings"
+        ],
+        "labels": {
+          "check": "targets, shells, executor seam and remote runs (go test)"
+        }
+      },
+      {
+        "name": "TestInitialize_ReportsEveryFailure",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/settings"
+        ],
+        "labels": {
+          "check": "targets, shells, executor seam and remote runs (go test)"
+        }
+      },
+      {
+        "name": "TestInitialize_RefusesAMalformedShapedDefault/path=relative/dir",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/settings"
+        ],
+        "labels": {
+          "check": "targets, shells, executor seam and remote runs (go test)"
+        }
+      },
+      {
+        "name": "TestInitialize_RefusesAMalformedShapedDefault/path=",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/settings"
+        ],
+        "labels": {
+          "check": "targets, shells, executor seam and remote runs (go test)"
+        }
+      },
+      {
+        "name": "TestInitialize_RefusesAMalformedShapedDefault/name=a.b",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/settings"
+        ],
+        "labels": {
+          "check": "targets, shells, executor seam and remote runs (go test)"
+        }
+      },
+      {
+        "name": "TestInitialize_RefusesAMalformedShapedDefault/name=",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/settings"
+        ],
+        "labels": {
+          "check": "targets, shells, executor seam and remote runs (go test)"
+        }
+      },
+      {
+        "name": "TestInitialize_RefusesAMalformedShapedDefault/command=ghostty_-e",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/settings"
+        ],
+        "labels": {
+          "check": "targets, shells, executor seam and remote runs (go test)"
+        }
+      },
+      {
+        "name": "TestInitialize_RefusesAMalformedShapedDefault",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/settings"
+        ],
+        "labels": {
+          "check": "targets, shells, executor seam and remote runs (go test)"
+        }
+      },
+      {
+        "name": "TestShapeChecks",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/settings"
+        ],
+        "labels": {
+          "check": "targets, shells, executor seam and remote runs (go test)"
+        }
+      },
+      {
+        "name": "TestKindExportNames",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/settings"
+        ],
+        "labels": {
+          "check": "targets, shells, executor seam and remote runs (go test)"
+        }
+      },
+      {
+        "name": "TestResolve",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/settings"
+        ],
+        "labels": {
+          "check": "targets, shells, executor seam and remote runs (go test)"
+        }
+      },
+      {
+        "name": "TestParseOptIn",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/settings"
+        ],
+        "labels": {
+          "check": "targets, shells, executor seam and remote runs (go test)"
+        }
+      },
+      {
+        "name": "TestLegacyReplacement",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/settings"
+        ],
+        "labels": {
+          "check": "targets, shells, executor seam and remote runs (go test)"
+        }
+      },
+      {
+        "name": "TestEveryGroupIsSubsetOfAll",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/taskstatus"
+        ],
+        "labels": {
+          "check": "targets, shells, executor seam and remote runs (go test)"
+        }
+      },
+      {
+        "name": "TestNoGroupHasDuplicates",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/taskstatus"
+        ],
+        "labels": {
+          "check": "targets, shells, executor seam and remote runs (go test)"
+        }
+      },
+      {
+        "name": "TestEveryGroupHasASlug",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/taskstatus"
+        ],
+        "labels": {
+          "check": "targets, shells, executor seam and remote runs (go test)"
+        }
+      },
+      {
+        "name": "TestActionablePartitionsAll",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/taskstatus"
+        ],
+        "labels": {
+          "check": "targets, shells, executor seam and remote runs (go test)"
+        }
+      },
+      {
+        "name": "TestChildrenStateOrderPartitionsAll",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/taskstatus"
+        ],
+        "labels": {
+          "check": "targets, shells, executor seam and remote runs (go test)"
+        }
+      },
+      {
+        "name": "TestSessionDispositionsPartitionAll",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/taskstatus"
+        ],
+        "labels": {
+          "check": "targets, shells, executor seam and remote runs (go test)"
+        }
+      },
+      {
+        "name": "TestSettledIsTerminalPlusTheGates",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/taskstatus"
+        ],
+        "labels": {
+          "check": "targets, shells, executor seam and remote runs (go test)"
+        }
+      },
+      {
+        "name": "TestReportedIsSettledMinusTheAbandonments",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/taskstatus"
+        ],
+        "labels": {
+          "check": "targets, shells, executor seam and remote runs (go test)"
+        }
+      },
+      {
+        "name": "TestTheTwoLanesAreDisjoint",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/taskstatus"
+        ],
+        "labels": {
+          "check": "targets, shells, executor seam and remote runs (go test)"
+        }
+      },
+      {
+        "name": "TestVerificationTrackIsItsTerminalsPlusUnverified",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/taskstatus"
+        ],
+        "labels": {
+          "check": "targets, shells, executor seam and remote runs (go test)"
+        }
+      },
+      {
+        "name": "TestEveryStatusHasLabelAndGlyph",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/taskstatus"
+        ],
+        "labels": {
+          "check": "targets, shells, executor seam and remote runs (go test)"
+        }
+      },
+      {
+        "name": "TestStatusGlyphsAreSingleWidth",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/taskstatus"
+        ],
+        "labels": {
+          "check": "targets, shells, executor seam and remote runs (go test)"
+        }
+      },
+      {
+        "name": "TestGlyphsAreDistinct",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/taskstatus"
+        ],
+        "labels": {
+          "check": "targets, shells, executor seam and remote runs (go test)"
+        }
+      },
+      {
+        "name": "TestGetReturnsMembersInGroupOrder",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/taskstatus"
+        ],
+        "labels": {
+          "check": "targets, shells, executor seam and remote runs (go test)"
+        }
+      },
+      {
+        "name": "TestGetReturnsDefensiveCopy",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/taskstatus"
+        ],
+        "labels": {
+          "check": "targets, shells, executor seam and remote runs (go test)"
+        }
+      },
+      {
+        "name": "TestGetUnknownGroupIsNil",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/taskstatus"
+        ],
+        "labels": {
+          "check": "targets, shells, executor seam and remote runs (go test)"
+        }
+      },
+      {
+        "name": "TestHas",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/taskstatus"
+        ],
+        "labels": {
+          "check": "targets, shells, executor seam and remote runs (go test)"
+        }
+      },
+      {
+        "name": "TestSQLListQuotesAndJoins",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/taskstatus"
+        ],
+        "labels": {
+          "check": "targets, shells, executor seam and remote runs (go test)"
+        }
+      },
+      {
+        "name": "TestSQLListMatchesGet",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/taskstatus"
+        ],
+        "labels": {
+          "check": "targets, shells, executor seam and remote runs (go test)"
+        }
+      },
+      {
+        "name": "TestRank",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/taskstatus"
+        ],
+        "labels": {
+          "check": "targets, shells, executor seam and remote runs (go test)"
+        }
+      },
+      {
+        "name": "TestLabelAndGlyphUnknownStatus",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/taskstatus"
+        ],
+        "labels": {
+          "check": "targets, shells, executor seam and remote runs (go test)"
+        }
+      },
+      {
+        "name": "TestValidate",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/taskstatus"
+        ],
+        "labels": {
+          "check": "targets, shells, executor seam and remote runs (go test)"
+        }
+      },
+      {
+        "name": "TestParseGroupRoundTrip",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/taskstatus"
+        ],
+        "labels": {
+          "check": "targets, shells, executor seam and remote runs (go test)"
+        }
+      },
+      {
+        "name": "TestParseGroupRejectsUnknown",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/taskstatus"
+        ],
+        "labels": {
+          "check": "targets, shells, executor seam and remote runs (go test)"
+        }
+      },
+      {
+        "name": "TestGroupMembershipIsPinned",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/taskstatus"
+        ],
+        "labels": {
+          "check": "targets, shells, executor seam and remote runs (go test)"
+        }
+      },
+      {
+        "name": "TestEveryEndpointIsInTheVocabulary",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/taskstatus"
+        ],
+        "labels": {
+          "check": "targets, shells, executor seam and remote runs (go test)"
+        }
+      },
+      {
+        "name": "TestEveryStatusIsReachableFromEntry",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/taskstatus"
+        ],
+        "labels": {
+          "check": "targets, shells, executor seam and remote runs (go test)"
+        }
+      },
+      {
+        "name": "TestEveryNonTerminalStatusHasAWayOut",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/taskstatus"
+        ],
+        "labels": {
+          "check": "targets, shells, executor seam and remote runs (go test)"
+        }
+      },
+      {
+        "name": "TestEveryTypeCanFinish",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/taskstatus"
+        ],
+        "labels": {
+          "check": "targets, shells, executor seam and remote runs (go test)"
+        }
+      },
+      {
+        "name": "TestNoDuplicateEdges",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/taskstatus"
+        ],
+        "labels": {
+          "check": "targets, shells, executor seam and remote runs (go test)"
+        }
+      },
+      {
+        "name": "TestNoSelfEdges",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/taskstatus"
+        ],
+        "labels": {
+          "check": "targets, shells, executor seam and remote runs (go test)"
+        }
+      },
+      {
+        "name": "TestEveryTransitionHasALabel",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/taskstatus"
+        ],
+        "labels": {
+          "check": "targets, shells, executor seam and remote runs (go test)"
+        }
+      },
+      {
+        "name": "TestLabelDoesNotRepeatItsActor",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/taskstatus"
+        ],
+        "labels": {
+          "check": "targets, shells, executor seam and remote runs (go test)"
+        }
+      },
+      {
+        "name": "TestPlanAttachPromotionIsALegalEdge",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/taskstatus"
+        ],
+        "labels": {
+          "check": "targets, shells, executor seam and remote runs (go test)"
+        }
+      },
+      {
+        "name": "TestClaimPromotesMatchesClaimEdges",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/taskstatus"
+        ],
+        "labels": {
+          "check": "targets, shells, executor seam and remote runs (go test)"
+        }
+      },
+      {
+        "name": "TestTheReportedCaseIsRefused",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/taskstatus"
+        ],
+        "labels": {
+          "check": "targets, shells, executor seam and remote runs (go test)"
+        }
+      },
+      {
+        "name": "TestTransitionAllowedWalksTheTable",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/taskstatus"
+        ],
+        "labels": {
+          "check": "targets, shells, executor seam and remote runs (go test)"
+        }
+      },
+      {
+        "name": "TestSelfTransitionIsAlwaysAllowed",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/taskstatus"
+        ],
+        "labels": {
+          "check": "targets, shells, executor seam and remote runs (go test)"
+        }
+      },
+      {
+        "name": "TestUnknownFromStatusCanEscape",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/taskstatus"
+        ],
+        "labels": {
+          "check": "targets, shells, executor seam and remote runs (go test)"
+        }
+      },
+      {
+        "name": "TestUnknownToStatusIsRefused",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/taskstatus"
+        ],
+        "labels": {
+          "check": "targets, shells, executor seam and remote runs (go test)"
+        }
+      },
+      {
+        "name": "TestTypeRestrictedLaneRefusesTheOtherTypes",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/taskstatus"
+        ],
+        "labels": {
+          "check": "targets, shells, executor seam and remote runs (go test)"
+        }
+      },
+      {
+        "name": "TestReviewGateIsMandatoryForFindingsTypes",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/taskstatus"
+        ],
+        "labels": {
+          "check": "targets, shells, executor seam and remote runs (go test)"
+        }
+      },
+      {
+        "name": "TestReviewGateRefusesImplementationTypes",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/taskstatus"
+        ],
+        "labels": {
+          "check": "targets, shells, executor seam and remote runs (go test)"
+        }
+      },
+      {
+        "name": "TestEveryTypeFinishesViaExactlyOneLane",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/taskstatus"
+        ],
+        "labels": {
+          "check": "targets, shells, executor seam and remote runs (go test)"
+        }
+      },
+      {
+        "name": "TestReachableFromIsInVocabularyOrder",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/taskstatus"
+        ],
+        "labels": {
+          "check": "targets, shells, executor seam and remote runs (go test)"
+        }
+      },
+      {
+        "name": "TestReachableFromRespectsType",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/taskstatus"
+        ],
+        "labels": {
+          "check": "targets, shells, executor seam and remote runs (go test)"
+        }
+      },
+      {
+        "name": "TestReachableFromATerminalStatusIsNotEmptyForReversibleOnes",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/taskstatus"
+        ],
+        "labels": {
+          "check": "targets, shells, executor seam and remote runs (go test)"
+        }
+      },
+      {
+        "name": "TestRenderMermaidIsByteStable",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/taskstatus"
+        ],
+        "labels": {
+          "check": "targets, shells, executor seam and remote runs (go test)"
+        }
+      },
+      {
+        "name": "TestRenderMermaidDrawsEveryEdge",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/taskstatus"
+        ],
+        "labels": {
+          "check": "targets, shells, executor seam and remote runs (go test)"
+        }
+      },
+      {
+        "name": "TestRenderMermaidDrawsEntryAndTerminals",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/taskstatus"
+        ],
+        "labels": {
+          "check": "targets, shells, executor seam and remote runs (go test)"
+        }
+      },
+      {
+        "name": "TestRenderMermaidMentionsNoRetiredStatus",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/taskstatus"
+        ],
+        "labels": {
+          "check": "targets, shells, executor seam and remote runs (go test)"
+        }
+      },
+      {
+        "name": "TestEdgeLabelPutsTheActorFirst",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/taskstatus"
+        ],
+        "labels": {
+          "check": "targets, shells, executor seam and remote runs (go test)"
+        }
+      },
+      {
+        "name": "TestEdgeLabelNamesTheTypeRestriction",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/taskstatus"
+        ],
+        "labels": {
+          "check": "targets, shells, executor seam and remote runs (go test)"
+        }
+      },
+      {
+        "name": "TestActorString",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/taskstatus"
+        ],
+        "labels": {
+          "check": "targets, shells, executor seam and remote runs (go test)"
+        }
+      },
+      {
+        "name": "TestTransitionsReturnsDefensiveCopy",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/taskstatus"
+        ],
+        "labels": {
+          "check": "targets, shells, executor seam and remote runs (go test)"
+        }
+      },
+      {
+        "name": "TestLandedEdges",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/taskstatus"
+        ],
+        "labels": {
+          "check": "targets, shells, executor seam and remote runs (go test)"
+        }
+      },
+      {
+        "name": "TestBuild_ValuesAndSources",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/settingscmd"
+        ],
+        "labels": {
+          "check": "targets, shells, executor seam and remote runs (go test)"
+        }
+      },
+      {
+        "name": "TestBuild_RefusesALegacyBoolean",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/settingscmd"
+        ],
+        "labels": {
+          "check": "targets, shells, executor seam and remote runs (go test)"
+        }
+      },
+      {
+        "name": "TestMigrateFile",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/settingscmd"
+        ],
+        "labels": {
+          "check": "targets, shells, executor seam and remote runs (go test)"
+        }
+      },
+      {
+        "name": "TestMigrateFile_MissingFile",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/settingscmd"
+        ],
+        "labels": {
+          "check": "targets, shells, executor seam and remote runs (go test)"
+        }
+      },
+      {
+        "name": "TestMetadata",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/settingscmd"
+        ],
+        "labels": {
+          "check": "targets, shells, executor seam and remote runs (go test)"
+        }
+      },
+      {
+        "name": "TestMerge_AutoSpawnEnabledIsNeverInherited",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/config"
+        ],
+        "labels": {
+          "check": "targets, shells, executor seam and remote runs (go test)"
+        }
+      },
+      {
+        "name": "TestMerge_AutoSpawnCadenceInherits",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/config"
+        ],
+        "labels": {
+          "check": "targets, shells, executor seam and remote runs (go test)"
+        }
+      },
+      {
+        "name": "TestLoadProject",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/config"
+        ],
+        "labels": {
+          "check": "targets, shells, executor seam and remote runs (go test)"
+        }
+      },
+      {
+        "name": "TestMerge_FaultTriageEnabledIsNeverInherited",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/config"
+        ],
+        "labels": {
+          "check": "targets, shells, executor seam and remote runs (go test)"
+        }
+      },
+      {
+        "name": "TestMerge_MainSyncEnabledIsNeverInherited",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/config"
+        ],
+        "labels": {
+          "check": "targets, shells, executor seam and remote runs (go test)"
+        }
+      },
+      {
+        "name": "TestMerge_ChecksGlobalOnly",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/config"
+        ],
+        "labels": {
+          "check": "targets, shells, executor seam and remote runs (go test)"
+        }
+      },
+      {
+        "name": "TestMerge_ChecksProjectOverridesCLI",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/config"
+        ],
+        "labels": {
+          "check": "targets, shells, executor seam and remote runs (go test)"
+        }
+      },
+      {
+        "name": "TestMerge_ChecksUnsetInherits",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/config"
+        ],
+        "labels": {
+          "check": "targets, shells, executor seam and remote runs (go test)"
+        }
+      },
+      {
+        "name": "TestMerge_ChecksKeysFromBothLayers",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/config"
+        ],
+        "labels": {
+          "check": "targets, shells, executor seam and remote runs (go test)"
+        }
+      },
+      {
+        "name": "TestMerge_TrackingProjectInheritsCLI",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/config"
+        ],
+        "labels": {
+          "check": "targets, shells, executor seam and remote runs (go test)"
+        }
+      },
+      {
+        "name": "TestMerge_TrackingProjectOverrides",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/config"
+        ],
+        "labels": {
+          "check": "targets, shells, executor seam and remote runs (go test)"
+        }
+      },
+      {
+        "name": "TestMerge_GlobalOnlyFieldsFlowThrough",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/config"
+        ],
+        "labels": {
+          "check": "targets, shells, executor seam and remote runs (go test)"
+        }
+      },
+      {
+        "name": "TestMerge_ProjectOnlyFieldsPreserved",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/config"
+        ],
+        "labels": {
+          "check": "targets, shells, executor seam and remote runs (go test)"
+        }
+      },
+      {
+        "name": "TestTmuxIsCLIOnly",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/config"
+        ],
+        "labels": {
+          "check": "targets, shells, executor seam and remote runs (go test)"
+        }
+      },
+      {
+        "name": "TestMerge_GitHooksLayered",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/config"
+        ],
+        "labels": {
+          "check": "targets, shells, executor seam and remote runs (go test)"
+        }
+      },
+      {
+        "name": "TestNormalize_AcceptsTheThreeSpellings",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/config"
+        ],
+        "labels": {
+          "check": "targets, shells, executor seam and remote runs (go test)"
+        }
+      },
+      {
+        "name": "TestNormalize_RefusesALegacyBoolean",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/config"
+        ],
+        "labels": {
+          "check": "targets, shells, executor seam and remote runs (go test)"
+        }
+      },
+      {
+        "name": "TestNormalize_RefusesAnUnknownSpelling",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/config"
+        ],
+        "labels": {
+          "check": "targets, shells, executor seam and remote runs (go test)"
+        }
+      },
+      {
+        "name": "TestOptIns",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/config"
+        ],
+        "labels": {
+          "check": "targets, shells, executor seam and remote runs (go test)"
+        }
+      },
+      {
+        "name": "TestLeafKeys",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/config"
+        ],
+        "labels": {
+          "check": "targets, shells, executor seam and remote runs (go test)"
+        }
+      },
+      {
+        "name": "TestEveryCurrentVersionIsListed",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/shipped"
+        ],
+        "labels": {
+          "check": "targets, shells, executor seam and remote runs (go test)"
+        }
+      },
+      {
+        "name": "TestVersionsAreUniqueAndBelongToAKind",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/shipped"
+        ],
+        "labels": {
+          "check": "targets, shells, executor seam and remote runs (go test)"
+        }
+      },
+      {
+        "name": "TestDecide",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/shipped"
+        ],
+        "labels": {
+          "check": "targets, shells, executor seam and remote runs (go test)"
+        }
+      },
+      {
+        "name": "TestEndlessShipsTheSameFileItHolds",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/shipped"
+        ],
+        "labels": {
+          "check": "targets, shells, executor seam and remote runs (go test)"
+        }
+      },
+      {
+        "name": "TestTheRulesNameWhatTheRefusalsPointAt",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/shipped"
+        ],
+        "labels": {
+          "check": "targets, shells, executor seam and remote runs (go test)"
+        }
+      },
+      {
+        "name": "TestTheRulesTeachTheManifestFormOnly",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/shipped"
+        ],
+        "labels": {
+          "check": "targets, shells, executor seam and remote runs (go test)"
+        }
+      },
+      {
+        "name": "TestOneLineSendsAScriptSuiteReaderToTheHarnessHeader",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/shipped"
+        ],
+        "labels": {
+          "check": "targets, shells, executor seam and remote runs (go test)"
+        }
+      },
+      {
+        "name": "TestSlogHandlerCreatesNothingUntilItLogs",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/refusal"
+        ],
+        "labels": {
+          "check": "targets, shells, executor seam and remote runs (go test)"
+        }
+      },
+      {
+        "name": "TestGoldenVerdicts/no-report",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/refusal"
+        ],
+        "labels": {
+          "check": "targets, shells, executor seam and remote runs (go test)"
+        }
+      },
+      {
+        "name": "TestGoldenVerdicts/report",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/refusal"
+        ],
+        "labels": {
+          "check": "targets, shells, executor seam and remote runs (go test)"
+        }
+      },
+      {
+        "name": "TestGoldenVerdicts/report-if",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/refusal"
+        ],
+        "labels": {
+          "check": "targets, shells, executor seam and remote runs (go test)"
+        }
+      },
+      {
+        "name": "TestGoldenVerdicts/fault",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/refusal"
+        ],
+        "labels": {
+          "check": "targets, shells, executor seam and remote runs (go test)"
+        }
+      },
+      {
+        "name": "TestGoldenVerdicts/warn",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/refusal"
+        ],
+        "labels": {
+          "check": "targets, shells, executor seam and remote runs (go test)"
+        }
+      },
+      {
+        "name": "TestGoldenVerdicts/info",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/refusal"
+        ],
+        "labels": {
+          "check": "targets, shells, executor seam and remote runs (go test)"
+        }
+      },
+      {
+        "name": "TestGoldenVerdicts",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/refusal"
+        ],
+        "labels": {
+          "check": "targets, shells, executor seam and remote runs (go test)"
+        }
+      },
+      {
+        "name": "TestHumanRenderingIsTodaysText/the_agent's_remedy_is_not_added_to_a_person's_message",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/refusal"
+        ],
+        "labels": {
+          "check": "targets, shells, executor seam and remote runs (go test)"
+        }
+      },
+      {
+        "name": "TestHumanRenderingIsTodaysText/report_carries_no_remedy,_because_there_is_nothing_to_do_but_ask",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/refusal"
+        ],
+        "labels": {
+          "check": "targets, shells, executor seam and remote runs (go test)"
+        }
+      },
+      {
+        "name": "TestHumanRenderingIsTodaysText/Text_pins_today's_bytes_when_the_message_does_not_decompose",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/refusal"
+        ],
+        "labels": {
+          "check": "targets, shells, executor seam and remote runs (go test)"
+        }
+      },
+      {
+        "name": "TestHumanRenderingIsTodaysText/fault_reads_as_the_error_it_wraps",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/refusal"
+        ],
+        "labels": {
+          "check": "targets, shells, executor seam and remote runs (go test)"
+        }
+      },
+      {
+        "name": "TestHumanRenderingIsTodaysText",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/refusal"
+        ],
+        "labels": {
+          "check": "targets, shells, executor seam and remote runs (go test)"
+        }
+      },
+      {
+        "name": "TestHumanRemedyNeverReachesAnAgent",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/refusal"
+        ],
+        "labels": {
+          "check": "targets, shells, executor seam and remote runs (go test)"
+        }
+      },
+      {
+        "name": "TestBracketOnlyWhenTruncationCanSplitIt",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/refusal"
+        ],
+        "labels": {
+          "check": "targets, shells, executor seam and remote runs (go test)"
+        }
+      },
+      {
+        "name": "TestFromClassifiesAnUnclassifiedError",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/refusal"
+        ],
+        "labels": {
+          "check": "targets, shells, executor seam and remote runs (go test)"
+        }
+      },
+      {
+        "name": "TestHookAudienceIgnoresTheEnvironment",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/refusal"
+        ],
+        "labels": {
+          "check": "targets, shells, executor seam and remote runs (go test)"
+        }
+      },
+      {
+        "name": "TestErrorImplementsError",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/refusal"
+        ],
+        "labels": {
+          "check": "targets, shells, executor seam and remote runs (go test)"
+        }
+      },
+      {
+        "name": "TestSettersDoNotMutateASharedValue",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/refusal"
+        ],
+        "labels": {
+          "check": "targets, shells, executor seam and remote runs (go test)"
+        }
+      },
+      {
+        "name": "TestVerdictDoesNotRepeatTheBinaryPrefix",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/refusal"
+        ],
+        "labels": {
+          "check": "targets, shells, executor seam and remote runs (go test)"
+        }
+      },
+      {
+        "name": "TestVerdictDoesNotRestateTheCommand",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/refusal"
+        ],
+        "labels": {
+          "check": "targets, shells, executor seam and remote runs (go test)"
+        }
+      },
+      {
+        "name": "TestNoStderrOutsideThisPackage",
+        "status": "passed",
+        "duration": 40,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/refusal"
+        ],
+        "labels": {
+          "check": "targets, shells, executor seam and remote runs (go test)"
+        }
+      },
+      {
+        "name": "TestTheCheckCanSeeAnOffender",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/refusal"
+        ],
+        "labels": {
+          "check": "targets, shells, executor seam and remote runs (go test)"
+        }
+      },
+      {
+        "name": "TestTheCheckReachesTheWholeTree",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/refusal"
+        ],
+        "labels": {
+          "check": "targets, shells, executor seam and remote runs (go test)"
+        }
+      },
+      {
+        "name": "TestGotestDriver_Run",
+        "status": "passed",
+        "duration": 1140,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/verify"
+        ],
+        "labels": {
+          "check": "targets, shells, executor seam and remote runs (go test)"
+        }
+      },
+      {
+        "name": "TestParseManifest_Env",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/verify"
+        ],
+        "labels": {
+          "check": "targets, shells, executor seam and remote runs (go test)"
+        }
+      },
+      {
+        "name": "TestParseProjectConfig_Env",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/verify"
+        ],
+        "labels": {
+          "check": "targets, shells, executor seam and remote runs (go test)"
+        }
+      },
+      {
+        "name": "TestMerge_EnvTaskWins",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/verify"
+        ],
+        "labels": {
+          "check": "targets, shells, executor seam and remote runs (go test)"
+        }
+      },
+      {
+        "name": "TestParse_EnvRefusesRunnerKeys/HOME",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/verify"
+        ],
+        "labels": {
+          "check": "targets, shells, executor seam and remote runs (go test)"
+        }
+      },
+      {
+        "name": "TestParse_EnvRefusesRunnerKeys/XDG_CONFIG_HOME",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/verify"
+        ],
+        "labels": {
+          "check": "targets, shells, executor seam and remote runs (go test)"
+        }
+      },
+      {
+        "name": "TestParse_EnvRefusesRunnerKeys/ENDLESS_SESSION_ID",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/verify"
+        ],
+        "labels": {
+          "check": "targets, shells, executor seam and remote runs (go test)"
+        }
+      },
+      {
+        "name": "TestParse_EnvRefusesRunnerKeys/ENDLESS_VERIFY_DIR",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/verify"
+        ],
+        "labels": {
+          "check": "targets, shells, executor seam and remote runs (go test)"
+        }
+      },
+      {
+        "name": "TestParse_EnvRefusesRunnerKeys",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/verify"
+        ],
+        "labels": {
+          "check": "targets, shells, executor seam and remote runs (go test)"
+        }
+      },
+      {
+        "name": "TestLoadSuite_EnvRefusalNamesKeyAndFile",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/verify"
+        ],
+        "labels": {
+          "check": "targets, shells, executor seam and remote runs (go test)"
+        }
+      },
+      {
+        "name": "TestParseGotestJSON",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/verify"
+        ],
+        "labels": {
+          "check": "targets, shells, executor seam and remote runs (go test)"
+        }
+      },
+      {
+        "name": "TestParseGotestJSON_Malformed",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/verify"
+        ],
+        "labels": {
+          "check": "targets, shells, executor seam and remote runs (go test)"
+        }
+      },
+      {
+        "name": "TestParseManifest_ValidFull",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/verify"
+        ],
+        "labels": {
+          "check": "targets, shells, executor seam and remote runs (go test)"
+        }
+      },
+      {
+        "name": "TestParseManifest_ValidMinimal",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/verify"
+        ],
+        "labels": {
+          "check": "targets, shells, executor seam and remote runs (go test)"
+        }
+      },
+      {
+        "name": "TestParseManifest_MissingRequiredField/missing_task",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/verify"
+        ],
+        "labels": {
+          "check": "targets, shells, executor seam and remote runs (go test)"
+        }
+      },
+      {
+        "name": "TestParseManifest_MissingRequiredField/missing_schema",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/verify"
+        ],
+        "labels": {
+          "check": "targets, shells, executor seam and remote runs (go test)"
+        }
+      },
+      {
+        "name": "TestParseManifest_MissingRequiredField",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/verify"
+        ],
+        "labels": {
+          "check": "targets, shells, executor seam and remote runs (go test)"
+        }
+      },
+      {
+        "name": "TestParseManifest_NoChecks",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/verify"
+        ],
+        "labels": {
+          "check": "targets, shells, executor seam and remote runs (go test)"
+        }
+      },
+      {
+        "name": "TestParseManifest_CheckValidation/tests_on_a_raw_runner_is_rejected",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/verify"
+        ],
+        "labels": {
+          "check": "targets, shells, executor seam and remote runs (go test)"
+        }
+      },
+      {
+        "name": "TestParseManifest_CheckValidation/paths_on_a_raw_runner_is_rejected",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/verify"
+        ],
+        "labels": {
+          "check": "targets, shells, executor seam and remote runs (go test)"
+        }
+      },
+      {
+        "name": "TestParseManifest_CheckValidation/raw_runner_without_command_is_rejected",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/verify"
+        ],
+        "labels": {
+          "check": "targets, shells, executor seam and remote runs (go test)"
+        }
+      },
+      {
+        "name": "TestParseManifest_CheckValidation/raw_runner_with_unknown_format_is_rejected",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/verify"
+        ],
+        "labels": {
+          "check": "targets, shells, executor seam and remote runs (go test)"
+        }
+      },
+      {
+        "name": "TestParseManifest_CheckValidation/first-class_with_both_tests_and_command_is_rejected",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/verify"
+        ],
+        "labels": {
+          "check": "targets, shells, executor seam and remote runs (go test)"
+        }
+      },
+      {
+        "name": "TestParseManifest_CheckValidation/first-class_with_neither_selection_nor_command_is_rejected",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/verify"
+        ],
+        "labels": {
+          "check": "targets, shells, executor seam and remote runs (go test)"
+        }
+      },
+      {
+        "name": "TestParseManifest_CheckValidation/first-class_with_a_mismatched_explicit_format_is_rejected",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/verify"
+        ],
+        "labels": {
+          "check": "targets, shells, executor seam and remote runs (go test)"
+        }
+      },
+      {
+        "name": "TestParseManifest_CheckValidation/check_without_a_runner_is_rejected",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/verify"
+        ],
+        "labels": {
+          "check": "targets, shells, executor seam and remote runs (go test)"
+        }
+      },
+      {
+        "name": "TestParseManifest_CheckValidation",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/verify"
+        ],
+        "labels": {
+          "check": "targets, shells, executor seam and remote runs (go test)"
+        }
+      },
+      {
+        "name": "TestParseManifest_FirstClassConsistentVariants/explicit_matching_format",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/verify"
+        ],
+        "labels": {
+          "check": "targets, shells, executor seam and remote runs (go test)"
+        }
+      },
+      {
+        "name": "TestParseManifest_FirstClassConsistentVariants/command-mode_escape_hatch",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/verify"
+        ],
+        "labels": {
+          "check": "targets, shells, executor seam and remote runs (go test)"
+        }
+      },
+      {
+        "name": "TestParseManifest_FirstClassConsistentVariants/paths-only_selection",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/verify"
+        ],
+        "labels": {
+          "check": "targets, shells, executor seam and remote runs (go test)"
+        }
+      },
+      {
+        "name": "TestParseManifest_FirstClassConsistentVariants",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/verify"
+        ],
+        "labels": {
+          "check": "targets, shells, executor seam and remote runs (go test)"
+        }
+      },
+      {
+        "name": "TestParseManifest_UnknownSchemaVersion",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/verify"
+        ],
+        "labels": {
+          "check": "targets, shells, executor seam and remote runs (go test)"
+        }
+      },
+      {
+        "name": "TestParseManifest_UnknownKeysRejected",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/verify"
+        ],
+        "labels": {
+          "check": "targets, shells, executor seam and remote runs (go test)"
+        }
+      },
+      {
+        "name": "TestParseManifest_TopLevelKeyAfterCheckRejected",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/verify"
+        ],
+        "labels": {
+          "check": "targets, shells, executor seam and remote runs (go test)"
+        }
+      },
+      {
+        "name": "TestParseManifest_MalformedTOML",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/verify"
+        ],
+        "labels": {
+          "check": "targets, shells, executor seam and remote runs (go test)"
+        }
+      },
+      {
+        "name": "TestFormat_Valid",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/verify"
+        ],
+        "labels": {
+          "check": "targets, shells, executor seam and remote runs (go test)"
+        }
+      },
+      {
+        "name": "TestMerge_NilProjectIsIdentity",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/verify"
+        ],
+        "labels": {
+          "check": "targets, shells, executor seam and remote runs (go test)"
+        }
+      },
+      {
+        "name": "TestMerge_SetupProjectFirstThenTask",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/verify"
+        ],
+        "labels": {
+          "check": "targets, shells, executor seam and remote runs (go test)"
+        }
+      },
+      {
+        "name": "TestMerge_TeardownProjectFirstThenTask",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/verify"
+        ],
+        "labels": {
+          "check": "targets, shells, executor seam and remote runs (go test)"
+        }
+      },
+      {
+        "name": "TestMerge_SeedProjectFirstThenTask",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/verify"
+        ],
+        "labels": {
+          "check": "targets, shells, executor seam and remote runs (go test)"
+        }
+      },
+      {
+        "name": "TestMerge_NeedsDefaultVsExplicitEmptyOverride",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/verify"
+        ],
+        "labels": {
+          "check": "targets, shells, executor seam and remote runs (go test)"
+        }
+      },
+      {
+        "name": "TestMerge_DoesNotMutateInputs",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/verify"
+        ],
+        "labels": {
+          "check": "targets, shells, executor seam and remote runs (go test)"
+        }
+      },
+      {
+        "name": "TestParseProjectConfig_ValidFull",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/verify"
+        ],
+        "labels": {
+          "check": "targets, shells, executor seam and remote runs (go test)"
+        }
+      },
+      {
+        "name": "TestParseProjectConfig_MinimalSchemaOnly",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/verify"
+        ],
+        "labels": {
+          "check": "targets, shells, executor seam and remote runs (go test)"
+        }
+      },
+      {
+        "name": "TestParseProjectConfig_MissingSchema",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/verify"
+        ],
+        "labels": {
+          "check": "targets, shells, executor seam and remote runs (go test)"
+        }
+      },
+      {
+        "name": "TestParseProjectConfig_UnknownSchema",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/verify"
+        ],
+        "labels": {
+          "check": "targets, shells, executor seam and remote runs (go test)"
+        }
+      },
+      {
+        "name": "TestParseProjectConfig_RejectsNonProjectKeys/runner",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/verify"
+        ],
+        "labels": {
+          "check": "targets, shells, executor seam and remote runs (go test)"
+        }
+      },
+      {
+        "name": "TestParseProjectConfig_RejectsNonProjectKeys/task",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/verify"
+        ],
+        "labels": {
+          "check": "targets, shells, executor seam and remote runs (go test)"
+        }
+      },
+      {
+        "name": "TestParseProjectConfig_RejectsNonProjectKeys/tiers",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/verify"
+        ],
+        "labels": {
+          "check": "targets, shells, executor seam and remote runs (go test)"
+        }
+      },
+      {
+        "name": "TestParseProjectConfig_RejectsNonProjectKeys/format",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/verify"
+        ],
+        "labels": {
+          "check": "targets, shells, executor seam and remote runs (go test)"
+        }
+      },
+      {
+        "name": "TestParseProjectConfig_RejectsNonProjectKeys",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/verify"
+        ],
+        "labels": {
+          "check": "targets, shells, executor seam and remote runs (go test)"
+        }
+      },
+      {
+        "name": "TestParsePytestJSON",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/verify"
+        ],
+        "labels": {
+          "check": "targets, shells, executor seam and remote runs (go test)"
+        }
+      },
+      {
+        "name": "TestParsePytestJSON_OutcomeMapping",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/verify"
+        ],
+        "labels": {
+          "check": "targets, shells, executor seam and remote runs (go test)"
+        }
+      },
+      {
+        "name": "TestParseTAP",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/verify"
+        ],
+        "labels": {
+          "check": "targets, shells, executor seam and remote runs (go test)"
+        }
+      },
+      {
+        "name": "TestSteps_BothFormsDecode",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/verify"
+        ],
+        "labels": {
+          "check": "targets, shells, executor seam and remote runs (go test)"
+        }
+      },
+      {
+        "name": "TestSteps_RefusesAnUnknownShellAndABadShape",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/verify"
+        ],
+        "labels": {
+          "check": "targets, shells, executor seam and remote runs (go test)"
+        }
+      },
+      {
+        "name": "TestMerge_StepsByShellAndTargets",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/verify"
+        ],
+        "labels": {
+          "check": "targets, shells, executor seam and remote runs (go test)"
+        }
+      },
+      {
+        "name": "TestValidateTargets",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/verify"
+        ],
+        "labels": {
+          "check": "targets, shells, executor seam and remote runs (go test)"
+        }
+      },
+      {
+        "name": "TestHasForm",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/verify"
+        ],
+        "labels": {
+          "check": "targets, shells, executor seam and remote runs (go test)"
+        }
+      },
+      {
+        "name": "TestMissingForms",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/verify"
+        ],
+        "labels": {
+          "check": "targets, shells, executor seam and remote runs (go test)"
+        }
+      },
+      {
+        "name": "TestShell_Quote",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/verify"
+        ],
+        "labels": {
+          "check": "targets, shells, executor seam and remote runs (go test)"
+        }
+      },
+      {
+        "name": "TestParseProjectConfig_TargetsAndShellSteps",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/verify"
+        ],
+        "labels": {
+          "check": "targets, shells, executor seam and remote runs (go test)"
+        }
+      },
+      {
+        "name": "TestDrivers_RenderForPowerShell",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/verify"
+        ],
+        "labels": {
+          "check": "targets, shells, executor seam and remote runs (go test)"
+        }
+      },
+      {
+        "name": "TestRun_ChecksRunInDir",
+        "status": "passed",
+        "duration": 1070,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/verifycmd"
+        ],
+        "labels": {
+          "check": "targets, shells, executor seam and remote runs (go test)"
+        }
+      },
+      {
+        "name": "TestRun_IgnoresOtherTasksRottedSuite",
+        "status": "passed",
+        "duration": 10,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/verifycmd"
+        ],
+        "labels": {
+          "check": "targets, shells, executor seam and remote runs (go test)"
+        }
+      },
+      {
+        "name": "TestRunnerTmuxConfigIsWhatTheGuardAccepts",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/verifycmd"
+        ],
+        "labels": {
+          "check": "targets, shells, executor seam and remote runs (go test)"
+        }
+      },
+      {
+        "name": "TestIsolatedEnv_CarriesCallerBuildCaches",
+        "status": "passed",
+        "duration": 20,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/verifycmd"
+        ],
+        "labels": {
+          "check": "targets, shells, executor seam and remote runs (go test)"
+        }
+      },
+      {
+        "name": "TestIsolatedEnv_KeepsCallerSetCache",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/verifycmd"
+        ],
+        "labels": {
+          "check": "targets, shells, executor seam and remote runs (go test)"
+        }
+      },
+      {
+        "name": "TestCallerBuildCaches_SkipsMissingTool",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/verifycmd"
+        ],
+        "labels": {
+          "check": "targets, shells, executor seam and remote runs (go test)"
+        }
+      },
+      {
+        "name": "TestRun_ScriptSuite_SeesCallerGOCACHE",
+        "status": "passed",
+        "duration": 170,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/verifycmd"
+        ],
+        "labels": {
+          "check": "targets, shells, executor seam and remote runs (go test)"
+        }
+      },
+      {
+        "name": "TestMakeRunDir_IsCanonical",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/verifycmd"
+        ],
+        "labels": {
+          "check": "targets, shells, executor seam and remote runs (go test)"
+        }
+      },
+      {
+        "name": "TestIsolatedEnv_HomeIsCanonical",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/verifycmd"
+        ],
+        "labels": {
+          "check": "targets, shells, executor seam and remote runs (go test)"
+        }
+      },
+      {
+        "name": "TestRun_ScriptSuite_SeesCanonicalHome",
+        "status": "passed",
+        "duration": 210,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/verifycmd"
+        ],
+        "labels": {
+          "check": "targets, shells, executor seam and remote runs (go test)"
+        }
+      },
+      {
+        "name": "TestEnvValuesFindsBothKeys",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/verifycmd"
+        ],
+        "labels": {
+          "check": "targets, shells, executor seam and remote runs (go test)"
+        }
+      },
+      {
+        "name": "TestRun_GoModRowsComeFirst",
+        "status": "passed",
+        "duration": 60,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/verifycmd"
+        ],
+        "labels": {
+          "check": "targets, shells, executor seam and remote runs (go test)"
+        }
+      },
+      {
+        "name": "TestRun_UntidyGoModFailsRunWithDiffAndRemedy",
+        "status": "passed",
+        "duration": 50,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/verifycmd"
+        ],
+        "labels": {
+          "check": "targets, shells, executor seam and remote runs (go test)"
+        }
+      },
+      {
+        "name": "TestRun_NoGoModRowForNonGoWorktree",
+        "status": "passed",
+        "duration": 10,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/verifycmd"
+        ],
+        "labels": {
+          "check": "targets, shells, executor seam and remote runs (go test)"
+        }
+      },
+      {
+        "name": "TestRun_GoModRowSkippedWhenMainHasGoWork",
+        "status": "passed",
+        "duration": 20,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/verifycmd"
+        ],
+        "labels": {
+          "check": "targets, shells, executor seam and remote runs (go test)"
+        }
+      },
+      {
+        "name": "TestRun_OldGoFailsGoModRow",
+        "status": "passed",
+        "duration": 230,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/verifycmd"
+        ],
+        "labels": {
+          "check": "targets, shells, executor seam and remote runs (go test)"
+        }
+      },
+      {
+        "name": "TestGoModFailure_NamesOnlyOutOfRepoReplaces",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/verifycmd"
+        ],
+        "labels": {
+          "check": "targets, shells, executor seam and remote runs (go test)"
+        }
+      },
+      {
+        "name": "TestGuard_AllowsYourOwnLandedTaskFromItsWorktree",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/verifycmd"
+        ],
+        "labels": {
+          "check": "targets, shells, executor seam and remote runs (go test)"
+        }
+      },
+      {
+        "name": "TestGuard_RefusesAForeignLandedTask",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/verifycmd"
+        ],
+        "labels": {
+          "check": "targets, shells, executor seam and remote runs (go test)"
+        }
+      },
+      {
+        "name": "TestGuard_AllowsAnUnlandedForeignTask",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/verifycmd"
+        ],
+        "labels": {
+          "check": "targets, shells, executor seam and remote runs (go test)"
+        }
+      },
+      {
+        "name": "TestGuard_SessionEnvNamesAnOwner",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/verifycmd"
+        ],
+        "labels": {
+          "check": "targets, shells, executor seam and remote runs (go test)"
+        }
+      },
+      {
+        "name": "TestGuard_FailsOpenWithNoMainDatabase",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/verifycmd"
+        ],
+        "labels": {
+          "check": "targets, shells, executor seam and remote runs (go test)"
+        }
+      },
+      {
+        "name": "TestGuard_IgnoresANonTaskID",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/verifycmd"
+        ],
+        "labels": {
+          "check": "targets, shells, executor seam and remote runs (go test)"
+        }
+      },
+      {
+        "name": "TestGuard_RefusesEveryForeignSuiteInADirectorySweep",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/verifycmd"
+        ],
+        "labels": {
+          "check": "targets, shells, executor seam and remote runs (go test)"
+        }
+      },
+      {
+        "name": "TestTaskNumber",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/verifycmd"
+        ],
+        "labels": {
+          "check": "targets, shells, executor seam and remote runs (go test)"
+        }
+      },
+      {
+        "name": "TestPersonEnv_StripsTheCallersIdentity",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/verifycmd"
+        ],
+        "labels": {
+          "check": "targets, shells, executor seam and remote runs (go test)"
+        }
+      },
+      {
+        "name": "TestAgentEnv_IsTheSupportedHarness",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/verifycmd"
+        ],
+        "labels": {
+          "check": "targets, shells, executor seam and remote runs (go test)"
+        }
+      },
+      {
+        "name": "TestWriteAgentEnv",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/verifycmd"
+        ],
+        "labels": {
+          "check": "targets, shells, executor seam and remote runs (go test)"
+        }
+      },
+      {
+        "name": "TestMakeTmuxDir_FitsASocketPath",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/verifycmd"
+        ],
+        "labels": {
+          "check": "targets, shells, executor seam and remote runs (go test)"
+        }
+      },
+      {
+        "name": "TestSnapshotScript_KeepsTheLayout",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/verifycmd"
+        ],
+        "labels": {
+          "check": "targets, shells, executor seam and remote runs (go test)"
+        }
+      },
+      {
+        "name": "TestRun_ScriptSuite_RunsASnapshot",
+        "status": "passed",
+        "duration": 570,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/verifycmd"
+        ],
+        "labels": {
+          "check": "targets, shells, executor seam and remote runs (go test)"
+        }
+      },
+      {
+        "name": "TestRun_ScriptSuite_SameVerdictWhoeverRunsIt/person",
+        "status": "passed",
+        "duration": 180,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/verifycmd"
+        ],
+        "labels": {
+          "check": "targets, shells, executor seam and remote runs (go test)"
+        }
+      },
+      {
+        "name": "TestRun_ScriptSuite_SameVerdictWhoeverRunsIt/agent",
+        "status": "passed",
+        "duration": 150,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/verifycmd"
+        ],
+        "labels": {
+          "check": "targets, shells, executor seam and remote runs (go test)"
+        }
+      },
+      {
+        "name": "TestRun_ScriptSuite_SameVerdictWhoeverRunsIt",
+        "status": "passed",
+        "duration": 330,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/verifycmd"
+        ],
+        "labels": {
+          "check": "targets, shells, executor seam and remote runs (go test)"
+        }
+      },
+      {
+        "name": "TestRun_Manifest_AsAgentIsPerCheck",
+        "status": "passed",
+        "duration": 20,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/verifycmd"
+        ],
+        "labels": {
+          "check": "targets, shells, executor seam and remote runs (go test)"
+        }
+      },
+      {
+        "name": "TestRun_PrivateTmuxIsTornDown",
+        "status": "passed",
+        "duration": 190,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/verifycmd"
+        ],
+        "labels": {
+          "check": "targets, shells, executor seam and remote runs (go test)"
+        }
+      },
+      {
+        "name": "TestRun_Manifest_TmuxIsPerCheck",
+        "status": "passed",
+        "duration": 60,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/verifycmd"
+        ],
+        "labels": {
+          "check": "targets, shells, executor seam and remote runs (go test)"
+        }
+      },
+      {
+        "name": "TestRun_LocalAndRemoteTargetsBothPass",
+        "status": "passed",
+        "duration": 220,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/verifycmd"
+        ],
+        "labels": {
+          "check": "targets, shells, executor seam and remote runs (go test)"
+        }
+      },
+      {
+        "name": "TestRun_ARemoteFailureFailsTheRun",
+        "status": "passed",
+        "duration": 210,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/verifycmd"
+        ],
+        "labels": {
+          "check": "targets, shells, executor seam and remote runs (go test)"
+        }
+      },
+      {
+        "name": "TestRun_RemoteEnvExpandsAgainstTheHost",
+        "status": "passed",
+        "duration": 190,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/verifycmd"
+        ],
+        "labels": {
+          "check": "targets, shells, executor seam and remote runs (go test)"
+        }
+      },
+      {
+        "name": "TestRun_RemoteFileStreamCheck",
+        "status": "passed",
+        "duration": 450,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/verifycmd"
+        ],
+        "labels": {
+          "check": "targets, shells, executor seam and remote runs (go test)"
+        }
+      },
+      {
+        "name": "TestRun_KeepLeavesTheRemoteRunDir",
+        "status": "passed",
+        "duration": 200,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/verifycmd"
+        ],
+        "labels": {
+          "check": "targets, shells, executor seam and remote runs (go test)"
+        }
+      },
+      {
+        "name": "TestRun_UnmappedTargetRefusedUnlessBypassed",
+        "status": "passed",
+        "duration": 50,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/verifycmd"
+        ],
+        "labels": {
+          "check": "targets, shells, executor seam and remote runs (go test)"
+        }
+      },
+      {
+        "name": "TestRun_UnknownBypassRefused",
+        "status": "passed",
+        "duration": 30,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/verifycmd"
+        ],
+        "labels": {
+          "check": "targets, shells, executor seam and remote runs (go test)"
+        }
+      },
+      {
+        "name": "TestRun_UnreachableHostRefused",
+        "status": "passed",
+        "duration": 160,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/verifycmd"
+        ],
+        "labels": {
+          "check": "targets, shells, executor seam and remote runs (go test)"
+        }
+      },
+      {
+        "name": "TestRun_MissingFormRefused",
+        "status": "passed",
+        "duration": 40,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/verifycmd"
+        ],
+        "labels": {
+          "check": "targets, shells, executor seam and remote runs (go test)"
+        }
+      },
+      {
+        "name": "TestRun_AgentCheckRefusedOnARemoteTarget",
+        "status": "passed",
+        "duration": 170,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/verifycmd"
+        ],
+        "labels": {
+          "check": "targets, shells, executor seam and remote runs (go test)"
+        }
+      },
+      {
+        "name": "TestPlanTargets",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/verifycmd"
+        ],
+        "labels": {
+          "check": "targets, shells, executor seam and remote runs (go test)"
+        }
+      },
+      {
+        "name": "TestSSHExecutor_PowerShellScript",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/verifycmd"
+        ],
+        "labels": {
+          "check": "targets, shells, executor seam and remote runs (go test)"
+        }
+      },
+      {
+        "name": "TestParseProbe",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/verifycmd"
+        ],
+        "labels": {
+          "check": "targets, shells, executor seam and remote runs (go test)"
+        }
+      },
+      {
+        "name": "TestRun_EachRunWritesItsOwnReport",
+        "status": "passed",
+        "duration": 260,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/verifycmd"
+        ],
+        "labels": {
+          "check": "targets, shells, executor seam and remote runs (go test)"
+        }
+      },
+      {
+        "name": "TestRun_CTRFLineOnlyOnAFailingRun/passing_run_prints_no_CTRF_line",
+        "status": "passed",
+        "duration": 130,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/verifycmd"
+        ],
+        "labels": {
+          "check": "targets, shells, executor seam and remote runs (go test)"
+        }
+      },
+      {
+        "name": "TestRun_CTRFLineOnlyOnAFailingRun/failing_run_names_its_cache_report",
+        "status": "passed",
+        "duration": 150,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/verifycmd"
+        ],
+        "labels": {
+          "check": "targets, shells, executor seam and remote runs (go test)"
+        }
+      },
+      {
+        "name": "TestRun_CTRFLineOnlyOnAFailingRun",
+        "status": "passed",
+        "duration": 280,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/verifycmd"
+        ],
+        "labels": {
+          "check": "targets, shells, executor seam and remote runs (go test)"
+        }
+      },
+      {
+        "name": "TestResetSandboxClearsTheWorktreeSandbox",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/verifycmd"
+        ],
+        "labels": {
+          "check": "targets, shells, executor seam and remote runs (go test)"
+        }
+      },
+      {
+        "name": "TestResetSandboxOutsideWorktreeIsANoop",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/verifycmd"
+        ],
+        "labels": {
+          "check": "targets, shells, executor seam and remote runs (go test)"
+        }
+      },
+      {
+        "name": "TestRun_ScriptSuite_ExitCodeIsTheVerdict/passes",
+        "status": "passed",
+        "duration": 140,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/verifycmd"
+        ],
+        "labels": {
+          "check": "targets, shells, executor seam and remote runs (go test)"
+        }
+      },
+      {
+        "name": "TestRun_ScriptSuite_ExitCodeIsTheVerdict/fails",
+        "status": "passed",
+        "duration": 140,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/verifycmd"
+        ],
+        "labels": {
+          "check": "targets, shells, executor seam and remote runs (go test)"
+        }
+      },
+      {
+        "name": "TestRun_ScriptSuite_ExitCodeIsTheVerdict/setup_error_keeps_its_own_exit_code",
+        "status": "passed",
+        "duration": 150,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/verifycmd"
+        ],
+        "labels": {
+          "check": "targets, shells, executor seam and remote runs (go test)"
+        }
+      },
+      {
+        "name": "TestRun_ScriptSuite_ExitCodeIsTheVerdict",
+        "status": "passed",
+        "duration": 430,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/verifycmd"
+        ],
+        "labels": {
+          "check": "targets, shells, executor seam and remote runs (go test)"
+        }
+      },
+      {
+        "name": "TestRun_ScriptSuite_ExportsTAPPathAndTaskID",
+        "status": "passed",
+        "duration": 130,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/verifycmd"
+        ],
+        "labels": {
+          "check": "targets, shells, executor seam and remote runs (go test)"
+        }
+      },
+      {
+        "name": "TestSuiteEnv_AddsNoPermissionGrantingVariable",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/verifycmd"
+        ],
+        "labels": {
+          "check": "targets, shells, executor seam and remote runs (go test)"
+        }
+      },
+      {
+        "name": "TestRun_ScriptSuite_NormalizesTAP",
+        "status": "passed",
+        "duration": 130,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/verifycmd"
+        ],
+        "labels": {
+          "check": "targets, shells, executor seam and remote runs (go test)"
+        }
+      },
+      {
+        "name": "TestRun_ScriptSuite_ReconcilesAnUnexplainedExit",
+        "status": "passed",
+        "duration": 140,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/verifycmd"
+        ],
+        "labels": {
+          "check": "targets, shells, executor seam and remote runs (go test)"
+        }
+      },
+      {
+        "name": "TestRun_ManifestWinsOverScript",
+        "status": "passed",
+        "duration": 10,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/verifycmd"
+        ],
+        "labels": {
+          "check": "targets, shells, executor seam and remote runs (go test)"
+        }
+      },
+      {
+        "name": "TestRun_NoSuiteNamesBothFilenames",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/verifycmd"
+        ],
+        "labels": {
+          "check": "targets, shells, executor seam and remote runs (go test)"
+        }
+      },
+      {
+        "name": "TestRun_ScriptSuite_RunsIsolated",
+        "status": "passed",
+        "duration": 150,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/verifycmd"
+        ],
+        "labels": {
+          "check": "targets, shells, executor seam and remote runs (go test)"
+        }
+      },
+      {
+        "name": "TestRun_ShellChecks",
+        "status": "passed",
+        "duration": 30,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/verifycmd"
+        ],
+        "labels": {
+          "check": "targets, shells, executor seam and remote runs (go test)"
+        }
+      },
+      {
+        "name": "TestRun_ShellCheckAsAgent",
+        "status": "passed",
+        "duration": 10,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/verifycmd"
+        ],
+        "labels": {
+          "check": "targets, shells, executor seam and remote runs (go test)"
+        }
+      },
+      {
+        "name": "TestApplySuiteEnv_ExpandsAgainstRunEnv",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/verifycmd"
+        ],
+        "labels": {
+          "check": "targets, shells, executor seam and remote runs (go test)"
+        }
+      },
+      {
+        "name": "TestRun_SuiteEnvReachesSetupChecksAndTeardown",
+        "status": "passed",
+        "duration": 20,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/verifycmd"
+        ],
+        "labels": {
+          "check": "targets, shells, executor seam and remote runs (go test)"
+        }
+      },
+      {
+        "name": "TestRun_SuiteEnvRefusesReservedKey",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/verifycmd"
+        ],
+        "labels": {
+          "check": "targets, shells, executor seam and remote runs (go test)"
+        }
+      },
+      {
+        "name": "TestRun_GoModRowUsesSuiteEnvAfterSetup",
+        "status": "passed",
+        "duration": 50,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/verifycmd"
+        ],
+        "labels": {
+          "check": "targets, shells, executor seam and remote runs (go test)"
+        }
+      },
+      {
+        "name": "TestRun_GoModRowFailsWithoutSuiteEnv",
+        "status": "passed",
+        "duration": 50,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/verifycmd"
+        ],
+        "labels": {
+          "check": "targets, shells, executor seam and remote runs (go test)"
+        }
+      },
+      {
+        "name": "TestRun_PassingSuite",
+        "status": "passed",
+        "duration": 10,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/verifycmd"
+        ],
+        "labels": {
+          "check": "targets, shells, executor seam and remote runs (go test)"
+        }
+      },
+      {
+        "name": "TestRun_FailingSuite",
+        "status": "passed",
+        "duration": 10,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/verifycmd"
+        ],
+        "labels": {
+          "check": "targets, shells, executor seam and remote runs (go test)"
+        }
+      },
+      {
+        "name": "TestRun_RunnerErrorFailsLoudly",
+        "status": "passed",
+        "duration": 10,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/verifycmd"
+        ],
+        "labels": {
+          "check": "targets, shells, executor seam and remote runs (go test)"
+        }
+      },
+      {
+        "name": "TestRun_NeedsGuard",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/verifycmd"
+        ],
+        "labels": {
+          "check": "targets, shells, executor seam and remote runs (go test)"
+        }
+      },
+      {
+        "name": "TestRun_SeedGuard",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/verifycmd"
+        ],
+        "labels": {
+          "check": "targets, shells, executor seam and remote runs (go test)"
+        }
+      },
+      {
+        "name": "TestRun_UnknownTask",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/verifycmd"
+        ],
+        "labels": {
+          "check": "targets, shells, executor seam and remote runs (go test)"
+        }
+      },
+      {
+        "name": "TestIsolatedEnvReplacesHomeAndXDG",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/verifycmd"
+        ],
+        "labels": {
+          "check": "targets, shells, executor seam and remote runs (go test)"
+        }
+      },
+      {
+        "name": "TestCountsLine/all_pass",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/verifycmd"
+        ],
+        "labels": {
+          "check": "targets, shells, executor seam and remote runs (go test)"
+        }
+      },
+      {
+        "name": "TestCountsLine/with_failures_leads_with_failed",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/verifycmd"
+        ],
+        "labels": {
+          "check": "targets, shells, executor seam and remote runs (go test)"
+        }
+      },
+      {
+        "name": "TestCountsLine/with_skips",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/verifycmd"
+        ],
+        "labels": {
+          "check": "targets, shells, executor seam and remote runs (go test)"
+        }
+      },
+      {
+        "name": "TestCountsLine",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/endless/internal/verifycmd"
+        ],
+        "labels": {
+          "check": "targets, shells, executor seam and remote runs (go test)"
+        }
+      },
+      {
+        "name": "tests/test_verify_cmd.py::test_explicit_id_builds_command_and_propagates_exit",
+        "status": "passed",
+        "duration": 268,
+        "suite": [
+          "tests/test_verify_cmd.py"
+        ],
+        "labels": {
+          "check": "verdict-driven status, --bypass and per-target reports (pytest)"
+        }
+      },
+      {
+        "name": "tests/test_verify_cmd.py::test_a_verdict_file_is_requested",
+        "status": "passed",
+        "duration": 60,
+        "suite": [
+          "tests/test_verify_cmd.py"
+        ],
+        "labels": {
+          "check": "verdict-driven status, --bypass and per-target reports (pytest)"
+        }
+      },
+      {
+        "name": "tests/test_verify_cmd.py::test_bypass_passed_through",
+        "status": "passed",
+        "duration": 58,
+        "suite": [
+          "tests/test_verify_cmd.py"
+        ],
+        "labels": {
+          "check": "verdict-driven status, --bypass and per-target reports (pytest)"
+        }
+      },
+      {
+        "name": "tests/test_verify_cmd.py::test_a_full_pass_moves_the_task_to_unlanded",
+        "status": "passed",
+        "duration": 58,
+        "suite": [
+          "tests/test_verify_cmd.py"
+        ],
+        "labels": {
+          "check": "verdict-driven status, --bypass and per-target reports (pytest)"
+        }
+      },
+      {
+        "name": "tests/test_verify_cmd.py::test_a_bypassed_pass_moves_nothing",
+        "status": "passed",
+        "duration": 59,
+        "suite": [
+          "tests/test_verify_cmd.py"
+        ],
+        "labels": {
+          "check": "verdict-driven status, --bypass and per-target reports (pytest)"
+        }
+      },
+      {
+        "name": "tests/test_verify_cmd.py::test_a_failing_target_moves_the_task_back",
+        "status": "passed",
+        "duration": 68,
+        "suite": [
+          "tests/test_verify_cmd.py"
+        ],
+        "labels": {
+          "check": "verdict-driven status, --bypass and per-target reports (pytest)"
+        }
+      },
+      {
+        "name": "tests/test_verify_cmd.py::test_a_bypassed_failure_moves_nothing",
+        "status": "passed",
+        "duration": 58,
+        "suite": [
+          "tests/test_verify_cmd.py"
+        ],
+        "labels": {
+          "check": "verdict-driven status, --bypass and per-target reports (pytest)"
+        }
+      },
+      {
+        "name": "tests/test_verify_cmd.py::test_a_target_that_could_not_finish_is_not_a_failure",
+        "status": "passed",
+        "duration": 66,
+        "suite": [
+          "tests/test_verify_cmd.py"
+        ],
+        "labels": {
+          "check": "verdict-driven status, --bypass and per-target reports (pytest)"
+        }
+      },
+      {
+        "name": "tests/test_verify_cmd.py::test_no_verdict_means_no_status_move_on_failure",
+        "status": "passed",
+        "duration": 59,
+        "suite": [
+          "tests/test_verify_cmd.py"
+        ],
+        "labels": {
+          "check": "verdict-driven status, --bypass and per-target reports (pytest)"
+        }
+      },
+      {
+        "name": "tests/test_verify_cmd.py::test_keep_flag_passed_through",
+        "status": "passed",
+        "duration": 60,
+        "suite": [
+          "tests/test_verify_cmd.py"
+        ],
+        "labels": {
+          "check": "verdict-driven status, --bypass and per-target reports (pytest)"
+        }
+      },
+      {
+        "name": "tests/test_verify_cmd.py::test_nonzero_exit_propagates",
+        "status": "passed",
+        "duration": 62,
+        "suite": [
+          "tests/test_verify_cmd.py"
+        ],
+        "labels": {
+          "check": "verdict-driven status, --bypass and per-target reports (pytest)"
+        }
+      },
+      {
+        "name": "tests/test_verify_cmd.py::test_runner_env_drops_the_exported_audience",
+        "status": "passed",
+        "duration": 59,
+        "suite": [
+          "tests/test_verify_cmd.py"
+        ],
+        "labels": {
+          "check": "verdict-driven status, --bypass and per-target reports (pytest)"
+        }
+      },
+      {
+        "name": "tests/test_verify_cmd.py::test_none_id_resolves_active_task",
+        "status": "passed",
+        "duration": 65,
+        "suite": [
+          "tests/test_verify_cmd.py"
+        ],
+        "labels": {
+          "check": "verdict-driven status, --bypass and per-target reports (pytest)"
+        }
+      },
+      {
+        "name": "tests/test_verify_cmd.py::test_none_id_falls_back_to_the_cwd_worktree",
+        "status": "passed",
+        "duration": 61,
+        "suite": [
+          "tests/test_verify_cmd.py"
+        ],
+        "labels": {
+          "check": "verdict-driven status, --bypass and per-target reports (pytest)"
+        }
+      },
+      {
+        "name": "tests/test_verify_cmd.py::test_session_wins_over_cwd",
+        "status": "passed",
+        "duration": 62,
+        "suite": [
+          "tests/test_verify_cmd.py"
+        ],
+        "labels": {
+          "check": "verdict-driven status, --bypass and per-target reports (pytest)"
+        }
+      },
+      {
+        "name": "tests/test_verify_cmd.py::test_an_unreadable_session_is_not_the_answer",
+        "status": "passed",
+        "duration": 61,
+        "suite": [
+          "tests/test_verify_cmd.py"
+        ],
+        "labels": {
+          "check": "verdict-driven status, --bypass and per-target reports (pytest)"
+        }
+      },
+      {
+        "name": "tests/test_verify_cmd.py::test_none_id_no_active_task_raises",
+        "status": "passed",
+        "duration": 63,
+        "suite": [
+          "tests/test_verify_cmd.py"
+        ],
+        "labels": {
+          "check": "verdict-driven status, --bypass and per-target reports (pytest)"
+        }
+      },
+      {
+        "name": "tests/test_verify_cmd.py::test_cwd_task_id_reads_the_worktree_path",
+        "status": "passed",
+        "duration": 63,
+        "suite": [
+          "tests/test_verify_cmd.py"
+        ],
+        "labels": {
+          "check": "verdict-driven status, --bypass and per-target reports (pytest)"
+        }
+      },
+      {
+        "name": "tests/test_verify_cmd.py::test_runs_in_the_tasks_worktree",
+        "status": "passed",
+        "duration": 60,
+        "suite": [
+          "tests/test_verify_cmd.py"
+        ],
+        "labels": {
+          "check": "verdict-driven status, --bypass and per-target reports (pytest)"
+        }
+      },
+      {
+        "name": "tests/test_verify_cmd.py::test_missing_worktree_inherits_cwd",
+        "status": "passed",
+        "duration": 64,
+        "suite": [
+          "tests/test_verify_cmd.py"
+        ],
+        "labels": {
+          "check": "verdict-driven status, --bypass and per-target reports (pytest)"
+        }
+      },
+      {
+        "name": "tests/test_verify_cmd.py::test_dirty_worktree_is_refused_before_anything_runs",
+        "status": "passed",
+        "duration": 139,
+        "suite": [
+          "tests/test_verify_cmd.py"
+        ],
+        "labels": {
+          "check": "verdict-driven status, --bypass and per-target reports (pytest)"
+        }
+      },
+      {
+        "name": "tests/test_verify_cmd.py::test_endless_managed_change_is_not_refused",
+        "status": "passed",
+        "duration": 144,
+        "suite": [
+          "tests/test_verify_cmd.py"
+        ],
+        "labels": {
+          "check": "verdict-driven status, --bypass and per-target reports (pytest)"
+        }
+      },
+      {
+        "name": "tests/test_verify_cmd.py::test_failing_runs_commit_nothing_and_accumulate_in_cache",
+        "status": "passed",
+        "duration": 165,
+        "suite": [
+          "tests/test_verify_cmd.py"
+        ],
+        "labels": {
+          "check": "verdict-driven status, --bypass and per-target reports (pytest)"
+        }
+      },
+      {
+        "name": "tests/test_verify_cmd.py::test_passing_run_commits_one_report_and_empties_the_cache",
+        "status": "passed",
+        "duration": 238,
+        "suite": [
+          "tests/test_verify_cmd.py"
+        ],
+        "labels": {
+          "check": "verdict-driven status, --bypass and per-target reports (pytest)"
+        }
+      },
+      {
+        "name": "tests/test_verify_cmd.py::test_only_a_recorded_pass_reaches_unlanded_with_the_full_commit",
+        "status": "passed",
+        "duration": 214,
+        "suite": [
+          "tests/test_verify_cmd.py"
+        ],
+        "labels": {
+          "check": "verdict-driven status, --bypass and per-target reports (pytest)"
+        }
+      },
+      {
+        "name": "tests/test_verify_cmd.py::test_a_run_with_targets_records_one_report_per_target",
+        "status": "passed",
+        "duration": 175,
+        "suite": [
+          "tests/test_verify_cmd.py"
+        ],
+        "labels": {
+          "check": "verdict-driven status, --bypass and per-target reports (pytest)"
+        }
+      },
+      {
+        "name": "tests/test_verify_cmd.py::test_commit_failure_fails_the_command_and_keeps_the_cache",
+        "status": "passed",
+        "duration": 153,
+        "suite": [
+          "tests/test_verify_cmd.py"
+        ],
+        "labels": {
+          "check": "verdict-driven status, --bypass and per-target reports (pytest)"
+        }
+      },
+      {
+        "name": "tests/test_verify_cmd.py::test_a_pinned_database_without_the_task_is_refused_before_the_suite",
+        "status": "passed",
+        "duration": 60,
+        "suite": [
+          "tests/test_verify_cmd.py"
+        ],
+        "labels": {
+          "check": "verdict-driven status, --bypass and per-target reports (pytest)"
+        }
+      },
+      {
+        "name": "tests/test_verify_cmd.py::test_the_refusal_names_the_database_and_an_invocation_that_records",
+        "status": "passed",
+        "duration": 66,
+        "suite": [
+          "tests/test_verify_cmd.py"
+        ],
+        "labels": {
+          "check": "verdict-driven status, --bypass and per-target reports (pytest)"
+        }
+      },
+      {
+        "name": "tests/test_verify_cmd.py::test_a_task_missing_from_main_is_an_id_problem",
+        "status": "passed",
+        "duration": 65,
+        "suite": [
+          "tests/test_verify_cmd.py"
+        ],
+        "labels": {
+          "check": "verdict-driven status, --bypass and per-target reports (pytest)"
+        }
+      },
+      {
+        "name": "tests/test_verify_cmd.py::test_a_pre_flight_that_cannot_answer_lets_the_suite_run",
+        "status": "passed",
+        "duration": 65,
+        "suite": [
+          "tests/test_verify_cmd.py"
+        ],
+        "labels": {
+          "check": "verdict-driven status, --bypass and per-target reports (pytest)"
+        }
+      },
+      {
+        "name": "tests/test_verify_cmd.py::test_a_pre_flight_that_finds_the_task_lets_the_suite_run",
+        "status": "passed",
+        "duration": 71,
+        "suite": [
+          "tests/test_verify_cmd.py"
+        ],
+        "labels": {
+          "check": "verdict-driven status, --bypass and per-target reports (pytest)"
+        }
+      },
+      {
+        "name": "tests/test_verify_cmd.py::test_record_pass_on_an_empty_read_says_so_and_fails",
+        "status": "passed",
+        "duration": 75,
+        "suite": [
+          "tests/test_verify_cmd.py"
+        ],
+        "labels": {
+          "check": "verdict-driven status, --bypass and per-target reports (pytest)"
+        }
+      },
+      {
+        "name": "tests/test_unlanded.py::test_a_users_pass_sets_unlanded_at_the_passed_commit",
+        "status": "passed",
+        "duration": 304,
+        "suite": [
+          "tests/test_unlanded.py"
+        ],
+        "labels": {
+          "check": "verdict-driven status, --bypass and per-target reports (pytest)"
+        }
+      },
+      {
+        "name": "tests/test_unlanded.py::test_an_agents_pass_does_not",
+        "status": "passed",
+        "duration": 158,
+        "suite": [
+          "tests/test_unlanded.py"
+        ],
+        "labels": {
+          "check": "verdict-driven status, --bypass and per-target reports (pytest)"
+        }
+      },
+      {
+        "name": "tests/test_unlanded.py::test_a_pass_on_a_task_not_awaiting_verify_changes_nothing",
+        "status": "passed",
+        "duration": 167,
+        "suite": [
+          "tests/test_unlanded.py"
+        ],
+        "labels": {
+          "check": "verdict-driven status, --bypass and per-target reports (pytest)"
+        }
+      },
+      {
+        "name": "tests/test_unlanded.py::test_reverifying_an_unlanded_task_records_the_newer_commit",
+        "status": "passed",
+        "duration": 400,
+        "suite": [
+          "tests/test_unlanded.py"
+        ],
+        "labels": {
+          "check": "verdict-driven status, --bypass and per-target reports (pytest)"
+        }
+      },
+      {
+        "name": "tests/test_unlanded.py::test_a_users_failing_verify_returns_an_unlanded_task_to_unverified",
+        "status": "passed",
+        "duration": 326,
+        "suite": [
+          "tests/test_unlanded.py"
+        ],
+        "labels": {
+          "check": "verdict-driven status, --bypass and per-target reports (pytest)"
+        }
+      },
+      {
+        "name": "tests/test_unlanded.py::test_an_agents_failing_verify_does_not",
+        "status": "passed",
+        "duration": 268,
+        "suite": [
+          "tests/test_unlanded.py"
+        ],
+        "labels": {
+          "check": "verdict-driven status, --bypass and per-target reports (pytest)"
+        }
+      },
+      {
+        "name": "tests/test_unlanded.py::test_a_failing_verify_on_a_task_not_unlanded_changes_nothing",
+        "status": "passed",
+        "duration": 192,
+        "suite": [
+          "tests/test_unlanded.py"
+        ],
+        "labels": {
+          "check": "verdict-driven status, --bypass and per-target reports (pytest)"
+        }
+      },
+      {
+        "name": "tests/test_unlanded.py::test_a_commit_after_the_pass_returns_the_task_to_unverified",
+        "status": "passed",
+        "duration": 384,
+        "suite": [
+          "tests/test_unlanded.py"
+        ],
+        "labels": {
+          "check": "verdict-driven status, --bypass and per-target reports (pytest)"
+        }
+      },
+      {
+        "name": "tests/test_unlanded.py::test_a_ledger_commit_after_the_pass_does_not",
+        "status": "passed",
+        "duration": 302,
+        "suite": [
+          "tests/test_unlanded.py"
+        ],
+        "labels": {
+          "check": "verdict-driven status, --bypass and per-target reports (pytest)"
+        }
+      },
+      {
+        "name": "tests/test_unlanded.py::test_a_read_announces_the_reset_on_stderr",
+        "status": "passed",
+        "duration": 412,
+        "suite": [
+          "tests/test_unlanded.py"
+        ],
+        "labels": {
+          "check": "verdict-driven status, --bypass and per-target reports (pytest)"
+        }
+      },
+      {
+        "name": "tests/test_unlanded.py::test_land_refuses_research_and_brainstorm",
+        "status": "passed",
+        "duration": 189,
+        "suite": [
+          "tests/test_unlanded.py"
+        ],
+        "labels": {
+          "check": "verdict-driven status, --bypass and per-target reports (pytest)"
+        }
+      },
+      {
+        "name": "tests/test_unlanded.py::test_land_refuses_a_todo_that_is_not_unlanded",
+        "status": "passed",
+        "duration": 161,
+        "suite": [
+          "tests/test_unlanded.py"
+        ],
+        "labels": {
+          "check": "verdict-driven status, --bypass and per-target reports (pytest)"
+        }
+      },
+      {
+        "name": "tests/test_unlanded.py::test_land_refuses_a_stale_pass_and_says_why",
+        "status": "passed",
+        "duration": 360,
+        "suite": [
+          "tests/test_unlanded.py"
+        ],
+        "labels": {
+          "check": "verdict-driven status, --bypass and per-target reports (pytest)"
+        }
+      },
+      {
+        "name": "tests/test_unlanded.py::test_land_refuses_a_todo_with_no_suite",
+        "status": "passed",
+        "duration": 195,
+        "suite": [
+          "tests/test_unlanded.py"
+        ],
+        "labels": {
+          "check": "verdict-driven status, --bypass and per-target reports (pytest)"
+        }
+      },
+      {
+        "name": "tests/test_unlanded.py::test_land_accepts_a_fresh_unlanded_todo",
+        "status": "passed",
+        "duration": 288,
+        "suite": [
+          "tests/test_unlanded.py"
+        ],
+        "labels": {
+          "check": "verdict-driven status, --bypass and per-target reports (pytest)"
+        }
+      },
+      {
+        "name": "tests/test_unlanded.py::test_an_epic_without_a_suite_is_not_gated",
+        "status": "passed",
+        "duration": 191,
+        "suite": [
+          "tests/test_unlanded.py"
+        ],
+        "labels": {
+          "check": "verdict-driven status, --bypass and per-target reports (pytest)"
+        }
+      },
+      {
+        "name": "tests/test_unlanded.py::test_land_settles_a_todo_as_assumed",
+        "status": "passed",
+        "duration": 400,
+        "suite": [
+          "tests/test_unlanded.py"
+        ],
+        "labels": {
+          "check": "verdict-driven status, --bypass and per-target reports (pytest)"
+        }
+      },
+      {
+        "name": "tests/test_unlanded.py::test_keep_status_leaves_it_unlanded",
+        "status": "passed",
+        "duration": 253,
+        "suite": [
+          "tests/test_unlanded.py"
+        ],
+        "labels": {
+          "check": "verdict-driven status, --bypass and per-target reports (pytest)"
+        }
+      },
+      {
+        "name": "tests/test_unlanded.py::test_worktree_land_runs_the_gate_before_anything_moves",
+        "status": "passed",
+        "duration": 168,
+        "suite": [
+          "tests/test_unlanded.py"
+        ],
+        "labels": {
+          "check": "verdict-driven status, --bypass and per-target reports (pytest)"
+        }
+      },
+      {
+        "name": "tests/test_status_lifecycle_sync.py::test_canonical_file_exists",
+        "status": "passed",
+        "duration": 57,
+        "suite": [
+          "tests/test_status_lifecycle_sync.py"
+        ],
+        "labels": {
+          "check": "verdict-driven status, --bypass and per-target reports (pytest)"
+        }
+      },
+      {
+        "name": "tests/test_status_lifecycle_sync.py::test_committed_artifacts_match_the_go_transition_table",
+        "status": "passed",
+        "duration": 75,
+        "suite": [
+          "tests/test_status_lifecycle_sync.py"
+        ],
+        "labels": {
+          "check": "verdict-driven status, --bypass and per-target reports (pytest)"
+        }
+      },
+      {
+        "name": "tests/test_status_lifecycle_sync.py::test_copy_is_byte_identical_to_the_canonical_file[README.md]",
+        "status": "passed",
+        "duration": 60,
+        "suite": [
+          "tests/test_status_lifecycle_sync.py"
+        ],
+        "labels": {
+          "check": "verdict-driven status, --bypass and per-target reports (pytest)"
+        }
+      },
+      {
+        "name": "tests/test_status_lifecycle_sync.py::test_copy_is_byte_identical_to_the_canonical_file[docs/guide/index.md]",
+        "status": "passed",
+        "duration": 67,
+        "suite": [
+          "tests/test_status_lifecycle_sync.py"
+        ],
+        "labels": {
+          "check": "verdict-driven status, --bypass and per-target reports (pytest)"
+        }
+      },
+      {
+        "name": "tests/test_status_lifecycle_sync.py::test_canonical_diagram_admits_reopening_landed_work",
+        "status": "passed",
+        "duration": 69,
+        "suite": [
+          "tests/test_status_lifecycle_sync.py"
+        ],
+        "labels": {
+          "check": "verdict-driven status, --bypass and per-target reports (pytest)"
+        }
+      },
+      {
+        "name": "tests/test_status_lifecycle_sync.py::test_the_preamble_survives_regeneration",
+        "status": "passed",
+        "duration": 74,
+        "suite": [
+          "tests/test_status_lifecycle_sync.py"
+        ],
+        "labels": {
+          "check": "verdict-driven status, --bypass and per-target reports (pytest)"
+        }
+      },
+      {
+        "name": "the lifecycle diagram is in step with the transition table",
+        "status": "passed",
+        "duration": 840,
+        "labels": {
+          "check": "the lifecycle diagram is in step with the transition table"
+        }
+      },
+      {
+        "name": "verify.targets is a registered machine setting",
+        "status": "passed",
+        "duration": 12,
+        "labels": {
+          "check": "verify.targets is a registered machine setting"
+        }
+      },
+      {
+        "name": "task verify offers --bypass",
+        "status": "passed",
+        "duration": 146,
+        "labels": {
+          "check": "task verify offers --bypass"
+        }
+      }
+    ]
+  }
+}
