@@ -8405,3 +8405,7 @@ While planning E-2797 (commit ledger segments to the default branch), I posed qu
 ### [2026-12-07] Clearing what pins a worktree is not removing the worktree
 During E-2817 (finding worktrees the reaper keeps), Mike asked for a script to remove the uncommitted E-1972 compat edit to internal/monitor/db.go in the 19 worktrees where it was the only thing keeping them. I read that as deleting the 19 worktrees and started looking at endless worktree drop (the hook blocked even --help). Mike: an agent is NEVER supposed to drop a worktree; removing a worktree is the reaper's job. What he wanted was to clear the condition that pins the worktree (discard the stray edit) so the reaper can reclaim it on its own. When a request is about something that blocks the reaper, act on that blocker and leave the removal to the reaper.
 - **Project**: endless
+
+### [2026-12-07] Don't back up a known, throwaway diff before discarding it
+During E-2817, I wrote a script to discard the stray E-1972 compat edit to internal/monitor/db.go in 19 worktrees, and had it save each diff to a backup file before discarding. Mike rejected the backups: they are unimportant cruft that ends up committed to the repo. In this case the edit was a known compat patch with no value worth keeping, so the script should just discard it.
+- **Project**: endless
