@@ -3,191 +3,191 @@
 #   endless task update E-2789 --items-file <copy>
 
 [[item]]
-id = "P1"
+id = "P37"
 kind = "deliverable"
 statement = "endless project init --upstream <remote> registers a checkout whose receiver does not use Endless, on a new or an already-registered project, and running it again changes nothing"
 verify = "Python test running init twice on a fixture fork"
 
 [[item]]
-id = "P2"
+id = "P38"
 kind = "deliverable"
 statement = "Registration finds a fork's two remotes by URL and, after the user approves, renames them to origin (the user's fork) and upstream (the receiver), keeping each branch's tracking"
 verify = "test on a fixture with remotes named fork and main"
 
 [[item]]
-id = "P3"
+id = "P39"
 kind = "deliverable"
 statement = "Registration writes upstream_remote, upstream_branch, default_branch endless-main, receiver_uses_endless off, endless_remote and delivery (upstream for a fork, pr for a contractor's clone) to .endless/config.json"
 
 [[item]]
-id = "P4"
+id = "P40"
 kind = "deliverable"
 statement = "Registration creates endless-main from the upstream branch when it is missing and checks it out in the main checkout"
 
 [[item]]
-id = "P5"
+id = "P41"
 kind = "deliverable"
 statement = "Registration takes Endless's remote as an existing remote name or none, defaults a fork to origin, and requires a contractor's clone to name a remote other than origin or none"
 
 [[item]]
-id = "P6"
+id = "P42"
 kind = "deliverable"
 statement = "When no remote is named, registration offers to create a private <repo>-endless repository through the GitHub REST API with a one-time repo-scope device-flow token that is used once and never stored"
 
 [[item]]
-id = "P7"
+id = "P43"
 kind = "deliverable"
 statement = "For a fork only, after the user approves, registration sets the fork's GitHub default branch to endless-main through the REST API"
 
 [[item]]
-id = "P8"
+id = "P44"
 kind = "deliverable"
 statement = "Registration of such a checkout writes its ignores to a committed .endless/.gitignore, adds lefthook-local.yml to .git/info/exclude, and edits no .gitignore, CLAUDE.md, AGENTS.md or other path outside the Endless paths"
 verify = "test asserting git status shows changes only under .endless/"
 
 [[item]]
-id = "P9"
+id = "P45"
 kind = "deliverable"
 statement = "Registration drafts .endless/upstream.toml (commit_style, squash, signoff, branch_pattern, pr_template, force_push) from CONTRIBUTING and the PR template through a headless claude call, and writes defaults with a notice when the draft fails"
 
 [[item]]
-id = "P10"
+id = "P46"
 kind = "deliverable"
 statement = "With main_sync enabled, the main-sync job fast-forwards main from the upstream branch, pushes it to a fork's origin without force, and merges main into endless-main"
 verify = "go test ./internal/mainsyncjob"
 
 [[item]]
-id = "P11"
+id = "P47"
 kind = "deliverable"
 statement = "A merge of main into endless-main that conflicts is aborted, leaves both branches and the working tree unchanged, and is recorded as an error"
 verify = "go test ./internal/mainsyncjob"
 
 [[item]]
-id = "P12"
+id = "P48"
 kind = "deliverable"
 statement = "endless upstream prepare <id> builds the clean branch from the upstream branch with the task's commits since their merge-base with endless-main, minus every change to an Endless path, without a checkout or extra worktree"
 verify = "test: a task touching .endless/ and code yields a clean branch with only the code change"
 
 [[item]]
-id = "P13"
+id = "P49"
 kind = "deliverable"
 statement = "prepare writes one commit per round under a squash profile and one commit per task commit with changes outside Endless paths under an atomic profile, signed off when the profile says so, using the session's drafted messages"
 
 [[item]]
-id = "P14"
+id = "P50"
 kind = "deliverable"
 statement = "prepare names the clean branch by the profile's branch_pattern and records clean_branch and clean_carried on the task through the event pipeline"
 
 [[item]]
-id = "P15"
+id = "P51"
 kind = "deliverable"
 statement = "A later prepare appends only task commits after clean_carried, and rebuilds instead only when the profile allows force-push and asks for a squashed result"
 
 [[item]]
-id = "P16"
+id = "P52"
 kind = "deliverable"
 statement = "A prepare whose apply conflicts refuses, names the conflicted files, and leaves the clean branch unchanged"
 
 [[item]]
-id = "P17"
+id = "P53"
 kind = "deliverable"
 statement = "An agent may run prepare; it changes only local refs and task fields"
 
 [[item]]
-id = "P18"
+id = "P54"
 kind = "deliverable"
 statement = "The leak gate's scan blocks E-, ES-, ED- and EQ- ids, the Endless: prefix, task/ branch names and Endless paths in the clean diff's added lines, commit messages, branch name, PR title and body, and drafted replies"
 verify = "unit tests per pattern and per scanned surface"
 
 [[item]]
-id = "P19"
+id = "P55"
 kind = "deliverable"
 statement = "The user can allow a specific gate match for one task, the allowance is recorded on that task, and each matched id is shown with whether it names something in Endless's database"
 
 [[item]]
-id = "P20"
+id = "P56"
 kind = "deliverable"
 statement = "A headless claude review of the same text runs after the scan, and when it cannot run worktree push says so and asks for a separate confirm"
 
 [[item]]
-id = "P21"
+id = "P57"
 kind = "deliverable"
 statement = "worktree push on a task that needs a clean branch refuses when the task branch moved since the last prepare or the gate has an unallowed match"
 
 [[item]]
-id = "P22"
+id = "P58"
 kind = "deliverable"
 statement = "worktree push on a task that needs a clean branch shows the clean diff, commits, PR text, gate result and drafted replies under one approval, then pushes the clean branch and, on the first push, opens the PR against the upstream repository"
 
 [[item]]
-id = "P23"
+id = "P59"
 kind = "deliverable"
 statement = "worktree push never force-pushes a clean branch except with --force-with-lease when the profile allows force-push"
 
 [[item]]
-id = "P24"
+id = "P60"
 kind = "deliverable"
 statement = "The PR body for a clean-branch submission carries no Endless task line"
 
 [[item]]
-id = "P25"
+id = "P61"
 kind = "deliverable"
 statement = "endless pr sync stores each new review comment of an awaiting or underway task's PR as a pr_comments row (forge id, author, path, line, body, reply state) through the event pipeline"
 verify = "go test for the projector; Python test of sync"
 
 [[item]]
-id = "P26"
+id = "P62"
 kind = "deliverable"
 statement = "endless pr reply <id> <comment> --text|--text-file records a drafted reply that any session may write, and worktree push posts the approved drafts and marks them replied"
 
 [[item]]
-id = "P27"
+id = "P63"
 kind = "deliverable"
 statement = "worktree push from awaiting with drafted replies and no new commits posts the replies under one approval and leaves the status unchanged"
 
 [[item]]
-id = "P28"
+id = "P64"
 kind = "deliverable"
 statement = "Every call in internal/forge (create, view and find a PR, viewer login, push permission, review comments, replies, repository creation, default-branch change) uses GitHub's versioned REST API, and no Endless code runs gh"
 verify = "grep finds no gh invocation in internal/ or src/endless"
 
 [[item]]
-id = "P29"
+id = "P65"
 kind = "deliverable"
 statement = "The forge's credential comes from the secrets broker as an OAuth App device-flow token with the public_repo scope, is never placed in a child process's environment, and a missing credential refuses naming the setup command"
 
 [[item]]
-id = "P30"
+id = "P66"
 kind = "deliverable"
 statement = "A project whose receiver uses Endless submits exactly as before, with the branch pushed as it is"
 verify = "existing pr tests pass"
 
 [[item]]
-id = "P31"
+id = "P67"
 kind = "deliverable"
 statement = "endless guide documents registration, the profile, prepare, the leak gate and its overrides, review rounds and the remote naming"
 
 [[item]]
-id = "P32"
+id = "P68"
 kind = "exclusion"
 statement = "Does not poll forges or add a multi-forge adapter; that stays with the forge-adapter task"
 
 [[item]]
-id = "P33"
+id = "P69"
 kind = "exclusion"
 statement = "Does not automate any outward step: pushes, PR creation, replies, repository creation and default-branch changes each wait for the user's approval"
 
 [[item]]
-id = "P34"
+id = "P70"
 kind = "exclusion"
 statement = "Does not move Endless's records off endless-main to a records branch"
 
 [[item]]
-id = "P35"
+id = "P71"
 kind = "exclusion"
 statement = "Does not resolve clean-branch conflicts; it reports them"
 
 [[item]]
-id = "P36"
+id = "P72"
 kind = "exclusion"
 statement = "Does not write a guide pointer into any instruction file of a checkout whose receiver does not use Endless"
