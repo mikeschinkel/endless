@@ -1,0 +1,1 @@
+List each worktree with the reaper condition that keeps it, and flag orphans the reaper should have taken.
