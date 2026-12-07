@@ -8409,3 +8409,7 @@ During E-2817 (finding worktrees the reaper keeps), Mike asked for a script to r
 ### [2026-12-07] Don't back up a known, throwaway diff before discarding it
 During E-2817, I wrote a script to discard the stray E-1972 compat edit to internal/monitor/db.go in 19 worktrees, and had it save each diff to a backup file before discarding. Mike rejected the backups: they are unimportant cruft that ends up committed to the repo. In this case the edit was a known compat patch with no value worth keeping, so the script should just discard it.
 - **Project**: endless
+
+### [2026-12-07] Search task content for synonyms when finding a task Mike remembers
+While planning E-2789, Mike asked me to find the task planning project-specific id prefixes (like Jira). I searched titles for 'prefix'/'identifier' and mirrors for 'project prefix' phrases, missed it, and offered three wrong candidates (E-816, E-1032, E-1261). The task was E-2391, titled 'Add project codes...': it says 'code', and 'prefix' appears only in its context ('the prefix is this project code'). When looking for a task Mike describes from memory, search the content mirrors (.endless/tasks/*/*.md) for the concept's synonyms (code, prefix, id, identifier) before offering candidates, and say when none clearly matches rather than presenting near-misses as possibilities.
+- **Project**: endless
