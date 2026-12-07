@@ -1,0 +1,1 @@
+Evidence found while landing E-2787: taskrow.Classify (internal/taskrow/taskrow.go) has no case for the status unlanded, so an unlanded task falls through to Unknown and renders as ⁇ in session status. Unlanded waits on the user (they land it) just as unverified does, so it belongs in this task's waiting-for-the-user group.
