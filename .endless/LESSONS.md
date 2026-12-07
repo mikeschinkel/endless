@@ -8601,3 +8601,26 @@ not get re-examined.
 
 (Originally recorded 2026-08-23 as an uncommitted edit in the e-1920 worktree and never landed; recovered to main by E-2817.)
 - **Project**: endless
+
+### [2026-12-07] Do not cite a decision as a prohibition it does not contain (E-1920 / E-2048)
+Twice in one session I invoked ED-1550 against something it does not address.
+First I used rule 3 ("several symptoms of one cause are one task") as an
+argument against CONSOLIDATING two tasks, when it is an argument against fanning
+one cause out into many. Then I cited "never reopen shipped work" against a plan
+that never proposed reopening anything — E-1733 was to stay `completed` while a
+separate task reconsidered its conclusion. Mike: "You are misreading ED-1550.
+Its issue is about tasks opening more tasks than they close."
+
+The pattern is not misreading, it is motivated reading. Both times I wanted a
+cautious answer and reached for a decision to authorize it, matching on subject
+("tasks", "reopening") rather than on what the rule actually forbids. A cited
+decision sounds like settled ground, so the wrong citation costs the user a
+round trip to overturn something that was never binding.
+
+Before citing a decision as a constraint: state the case in the decision's own
+terms and check it is the case the decision describes. If the fit needs
+argument, the decision does not cover it — say what I actually think instead of
+borrowing authority for it.
+
+(Originally recorded 2026-08-23 as an uncommitted edit in the e-1920 worktree and never landed; recovered to main by E-2817.)
+- **Project**: endless
