@@ -468,6 +468,45 @@ func TestMaybeReapWorktree_UnmergedCommitsProtect(t *testing.T) {
 	}
 }
 
+// TestMaybeReapWorktree_MergedElsewhereReapsDespiteUnpairedCommits (E-2787): a
+// task a forge merged may have had its commits squashed on the way in, so the
+// content comparison finds no counterpart for them. Its status says the work
+// went where it goes, so those commits must not keep the worktree forever.
+func TestMaybeReapWorktree_MergedElsewhereReapsDespiteUnpairedCommits(t *testing.T) {
+	f := newReaperFixture(t, time.Now().Add(-30*24*time.Hour))
+	f.revListOut = "3"
+	f.unlanded = 3
+	if _, err := f.db.Exec(`UPDATE tasks SET status = 'merged' WHERE id = 42`); err != nil {
+		t.Fatalf("set status: %v", err)
+	}
+	cutoff := time.Now().UTC().Add(-14 * 24 * time.Hour)
+	reaped, err := maybeReapWorktree(context.Background(), f.db, f.projRoot, f.dir, 42, cutoff)
+	if err != nil {
+		t.Fatalf("unexpected error: %v", err)
+	}
+	if !reaped {
+		t.Errorf("expected reap=true for a merged task whose commits did not pair with the base, got false")
+	}
+}
+
+// TestMaybeReapWorktree_MergedElsewhereStillProtectsAModifiedTree: merged
+// discounts only the commits; uncommitted files still keep the worktree.
+func TestMaybeReapWorktree_MergedElsewhereStillProtectsAModifiedTree(t *testing.T) {
+	f := newReaperFixture(t, time.Now().Add(-30*24*time.Hour))
+	f.statusOut = " M foo.go\n"
+	if _, err := f.db.Exec(`UPDATE tasks SET status = 'merged' WHERE id = 42`); err != nil {
+		t.Fatalf("set status: %v", err)
+	}
+	cutoff := time.Now().UTC().Add(-14 * 24 * time.Hour)
+	reaped, err := maybeReapWorktree(context.Background(), f.db, f.projRoot, f.dir, 42, cutoff)
+	if err != nil {
+		t.Fatalf("unexpected error: %v", err)
+	}
+	if reaped {
+		t.Errorf("expected reap=false for a merged task with a modified tree, got true")
+	}
+}
+
 // TestMaybeReapWorktree_ActiveSessionProtects: a non-ended session
 // pointing at the task via task_id blocks reap.
 func TestMaybeReapWorktree_ActiveSessionProtects(t *testing.T) {

@@ -110,6 +110,15 @@ type UnsettledDetail struct {
 	// Branch is the worktree's current branch ("" when detached).
 	Branch string
 
+	// MergedElsewhere says a party outside Endless merged this task's branch:
+	// its status is in taskstatus.MergedElsewhere (E-2787). The forge may have
+	// squashed or rewritten the commits on the way in, so the content
+	// comparison cannot pair them with the base and would report them unlanded
+	// forever. The caller sets it from the task's status, since this probe reads
+	// no database; when set, the branch's commits do not count as unlanded.
+	// Uncommitted files still do.
+	MergedElsewhere bool
+
 	// LookupErr, BaseErr, StatusErr and UnlandedErr record a probe that could
 	// not run: resolving the task's worktree, resolving the default branch,
 	// `git status`, and the unlanded-commit comparison respectively. Any of them
@@ -169,6 +178,8 @@ func (d UnsettledDetail) UnsettledKnown() bool {
 		return true
 	case d.IsModified():
 		return true
+	case d.MergedElsewhere:
+		return true
 	}
 	return d.UnlandedKnown
 }
@@ -192,7 +203,7 @@ func (d UnsettledDetail) Unsettled() bool {
 	if len(d.Modified)+len(d.AutoManaged) > 0 {
 		return true
 	}
-	return d.UnlandedCount > 0
+	return d.IsUnlanded()
 }
 
 // IsModified reports the uncommitted-changes sub-state (ED-1540 "modified").
@@ -204,7 +215,7 @@ func (d UnsettledDetail) IsModified() bool {
 // "unlanded"). False when the count could not be established — that is the
 // undetermined state, not the unlanded one.
 func (d UnsettledDetail) IsUnlanded() bool {
-	return d.UnlandedErr == "" && d.BaseErr == "" && d.UnlandedCount > 0
+	return !d.MergedElsewhere && d.UnlandedErr == "" && d.BaseErr == "" && d.UnlandedCount > 0
 }
 
 // UndeterminedReason names the probe that could not run and why, or "" when
@@ -264,7 +275,7 @@ func (d UnsettledDetail) Reason() string {
 	// from the cache-only path, which no surface renders Reason() from today — but
 	// a type that would answer "settled" to a question nobody has computed is one
 	// wrong call site away from being the E-1940 bug again.
-	if !d.UnlandedKnown && !d.IsUndetermined() && d.HasWorktree {
+	if !d.UnlandedKnown && !d.MergedElsewhere && !d.IsUndetermined() && d.HasWorktree {
 		parts = append(parts, "unlanded state not yet computed")
 	}
 	if len(parts) == 0 {

@@ -196,3 +196,20 @@ func TestEpicWorkProductReusesRenderedVerdicts(t *testing.T) {
 		t.Errorf("the unrendered child was probed %d times, want 1", stub.calls[12])
 	}
 }
+
+// TestMergedRowIsSettledDespiteUnpairedCommits (E-2787): a task a forge merged
+// reads settled in session status even when its commits found no counterpart
+// on the base, so the row dims like any other finished task.
+func TestMergedRowIsSettledDespiteUnpairedCommits(t *testing.T) {
+	unpaired := UnsettledDetail{HasWorktree: true, UnlandedKnown: true, UnlandedCount: 3}
+	installVerdictStub(t, map[int64]UnsettledDetail{7: unpaired, 8: unpaired})
+
+	merged := annotateOne(t, SessionStatusRow{ID: 7, ProjectID: 1, Status: "merged", TypeSlug: "todo"})
+	if merged.Unsettled || !merged.UnsettledKnown {
+		t.Errorf("merged row: Unsettled=%v Known=%v, want settled and known", merged.Unsettled, merged.UnsettledKnown)
+	}
+	assumed := annotateOne(t, SessionStatusRow{ID: 8, ProjectID: 1, Status: "assumed", TypeSlug: "todo"})
+	if !assumed.Unsettled {
+		t.Errorf("assumed row with unlanded commits must stay unsettled")
+	}
+}

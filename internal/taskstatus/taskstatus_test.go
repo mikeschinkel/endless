@@ -390,6 +390,7 @@ func TestParseGroupRejectsUnknown(t *testing.T) {
 func TestGroupMembershipIsPinned(t *testing.T) {
 	want := map[string][]string{
 		"abandoned":              {"declined", "obsolete", "superseded"},
+		"merged-elsewhere":       {"merged"},
 		"all":                    {"unplanned", "submitted", "ready", "underway", "unverified", "unlanded", "landed", "awaiting", "unreviewed", "confirmed", "assumed", "merged", "completed", "revisit", "declined", "obsolete", "superseded"},
 		"actionable":             {"unplanned", "ready", "revisit"},
 		"not-actionable":         {"submitted", "underway", "unverified", "unlanded", "landed", "awaiting", "unreviewed", "confirmed", "assumed", "merged", "completed", "declined", "obsolete", "superseded"},

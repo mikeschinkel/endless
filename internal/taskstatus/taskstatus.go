@@ -282,6 +282,13 @@ const (
 	// as ReopenRefused today, for a different reason: that group is about
 	// reversal, this one about what the closing text means.
 	Abandoned
+
+	// MergedElsewhere are the statuses that say a party outside Endless merged
+	// the task's branch (E-2787). The forge may have squashed or rewritten the
+	// commits on the way in, so the branch's commits need not have a
+	// one-to-one counterpart on the base: the unsettled marker and the reaper
+	// do not count them as unlanded work.
+	MergedElsewhere
 )
 
 // groups is the ONE map. Every grouping in the system is a row here, so adding
@@ -322,6 +329,7 @@ var groups = map[Group][]Status{
 	VerificationTerminal: {Confirmed, Assumed, Merged},
 	VerificationTrack:    {Unverified, Unlanded, Landed, Awaiting, Confirmed, Assumed, Merged},
 	Abandoned:            {Declined, Obsolete, Superseded},
+	MergedElsewhere:      {Merged},
 }
 
 // groupSlugs is the CLI-facing name of each Group. The Python client passes
@@ -353,6 +361,7 @@ var groupSlugs = map[Group]string{
 	VerificationTerminal: "verification-terminal",
 	VerificationTrack:    "verification-track",
 	Abandoned:            "abandoned",
+	MergedElsewhere:      "merged-elsewhere",
 }
 
 // labels is the human display string per status, mirroring tasktype.Label().

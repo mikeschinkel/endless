@@ -53,7 +53,10 @@ def stub_probe(monkeypatch, tmp_path):
         "endless.worktree_cmd._project_root", lambda: tmp_path)
 
     def install(results, exists=True):
-        monkeypatch.setattr(task_cmd, "_unsettled_probe", lambda paths: results)
+        def probe(paths, merged_elsewhere=frozenset()):
+            install.merged = set(merged_elsewhere)
+            return results
+        monkeypatch.setattr(task_cmd, "_unsettled_probe", probe)
         monkeypatch.setattr(
             task_cmd, "_worktree_path_for_task",
             lambda root, item_id: (Path("/wt") / f"e-{item_id}") if exists else None)
@@ -92,6 +95,19 @@ def test_item_unlanded_names_the_land_command(registered_project, stub_probe, ca
     assert "abc1234 first" in out
     # Must NOT suggest committing: there is nothing uncommitted.
     assert "commit or discard" not in out
+
+
+def test_item_tells_the_probe_a_merged_task_was_merged_elsewhere(
+        registered_project, stub_probe):
+    # E-2787: a forge may squash a merged task's commits, so the probe is told
+    # not to count them; any other status is probed as before.
+    _insert_task(9110, status="merged")
+    _insert_task(9111, status="assumed")
+    stub_probe([_probe()])
+    task_cmd.unsettled_item(9110)
+    assert stub_probe.merged == {Path("/wt/e-9110")}
+    task_cmd.unsettled_item(9111)
+    assert stub_probe.merged == set()
 
 
 def test_item_modified_names_commit_or_discard(registered_project, stub_probe, capsys):

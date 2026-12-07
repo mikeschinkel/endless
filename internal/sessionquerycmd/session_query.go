@@ -980,10 +980,19 @@ func runWorktreeAnomalies(args []string) int {
 // work reached the base?" is answered by comparing content in the repository,
 // so nothing here depends on a task row being reachable.
 //
+// --merged-elsewhere <path>, repeatable, names a worktree whose task a party
+// outside Endless merged (E-2787). The caller knows the task's status; this
+// probe reads no database, so it is told rather than asking.
+//
 // Always exits 0 when it ran: "settled" is a legitimate answer, not a failure,
 // and the caller reads the verdict from the JSON rather than the exit code.
 func runWorktreeUnsettled(args []string) error {
 	fs := refusal.NewFlags("worktree-unsettled")
+	merged := map[string]bool{}
+	fs.Func("merged-elsewhere", "a worktree path whose task was merged outside Endless (repeatable)", func(p string) error {
+		merged[p] = true
+		return nil
+	})
 	if err := parseFlags(fs, "worktree-unsettled", args); err != nil {
 		return err
 	}
@@ -1000,7 +1009,9 @@ func runWorktreeUnsettled(args []string) error {
 	ctx := context.Background()
 	out := make([]worktreeUnsettledJSON, 0, len(paths))
 	for _, p := range paths {
-		out = append(out, newWorktreeUnsettledJSON(monitor.WorktreeUnsettledDetailAt(ctx, p)))
+		d := monitor.WorktreeUnsettledDetailAt(ctx, p)
+		d.MergedElsewhere = merged[p]
+		out = append(out, newWorktreeUnsettledJSON(d))
 	}
 	return dbprovenance.EncodeIndent(os.Stdout, out, "  ")
 }

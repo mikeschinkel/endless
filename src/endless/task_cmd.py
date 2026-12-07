@@ -2092,8 +2092,13 @@ def _render_unlanded_rows(rows: list[dict]) -> None:
 # are different questions, and only the first one is the one being asked.
 
 
-def _unsettled_probe(paths: list[Path]) -> list[dict]:
+def _unsettled_probe(paths: list[Path],
+                     merged_elsewhere: frozenset[Path] = frozenset()) -> list[dict]:
     """Return the Go unsettled breakdown for each path, in the same order.
+
+    `merged_elsewhere` names the paths whose task a party outside Endless
+    merged (E-2787): the probe reads no database, so it is told, and does not
+    count those branches' commits as unlanded.
 
     One subprocess for the whole batch: the list view inspects every active
     worktree, and a per-worktree invocation would make it visibly slow.
@@ -2119,7 +2124,10 @@ def _unsettled_probe(paths: list[Path]) -> list[dict]:
     from endless import config
     result = subprocess.run(
         [binary, *config.go_db_context_args(),
-         "session-query", "worktree-unsettled", *(str(p) for p in paths)],
+         "session-query", "worktree-unsettled",
+         *(arg for p in paths if p in merged_elsewhere
+           for arg in ("--merged-elsewhere", str(p))),
+         *(str(p) for p in paths)],
         capture_output=True, text=True,
     )
     if result.returncode != 0:
@@ -2176,7 +2184,6 @@ def _unsettled_rows(project_id: int, root: Path) -> list[dict]:
     if not candidates:
         return []
 
-    probes = _unsettled_probe([p for _, p in candidates])
     ids = [i for i, _ in candidates]
     # db.query yields sqlite3.Row, which has no .get() — materialize plain dicts
     # so a task id with no row falls back cleanly below.
@@ -2189,6 +2196,13 @@ def _unsettled_rows(project_id: int, root: Path) -> list[dict]:
             (project_id, *ids),
         )
     }
+
+    from endless import statuses
+    merged = statuses.get("merged-elsewhere")
+    probes = _unsettled_probe(
+        [p for _, p in candidates],
+        frozenset(p for i, p in candidates
+                  if (titles.get(i) or {}).get("status") in merged))
 
     rows = []
     for (item_id, path), probe in zip(candidates, probes):
@@ -2366,7 +2380,10 @@ def unsettled_item(item_id: int, agent: bool = False, as_json: bool = False):
     else:
         raise agent_help.no_report(
             f"No task found with id {item_id}", _NO_SUCH_ID_REMEDY)
-    probe = _unsettled_probe([path])[0] if path else {
+    from endless import statuses
+    merged = (frozenset([path]) if path and item["status"] in
+              statuses.get("merged-elsewhere") else frozenset())
+    probe = _unsettled_probe([path], merged)[0] if path else {
         "has_worktree": False, "unsettled": False, "modified": False,
         "unlanded": False, "reason": "no worktree", "branch": "",
         "modified_files": [], "auto_managed_files": [],

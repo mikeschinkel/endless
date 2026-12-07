@@ -236,10 +236,18 @@ func maybeReapWorktree(ctx context.Context, db *sql.DB, projectRoot, dir string,
 	}
 
 	// Condition 4 — the exact content verdict, computed here when the cache has
-	// not got one. A miss must never read as "nothing to land".
-	unlanded, uerr := computeUnlandedAndCache(ctx, dir, base)
-	if uerr != nil || len(unlanded) > 0 {
-		return false, nil
+	// not got one. A miss must never read as "nothing to land". A task merged
+	// outside Endless skips it (E-2787): the forge may have squashed its commits,
+	// which the content comparison can never pair with the base.
+	var status string
+	if err := db.QueryRow(`SELECT status FROM tasks WHERE id = ?`, taskID).Scan(&status); err != nil && err != sql.ErrNoRows {
+		return false, fmt.Errorf("query task status: %w", err)
+	}
+	if !taskstatus.Has(taskstatus.MergedElsewhere, status) {
+		unlanded, uerr := computeUnlandedAndCache(ctx, dir, base)
+		if uerr != nil || len(unlanded) > 0 {
+			return false, nil
+		}
 	}
 
 	// Condition 5 — a modified working tree.
@@ -409,6 +417,7 @@ func AnnotateSessionStatusUnsettled(ctx context.Context, rows []SessionStatusRow
 	verdicts := make(map[int64]UnsettledDetail, len(rows))
 	for i := range rows {
 		d := taskUnsettledVerdict(ctx, rows[i].ProjectID, rows[i].ID)
+		d.MergedElsewhere = taskstatus.Has(taskstatus.MergedElsewhere, rows[i].Status)
 		verdicts[rows[i].ID] = d
 		rows[i].Unsettled = d.Unsettled()
 		rows[i].UnsettledKnown = d.UnsettledKnown()
@@ -473,6 +482,7 @@ func annotateEpicWorkProduct(ctx context.Context, r *SessionStatusRow, verdicts 
 		d, ok := verdicts[c.id]
 		if !ok {
 			d = taskUnsettledVerdict(ctx, c.projectID, c.id)
+			d.MergedElsewhere = taskstatus.Has(taskstatus.MergedElsewhere, c.status)
 			verdicts[c.id] = d
 		}
 		unsettled = unsettled || d.Unsettled()

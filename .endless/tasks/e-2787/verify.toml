@@ -66,3 +66,13 @@ sh   = "grep -q '## Delivery: where finished work goes' docs/guide/tasks.md && g
 [[check]]
 name = "P27: no new Python module reads SQLite"
 sh   = "! grep -nE 'import sqlite3|from endless import .*\\bdb\\b|endless\\.db' src/endless/pr_cmd.py src/endless/deliveries.py"
+
+[[check]]
+name     = "A merged task's unpaired commits neither unsettle its row nor keep the reaper from its worktree"
+sh       = "go test ./internal/monitor/ -run '^(TestMergedElsewhereDiscountsOnlyCommits|TestMergedRowIsSettledDespiteUnpairedCommits|TestMaybeReapWorktree_MergedElsewhereReapsDespiteUnpairedCommits|TestMaybeReapWorktree_MergedElsewhereStillProtectsAModifiedTree)$' -v 2>&1"
+contains = "--- PASS: TestMaybeReapWorktree_MergedElsewhereReapsDespiteUnpairedCommits"
+
+[[check]]
+name   = "Python: task unsettled tells the probe a merged task was merged elsewhere"
+runner = "pytest/uv"
+paths  = ["tests/test_task_unsettled.py"]

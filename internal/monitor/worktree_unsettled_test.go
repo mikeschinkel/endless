@@ -270,6 +270,31 @@ func TestUndeterminedIsNotUnlanded(t *testing.T) {
 	}
 }
 
+// TestMergedElsewhereDiscountsOnlyCommits (E-2787): a task merged outside
+// Endless is settled even when its commits found no counterpart on the base,
+// because the forge may have squashed them. Uncommitted files still unsettle it,
+// and its verdict is known without the cache.
+func TestMergedElsewhereDiscountsOnlyCommits(t *testing.T) {
+	merged := UnsettledDetail{HasWorktree: true, UnlandedCount: 3, MergedElsewhere: true}
+	if merged.Unsettled() || merged.IsUnlanded() {
+		t.Errorf("merged with unpaired commits must be settled: %+v", merged)
+	}
+	if !merged.UnsettledKnown() {
+		t.Errorf("merged must be a known verdict without the cache: %+v", merged)
+	}
+	if got := merged.Reason(); got != "settled" {
+		t.Errorf("Reason() = %q, want settled", got)
+	}
+	merged.Modified = []string{"foo.go"}
+	if !merged.Unsettled() {
+		t.Errorf("merged with a modified tree must stay unsettled: %+v", merged)
+	}
+	unmerged := UnsettledDetail{HasWorktree: true, UnlandedCount: 3, UnlandedKnown: true}
+	if !unmerged.Unsettled() {
+		t.Errorf("without MergedElsewhere, unpaired commits stay unsettled: %+v", unmerged)
+	}
+}
+
 // TestUnresolvedDefaultBranchIsUndetermined covers the failure that used to be
 // permanent and invisible: on a repo whose default branch is neither resolvable
 // nor `main`, the hardcoded probe exited 128 on every tick and the fail-open
