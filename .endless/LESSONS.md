@@ -8540,3 +8540,22 @@ Two rules from this:
 
 (Originally recorded 2026-08-20 as commit a0b01c210 in the e-2011 worktree and never landed; recovered to main by E-2817.)
 - **Project**: endless
+
+### [2026-12-07] Do not summarize an artifact just handed over: a recurrence of the E-2001 lesson
+- **What went wrong**: I attached an 8k-char plan to E-2013, then wrote three
+  paragraphs summarizing its own reasoning back to Mike. He asked "which things
+  do I NEED to know?" — the answer was none of it. The plan is the artifact; he
+  reads it or approves it. A summary of a document the reader already has is
+  work for him, not for me.
+- **This already exists as a lesson** ("E-2001: record lesson — do not narrate an
+  artifact back to the user"), and I did it anyway. The recurrence is the point:
+  the pull is strongest right after finishing something, when summarizing feels
+  like completing the handoff rather than padding it.
+- **The rule**: when the deliverable is a written artifact, the reply is where it
+  is and what to do next — one or two lines. Highlight content from it ONLY when
+  the reader must act on that specific point before opening it. "Here are the
+  three decisions worth your eye" is not that; it is the document's table of
+  contents, retyped.
+
+(Originally recorded 2026-08-20 as commit 76a7d997d in the e-2011 worktree and never landed; recovered to main by E-2817.)
+- **Project**: endless
