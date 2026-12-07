@@ -8454,3 +8454,28 @@ refactors the file? If no, it is not a plan item.
 
 (Originally recorded 2026-08-21 as commit 966351fb7 in the e-1185 worktree and never landed; recovered to main by E-2817.)
 - **Project**: endless
+
+### [2026-12-07] Justifying is over-explaining, and over-explaining costs Mike attention (E-1185)
+Mike: "You justifying is almost always oversplaining and generates cognative
+overload for me that user."
+
+The chain is: I decide something might look wrong → I justify it → the
+justification needs context → the context needs its own context → Mike reads
+four paragraphs to learn nothing he needed. The defect is not verbosity as a
+style. It is that justification has no natural length, because there is always
+one more objection to pre-empt.
+
+Corroboration on the same exchange: I predicted that removing `--keep-status`
+would just make me write "the status changed on its own". Mike had already seen
+those exact words 100+ times. The narration is not occasional and it is not
+prompted — it is a reflex that finds whatever subtlety is available.
+
+Two rules from this:
+
+- State the decision, not the defence. "Used --keep-status" needs no sentence at
+  all; if it were wrong Mike fixes it in one command.
+- If a defence feels necessary, that is a signal to ask, not to write. An
+  unrequested justification spends his attention to buy my comfort.
+
+(Originally recorded 2026-08-21 as commit 1e4dc6276 in the e-1185 worktree and never landed; recovered to main by E-2817.)
+- **Project**: endless
