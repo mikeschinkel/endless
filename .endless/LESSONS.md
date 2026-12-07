@@ -8479,3 +8479,42 @@ Two rules from this:
 
 (Originally recorded 2026-08-21 as commit 1e4dc6276 in the e-1185 worktree and never landed; recovered to main by E-2817.)
 - **Project**: endless
+
+### [2026-12-07] Session lessons from E-1944: verify against main, keep counts out of durable artifacts, scope claims, and make decisions timeless
+- **Verify against `main`, not the worktree.** This worktree was 280 commits
+  behind and several claims were grounded in stale files. E-1941's own analysis
+  names this failure mode ("built from stale source, 147 behind"). Use
+  `git show main:<path>` when a claim will reach a durable artifact.
+
+- **Never write a count into a durable artifact.** "the five .go change files",
+  "4 of 25 files are destructive" — both drifted within one session. Describe by
+  kind and say to count at implementation time.
+
+- **Reply in the fewest characters that carry what Mike MUST know.** Omit
+  showing-my-work and nice-to-have. Walls of text cost him more time than they
+  save.
+
+- **Architectural decisions must be timeless and unconditional.** No
+  point-in-time counts, no workflow instructions, no "this only holds if
+  <future decision> goes a certain way". A proposal may carry a conditional; an
+  accepted decision may not. Resolve the dependency first.
+
+- **A decision must say WHEN, not only WHAT.** "Drop the old half later" is not
+  a rule; "the two halves are always separate lands" is.
+
+- **State the scope of a claim.** "A worktree's binary is never preferred" drew
+  "preferred FOR WHAT?" — it IS preferred for hooks and direct invocation; only
+  name/PATH resolution was meant.
+
+- **Say whether you did it or will do it.** "ED-1569 stands" read as a report of
+  an edit that had not happened.
+
+- **Don't bundle decisions.** ED-1569 was recommended for rejection because
+  ED-1568 was flawed; it needed judging on its own merits.
+
+- **Nullable is not optional.** SQLite nullability makes a column optional to the
+  store, never to the application. An old binary writing a newer schema leaves
+  rows permanently incomplete — deferred corruption, not compatibility.
+
+(Originally recorded 2026-08-21 as commit 86815f8b7 in the e-1944 worktree and never landed; recovered to main by E-2817.)
+- **Project**: endless
