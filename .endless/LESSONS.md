@@ -8417,3 +8417,7 @@ While planning E-2789, Mike asked me to find the task planning project-specific 
 ### [2026-12-07] Open Claude windows on finished tasks are normal, not cleanup
 During E-2817 (finding worktrees the reaper keeps), I listed 26 finished-task worktrees held by live Claude sessions as something to clean up by closing their windows. Mike: those windows are open through the normal course of using Endless. A live session holding a worktree is the expected state, so don't present it as leftover mess to clear.
 - **Project**: endless
+
+### [2026-12-07] LESSONS.md may be read in a diagnostic chat
+During E-2817, I refused to read .endless/LESSONS.md to check whether lesson commits stranded in old worktrees had reached main, citing the rule never to read it. Mike: I misread that rule. It means not to use LESSONS.md the way MEMORY.md is used (as recalled instructions), not that the file is off limits. In a diagnostic conversation like this one, reading it is fine.
+- **Project**: endless
