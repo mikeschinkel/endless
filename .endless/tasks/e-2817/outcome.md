@@ -24,9 +24,9 @@ What keeps the 75. These are the primary keepers, and several worktrees have mor
 | C6 process cwd | 8 (9 worktrees in all) | Bare zsh shells in a tmux session named `pending` on the endless-console server (see D) |
 | C1 no history | 1 | Worktree of a deleted task (see E) |
 
-## A. C5: the E-1972 compat patch pins 28 worktrees
+## A. C5: the E-1972 compat patch pins 27 worktrees
 
-27 worktrees carry the same uncommitted change to `internal/monitor/db.go`. It is a block commented "E-1972 compat sweep (2026-08-26)". It makes `ProjectIDForPath` match both the absolute and the home-relative spelling of `projects.path`, so that builds from before E-2011 kept working. The patch was applied in place on 2026-08-26 and never committed or reverted, so each of those worktrees is permanently dirty. For 19 of them it is the only keeper. (E-1031 also has  modified, but that change is E-1031's own uncommitted work, not this patch.)
+27 worktrees carry the same uncommitted change to `internal/monitor/db.go`. It is a block commented "E-1972 compat sweep (2026-08-26)". It makes `ProjectIDForPath` match both the absolute and the home-relative spelling of `projects.path`, so that builds from before E-2011 kept working. The patch was applied in place on 2026-08-26 and never committed or reverted, so each of those worktrees is permanently dirty. For 19 of them it is the only keeper. (E-1031 also has `db.go` modified, but that change is E-1031's own uncommitted work, not this patch.)
 
 Other C5 sources:
 - an untracked `.endless/plans/E-NNN.md`, which is Endless's own plan file, in 7 worktrees;
