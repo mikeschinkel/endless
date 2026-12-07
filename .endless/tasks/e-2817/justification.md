@@ -1,0 +1,1 @@
+Endless has a large number of worktrees, and whether the reaper keeps some it should remove is unknown. A wrongly kept worktree shows as unsettled in session status, which reads as a task that cannot be closed.
