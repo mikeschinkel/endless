@@ -98,7 +98,7 @@ id = "P54"
 kind = "deliverable"
 statement = "The leak gate's scan blocks E-, ES-, ED- and EQ- ids, the Endless: prefix, task/ branch names and Endless paths in the clean diff's added lines, commit messages, branch name, PR title and body, and drafted replies"
 verify = "unit tests per pattern and per scanned surface"
-detail = "The id patterns come from one table in the gate's package, one row per id kind (task, session, decision, question) with its prefix. A comment on that table says Endless plans to replace the fixed E-, ES-, ED- and EQ- prefixes with project-specific ones, as Jira does, and that the table must then read each registered project's prefix instead of these literals."
+detail = "The id patterns come from one table in the gate's package, one row per id kind (task, session, decision, question) with its prefix. A comment on that table names E-2391 (project codes: task ids move to <code>-<id>, with endless keeping E for self-dev) and E-1868/E-1861 (decisions move onto tasks, so ED- ids may become task ids), says session and question ids have no planned form yet, and says the table must then read each registered project's code instead of these literals."
 
 [[item]]
 id = "P55"
