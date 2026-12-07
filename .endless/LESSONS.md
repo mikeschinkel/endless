@@ -8624,3 +8624,7 @@ borrowing authority for it.
 
 (Originally recorded 2026-08-23 as an uncommitted edit in the e-1920 worktree and never landed; recovered to main by E-2817.)
 - **Project**: endless
+
+### [2026-12-07] Go modules are released through their Release workflow, not hand-tagged
+While waiting on go-ghutil v0.1.0 for E-2723, I asked Mike to just run git tag v0.1.0 and push it. Mike: 'We don't just tag, we build releases.' His Go modules are released through their GitHub Release workflow (.github/workflows/release.yml), tracked as a release task, and that workflow must be current first; another Go module's session had just had to fix its release.yml. So when a module needs a version, propose a release task and check that its release.yml is current, rather than suggesting a bare tag.
+- **Project**: endless
