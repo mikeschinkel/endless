@@ -8397,3 +8397,7 @@ Discussing a glyph legend for session status's ordering graph, I suggested putti
 ### [2026-12-06] Name the concrete place a decision points to
 Filing ED-1706 (E-2756, remote verify targets), I wrote that the host behind each target is 'per-machine configuration' without saying where. Mike pointed out it did not specify where. A decision that assigns something to a location should name it: here the verify.targets setting in the machine config file ~/.config/endless/config.json.
 - **Project**: endless
+
+### [2026-12-07] E-2797 planning: the root-on-default-branch rule is an invariant, not a mode to support
+While planning E-2797 (commit ledger segments to the default branch), I posed questions (amend off-default, where readers read off-default) that treated a project root being off its default branch as an operating mode for Endless to support well. Mike pointed out that a recent decision makes 'the project root is on its default branch' an invariant (E-2684 P18/P19: every command refuses at startup off-default, the hook blocks agents), so those questions imply violating it and then ask how to resolve the conflicts that result. For this task: plan against the invariant first, asking what the invariant leaves for the task to do, before designing behavior for the state it forbids.
+- **Project**: endless
