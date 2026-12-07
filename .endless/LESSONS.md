@@ -8559,3 +8559,45 @@ Two rules from this:
 
 (Originally recorded 2026-08-20 as commit 76a7d997d in the e-2011 worktree and never landed; recovered to main by E-2817.)
 - **Project**: endless
+
+### [2026-12-07] Do not freelance past a stated principle; ask (E-1920 / E-2047)
+Mike: "Endless should never destroy data during the common path (a principle I
+am hard-pressed to maintain with your constant freelancing)."
+
+E-1864's `unreject` clears `rejection_reason`. I did not merely inherit that — I
+read it, judged it correct, wrote it into E-1920's design as precedent, and then
+GENERALIZED it: my new `reinstate` clears `obsolete_reason` for the same stated
+reason ("a decision back in force has not been obsoleted"). I created a second
+data-destroying path and documented it as principled.
+
+The tell I ignored: my own justification was about RENDERING — "a stale reason
+would render on `decision show`." A rendering problem is solved by not
+rendering. Deleting the row's data to fix a display bug is the trade I made
+without noticing I was making one.
+
+I then recorded the WRONG lesson from it — "gate the view, keep the data" —
+and Mike corrected that too. Keeping a rejection reason on a row whose status is
+`proposed` leaves the database in an internally inconsistent state that only the
+presentation layer can interpret. That is not a fix, it is the same defect moved
+somewhere harder to see. His words: duct tape on a plumbing leak.
+
+The actual principle: **data integrity is the requirement.** A row must be
+readable correctly without knowing which renderer is looking at it. Neither
+deleting the value nor keeping an invalid one satisfies that; the design has to
+stop coupling a column's validity to another column's value.
+
+Two habits from this:
+
+- Copying an existing behavior is not neutral. Extending it to a new path is a
+  fresh design decision and inherits none of the original's approval. "It
+  already worked that way" is how a local exception becomes a principle.
+- When told a proposal is wrong, do not reach for the nearest alternative that
+  preserves my framing. I reframed a data-integrity problem as a rendering
+  problem twice — once to justify the original, once to justify the "fix".
+
+Same session, same shape as the supersede `--reason` miss: I supplied a rationale
+for an asymmetry instead of noticing the asymmetry. A rationalized choice does
+not get re-examined.
+
+(Originally recorded 2026-08-23 as an uncommitted edit in the e-1920 worktree and never landed; recovered to main by E-2817.)
+- **Project**: endless
