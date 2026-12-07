@@ -183,3 +183,9 @@ verify = "unit test: pr with the project set to false needs a clean branch; upst
 id = "P34"
 kind = "exclusion"
 statement = "Does not add a private remote for Endless's own branch, nor the branch setup for a checkout whose receiver does not use Endless (E-2789)"
+
+[[item]]
+id = "P35"
+kind = "deliverable"
+statement = "A merged task's commits do not count as unlanded in session status, the reaper or task unsettled, since a forge may squash them; uncommitted files still count"
+verify = "go test ./internal/monitor/ -run 'Merged'; tests/test_task_unsettled.py"
