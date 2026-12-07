@@ -8518,3 +8518,25 @@ Two rules from this:
 
 (Originally recorded 2026-08-21 as commit 86815f8b7 in the e-1944 worktree and never landed; recovered to main by E-2817.)
 - **Project**: endless
+
+### [2026-12-07] Search the ledger before filing: E-2013 duplicated E-1515/E-1516
+- **What went wrong**: I hit the land recording failure, diagnosed it, and filed
+  E-2013 without once querying the ledger. E-1515 (filed 2026-05-29) is the same
+  bug in the same function from the same lazy import, observed landing E-1510.
+  E-1516 already sketched my exact remedy — "fork after ff-merge to run
+  _record_landing in a fresh subprocess, sidestepping the import cache" — and
+  recorded an objection I never considered: it puts self-dev plumbing into
+  product code, against the convention that the Justfile is the dev-only layer.
+  I then wrote an 8k-char plan re-deriving all of it.
+- **The rule**: before `endless task add`, search. Title is not enough — the
+  wording that occurs to me now is not the wording that occurred to whoever filed
+  it. Query `description` and `text` for the MECHANISM (the failing function, the
+  error string, the module) not the symptom I would name it by. One
+  `endless sql "... WHERE text LIKE ..."` would have found it.
+- **Compounding it**: I then asserted to Mike that a residual concern survived,
+  again without searching. He asked "are you sure there is not another task that
+  already plans for that?" — the honest answer both times was that I had not
+  looked. Say "let me check" instead of asserting from what I happen to remember.
+
+(Originally recorded 2026-08-20 as commit a0b01c210 in the e-2011 worktree and never landed; recovered to main by E-2817.)
+- **Project**: endless
