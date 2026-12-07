@@ -22,10 +22,10 @@ package events
 //     retrying when another writer moved it first. The main checkout's working
 //     tree and index are never touched, and nothing is amended.
 //
-// The ledger is not a caller (E-2797): its writer records byte offsets into the
-// working-tree segment, so its off-default case needs a writer that reads the
-// default branch's copy, and CommitLedgerSegment still commits through
-// commitPaths onto whatever branch is checked out.
+// The ledger is not a caller: its writer records byte offsets into the
+// working-tree segment. It has no off-default case at all — the main checkout
+// stays on its default branch (ED-1707), and the writer and
+// CommitLedgerSegment refuse while it is not (E-2797, ledger_branch.go).
 
 import (
 	"context"

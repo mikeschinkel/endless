@@ -1,0 +1,21 @@
+# ── DO NOT EDIT ─────────────────────────────────────────────────────
+# This suite belongs to E-2797 and records what was true when E-2797
+# landed. Edit it only if you ARE E-2797. If your change breaks a check
+# here, leave it alone — see .endless/tasks/CLAUDE.md.
+schema = 1
+task   = "E-2797"
+
+[[check]]
+name   = "Go: ledger append, run and segment commit refuse off the default branch and on a detached HEAD; a refused emit records nothing; on the default branch the ledger writes and commits as before"
+runner = "gotest"
+paths  = ["./internal/events/...", "./internal/eventcmd/...", "./internal/correctcmd/..."]
+
+[[check]]
+name   = "Python: the off-default ledger refusal from endless-go reaches the user intact"
+runner = "pytest/uv"
+paths  = ["tests/test_event_bridge.py"]
+
+[[check]]
+name   = "no comment still says ledger commits go to the checked-out branch pending E-2797"
+sh     = "grep -rn 'onto whatever branch is checked out\\|its default-branch case is E-2797' internal/events || true"
+equals = ""

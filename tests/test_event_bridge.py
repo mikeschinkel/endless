@@ -342,3 +342,30 @@ def test_child_stderr_on_success_is_relayed_as_a_notice(captured_emit, monkeypat
     out = _emit(actor_kind="system")
     assert out == {"id": "E-1"}
     assert "waiting for another git process" in capsys.readouterr().err
+
+
+def test_off_default_ledger_refusal_reaches_the_user_intact(captured_emit, monkeypatch, capsys):
+    """E-2797 (ED-1707): when endless-go refuses a ledger write because the
+    project root is off its default branch, the bridge relays Go's words as
+    they are — the root, both branches and the switch command — with Go's exit
+    code, and adds no wording of its own."""
+    _force_resolver(monkeypatch, None)
+    go_text = (
+        "[Endless] event emit: /tmp/sample is on feature, not its default branch main, "
+        "so Endless did not write its ledger. Endless keeps a project root on its "
+        "default branch; switch it back and retry: git -C /tmp/sample switch main\n"
+    )
+
+    class _Refused:
+        returncode = 3
+        stdout = ""
+        stderr = go_text
+
+    monkeypatch.setattr(event_bridge.subprocess, "run",
+                        lambda cmd, capture_output=False, text=False: _Refused())
+    with pytest.raises(click.ClickException) as exc:
+        _emit(actor_kind="system")
+    assert exc.value.exit_code == 3
+    exc.value.show()
+    err = capsys.readouterr().err
+    assert err == go_text

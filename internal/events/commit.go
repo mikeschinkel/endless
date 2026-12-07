@@ -2,8 +2,9 @@
 //
 // Two entry points:
 //   - CommitLedgerSegment commits the just-appended db-ledger segment after
-//     every Writer.Append (E-1206), on whatever branch the main checkout has
-//     checked out (its default-branch case is E-2797).
+//     every Writer.Append (E-1206). The main checkout stays on its default
+//     branch (ED-1707), and the writer and this commit refuse while it is not
+//     (E-2797, ledger_branch.go), so it only ever commits there.
 //   - CommitChanges (commit_change.go) commits every other Endless-managed file
 //     on the default branch, whatever the main checkout holds (E-2684).
 //
@@ -70,7 +71,16 @@ var gitRedirectVars = []string{
 // CommitLedgerSegment commits the given ledger segment path on the
 // project's git repo (E-1206). Thin wrapper around commitPaths. The message
 // names the events the commit holds (E-2498): see LedgerCommitMessage.
+//
+// While the main checkout is off its default branch it commits nothing and
+// refuses (E-2797, ED-1707): the lines stay on disk, uncommitted, and the next
+// ledger commit made on the default branch takes them. This is what catches a
+// branch switch between an append, which the writer already guards, and this
+// commit, which runs after the ledger lock is released.
 func CommitLedgerSegment(projectRoot, segmentRelPath string) error {
+	if err := requireLedgerOnDefaultBranch(projectRoot); err != nil {
+		return err
+	}
 	return commitPaths(
 		projectRoot,
 		[]string{segmentRelPath},

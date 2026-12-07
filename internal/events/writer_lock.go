@@ -59,6 +59,12 @@ func (w *Writer) lockPath() string {
 	return filepath.Join(filepath.Dir(w.eventsDir), "tmp", LedgerLockFile)
 }
 
+// root is the ledger root: the directory whose `.endless/db-ledger/` holds the
+// segments.
+func (w *Writer) root() string {
+	return filepath.Dir(filepath.Dir(w.eventsDir))
+}
+
 // acquire takes the exclusive lock, creating the lock file and its
 // self-ignoring directory on first use. It polls with LOCK_NB rather than
 // blocking, so a holder that never returns produces a refusal naming the file
@@ -80,6 +86,12 @@ func (w *Writer) acquire() error {
 		err = unix.Flock(int(f.Fd()), unix.LOCK_EX|unix.LOCK_NB)
 		if err == nil {
 			w.lockFD = f
+			// Checked under the lock, once per append or run, so a run never
+			// fails partway for it (E-2797, ED-1707).
+			if berr := requireLedgerOnDefaultBranch(w.root()); berr != nil {
+				w.release()
+				return berr
+			}
 			return nil
 		}
 		if !errors.Is(err, unix.EWOULDBLOCK) && !errors.Is(err, unix.EAGAIN) {
