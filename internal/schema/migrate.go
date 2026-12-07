@@ -143,7 +143,8 @@ func Seed(db *sql.DB) error {
 	return nil
 }
 
-// DBVersion reports the migration version db is stamped at. A database that has
+// DBVersion reports the migration version db is recorded at — "recorded", not
+// "stamped": nothing stamps, see BaselineVersion above. A database that has
 // never met goose reports 0.
 func DBVersion(ctx context.Context, db *sql.DB) (int64, error) {
 	provider, err := newProvider(ctx, db)
