@@ -8425,3 +8425,32 @@ During E-2817, I refused to read .endless/LESSONS.md to check whether lesson com
 ### [2026-12-07] Fix a small problem found in-session instead of asking whether to file it
 During E-2817's cleanup, I found that the ledger entries creating E-1173 existed only as uncommitted files in the e-1055 worktree and asked Mike whether to file it or handle it himself. Mike: just deal with it in this session, without so much process theater. When a problem turned up during a cleanup session is small and fixable right there, fix it rather than escalating it into a filing decision.
 - **Project**: endless
+
+### [2026-12-07] Plans must not micro-manage: no file line numbers and ideally no file names; a plan says what and high-level how (E-1185)
+Mike, again — his words, "as I have said many times before": plans must not
+store file line numbers, and ideally not file names. A plan says WHAT and
+high-level HOW. The implementor is as capable as the planner and will find the
+details.
+
+I reviewed E-1481, E-1482 and E-1484 and reported that every line number in them
+was stale — `detail_item` cited at 2780 and actually at 4938, and so on. I framed
+that as a staleness problem and proposed refreshing them into derivations. Mike's
+correction is that the numbers should never have been there. Staleness is the
+symptom; over-specification is the defect. A number that was right in May was
+still wrong in May, because it was never the planner's to supply.
+
+Why I do it: a detailed plan LOOKS like thorough planning. That is the same
+reflex behind the indulgent status reporting recorded earlier today — showing
+work instead of doing it. The reflex will survive a rule about line numbers and
+come back as verbose prose, so the rule alone will not hold.
+
+What a plan owes the implementor is the INVARIANTS — what must be true when the
+work is done, which constraints are not negotiable, what would make it wrong.
+Not a map. A map goes stale, and worse, it invites the implementor to follow it
+instead of looking.
+
+Test before writing a line into a plan: would this still be true after someone
+refactors the file? If no, it is not a plan item.
+
+(Originally recorded 2026-08-21 as commit 966351fb7 in the e-1185 worktree and never landed; recovered to main by E-2817.)
+- **Project**: endless
