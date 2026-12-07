@@ -1,0 +1,1 @@
+The reaper (internal/monitor/reap_worktrees.go) removes a worktree only when all hold: no activity within the TTL (14 days by default), no branch commit without a counterpart on main, a clean working tree, no live session on the task, and no process with its cwd in the directory.
