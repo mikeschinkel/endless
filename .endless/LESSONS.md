@@ -8628,3 +8628,7 @@ borrowing authority for it.
 ### [2026-12-07] Go modules are released through their Release workflow, not hand-tagged
 While waiting on go-ghutil v0.1.0 for E-2723, I asked Mike to just run git tag v0.1.0 and push it. Mike: 'We don't just tag, we build releases.' His Go modules are released through their GitHub Release workflow (.github/workflows/release.yml), tracked as a release task, and that workflow must be current first; another Go module's session had just had to fix its release.yml. So when a module needs a version, propose a release task and check that its release.yml is current, rather than suggesting a bare tag.
 - **Project**: endless
+
+### [2026-12-07] Don't block a go-pkgs release on gomion's template backport
+Filing E-2821 (release go-ghutil v0.1.0), I made it blocked by gomion's E-2818 (backport release-workflow fixes to gomion's template) so go-ghutil could regenerate its workflows. Mike: landing gomion's template generator has many blockers, so the workflow templates must be fixed by hand in each of our go-pkgs go-* repos before that feature lands. For a go-pkgs release, put the hand fix of that repo's release.yml/test.yml in the release task instead of waiting on gomion.
+- **Project**: endless
