@@ -1,0 +1,1 @@
+Superseded by E-2820, which takes the opposite direction. E-2298 asked to make tmux-continuum work despite Endless's extra tmux server. The decision now is that Endless's servers never load the user's tmux configuration or plugins, and that endless-console persists its own state natively, as endless-tasks does.
