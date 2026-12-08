@@ -231,3 +231,16 @@ E-1279, E-1293 and E-1361 have no task row; the ledger shows `task.deleted`.
 | e-2798 | underway | 2026-12-07 | C2 inside TTL; C4 unlanded commits(1); C3 live session (ES-1548 working pane %973) |
 | e-2799 | completed | 2026-12-06 | C2 inside TTL; C3 live session (ES-1549 idle pane %976) |
 | e-2817 | underway | 2026-12-07 | C2 inside TTL; C3 live session (ES-1555 working pane %996) |
+
+## Follow-up done in this session
+
+The worktrees that the findings show are pinned were unpinned by clearing what pinned them. No worktree was removed by hand; the reaper reclaims them.
+
+- **C5, the E-1972 compat patch in internal/monitor/db.go:** discarded in all 27 worktrees, by scripts Mike ran. e-1031's db.go was separate work and was cleaned separately.
+- **C5, stale leftovers:** cleared in 14 worktrees by a second guarded script Mike ran.
+- **C6, the "pending" tmux session in endless-console:** Mike deleted it along with the other stale sessions there. Its cause is filed as E-2820, "Make Endless's tmux servers ignore the user's tmux.conf". endless-console sources the user's tmux.conf, so tmux-continuum restored the default server's old snapshot into it. E-2820 supersedes E-2298.
+- **Stranded lessons:** 7 entries were stranded in e-1185, e-1944, e-2011 and e-1920. All were re-recorded to main with `endless lesson write`, and those worktrees were reset. The reaper has since removed e-1185 and e-2011.
+- **e-1055:** its ledger lines were stale copies. cc287d5e9 had moved them, E-1173 included, to their owning projects' ledgers. The worktree was reset.
+- **e-1293, a deleted task with no history (C1):** dropped by Mike.
+- **e-2019's DBVersion doc fix ("recorded at", not "stamped at"):** cherry-picked to main as d2c5c8ab7, after which e-2019 can be reset.
+- **C3, live Claude sessions:** left alone. Windows open on finished tasks are normal use of Endless.
