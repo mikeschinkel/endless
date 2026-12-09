@@ -14,4 +14,4 @@ Success means all of the following:
 - endless-tasks restores exactly as it does today.
 - The user's own default tmux server, plugins included, behaves exactly as it does without Endless.
 
-This reverses the layering that ED-1607 chose, where Endless's config sources the user's tmux config first. Record the reversal as a decision when this task is planned.
+This implements ED-1708, which supersedes ED-1607's layering over the user's tmux config.
