@@ -8644,3 +8644,7 @@ In the E-1850 brainstorm (shipping Endless's tmux config), I wrote that I expect
 ### [2026-12-09] E-1850 decouples Endless's tmux config from Mike's, it does not move it
 In the E-1850 brainstorm I described Mike's idea as moving his tmux config out of his dotfiles into the repo. Mike corrected that it is decoupling: Endless's tmux config must run on another machine, and Mike's machine keeps its own tmux config for non-Endless use. The two configs exist side by side; neither is moved into the other.
 - **Project**: endless
+
+### [2026-12-09] Treat a decision Mike has overturned in a task's context as dead
+In the E-1850 brainstorm, Mike's 2026-12-09 update in the task context said Endless's tmux servers no longer source the user's tmux config, which overturns ED-1607's layering. I still cited ED-1607 ('ED-1607 says endless setup installs...') as if it were live. Mike: 'As I said, ED-1607 should be rejected.' When a task's context records that Mike changed direction from a decision, reason from the new direction, not the decision.
+- **Project**: endless
