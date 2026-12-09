@@ -5,3 +5,11 @@ endless start reported: tasks started (/tmp/endless-501/endless-tasks), restored
 Afterwards the status line under the window tabs briefly shows "<'/usr/local/bin/endless-go status-line --pane=%148' didn't start>", and clicking a window tab briefly shows 'failed to run command: /usr/local/bin/endless-go monitor-wake'. tmux prints 'didn't start' when it cannot launch a #() command, and 'failed to run command' when run-shell cannot.
 
 Observed on the machine afterwards (not yet tied to the cause): /usr/local/bin/endless-go exists, a symlink into the main checkout's bin/. The tasks server lists 121 windows while 93 claude processes run. The per-user process limit (ulimit -u, kern.maxprocperuid) is 4000; about 800 user processes ran after the restore, including 58 endless-go and 58 Python processes. Each resumed Claude session starts hooks that run endless-go and Python, so 121 sessions starting at once may approach a process or file-descriptor limit. That is a hypothesis to test, not a finding.
+**Likely cause, found the same day (E-2789's session, read-only checks).** The tasks tmux server has run out of file descriptors. launchd's maxfiles soft limit on this machine is 256 (launchctl limit maxfiles: 256 soft, unlimited hard), and the tasks server process holds 254 numbered descriptors, 250 of them character devices: about two per pane across its 121 windows. The console server, with few windows, holds 48. A process at its descriptor limit cannot open the pipes or pty a child needs, which matches every symptom:
+
+- the status-line #() command "didn't start", and run-shell's monitor-wake "failed to run command"
+- copy-pipe to pbcopy fails, so copy and paste in that server stop working
+- a new window cannot get a pty, so task spawn into that server fails
+- a client connecting to send-keys is dropped, which tmux reports as "server exited unexpectedly"; the first 72 windows dispatched before the limit was reached
+
+The server inherits its limit from whatever starts it, so a shell's own ulimit -n says nothing about it. The generated tasks-server config also runs endless-go tmux record-windows on every window-linked hook, so a restore starts one such process per window at once. Mike's own tmux config (sourced by the generated one) had not changed since September, so it is not the cause.
