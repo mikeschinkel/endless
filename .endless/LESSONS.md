@@ -8636,3 +8636,7 @@ Filing E-2821 (release go-ghutil v0.1.0), I made it blocked by gomion's E-2818 (
 ### [2026-12-09] Fold new scope into the open task that owns the area instead of filing
 In E-2817's session, Mike asked for his current tmux settings to become a shipped Endless tmux config, minus tmux-resurrect and tmux-continuum, and said some existing tasks probably covered it. I listed the related tasks and still filed a new one, E-2824, although E-1850 already owned curating Mike's tmux.conf into Endless's layer. Mike pointed me to ED-1550: search for an owning open task, fold the new direction into it as context, and file only what no open task covers. I folded E-2824 into E-1850, removed E-2824, and pointed E-2820's blocker at E-1850.
 - **Project**: endless
+
+### [2026-12-09] Look at local files instead of guessing their contents
+In the E-1850 brainstorm (shipping Endless's tmux config), I wrote that I expected Mike's tmux config to contain machine-specific paths instead of reading the config. Mike said: 'Instead of expecting, why not look?' When a claim depends on a local file I can read, read it before speculating about what it contains.
+- **Project**: endless
