@@ -8640,3 +8640,7 @@ In E-2817's session, Mike asked for his current tmux settings to become a shippe
 ### [2026-12-09] Look at local files instead of guessing their contents
 In the E-1850 brainstorm (shipping Endless's tmux config), I wrote that I expected Mike's tmux config to contain machine-specific paths instead of reading the config. Mike said: 'Instead of expecting, why not look?' When a claim depends on a local file I can read, read it before speculating about what it contains.
 - **Project**: endless
+
+### [2026-12-09] E-1850 decouples Endless's tmux config from Mike's, it does not move it
+In the E-1850 brainstorm I described Mike's idea as moving his tmux config out of his dotfiles into the repo. Mike corrected that it is decoupling: Endless's tmux config must run on another machine, and Mike's machine keeps its own tmux config for non-Endless use. The two configs exist side by side; neither is moved into the other.
+- **Project**: endless
