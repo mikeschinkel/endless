@@ -8632,3 +8632,7 @@ While waiting on go-ghutil v0.1.0 for E-2723, I asked Mike to just run git tag v
 ### [2026-12-07] Don't block a go-pkgs release on gomion's template backport
 Filing E-2821 (release go-ghutil v0.1.0), I made it blocked by gomion's E-2818 (backport release-workflow fixes to gomion's template) so go-ghutil could regenerate its workflows. Mike: landing gomion's template generator has many blockers, so the workflow templates must be fixed by hand in each of our go-pkgs go-* repos before that feature lands. For a go-pkgs release, put the hand fix of that repo's release.yml/test.yml in the release task instead of waiting on gomion.
 - **Project**: endless
+
+### [2026-12-09] Fold new scope into the open task that owns the area instead of filing
+In E-2817's session, Mike asked for his current tmux settings to become a shipped Endless tmux config, minus tmux-resurrect and tmux-continuum, and said some existing tasks probably covered it. I listed the related tasks and still filed a new one, E-2824, although E-1850 already owned curating Mike's tmux.conf into Endless's layer. Mike pointed me to ED-1550: search for an owning open task, fold the new direction into it as context, and file only what no open task covers. I folded E-2824 into E-1850, removed E-2824, and pointed E-2820's blocker at E-1850.
+- **Project**: endless
