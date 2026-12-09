@@ -8652,3 +8652,7 @@ In the E-1850 brainstorm, Mike's 2026-12-09 update in the task context said Endl
 ### [2026-12-09] The tmux layering change supersedes ED-1673, it does not reject ED-1607
 In the E-1850 brainstorm Mike first said ED-1607 (Endless's tmux servers layered over the user's tmux config) should be rejected, then corrected himself: ED-1673, which already modifies ED-1607 and limits Endless to its two tmux servers, will be superseded. An accepted decision is retired by a newer decision that supersedes it, not by rejection; here the replacement is the decision that Endless's servers run a self-contained config.
 - **Project**: endless
+
+### [2026-12-09] My earlier ED-1673 lesson was wrong: ED-1607 is superseded, ED-1673 stands
+Correction to the lesson 'The tmux layering change supersedes ED-1673'. In the E-1850 brainstorm Mike confirmed he meant ED-1607 (Endless's tmux servers layered over the user's tmux config) is superseded rather than rejected. ED-1708 supersedes ED-1607. ED-1673 (Endless works only on its two servers, reached by socket path) does not conflict with ED-1708 and stays in force. Retire an accepted decision by superseding it with the newer decision, not by rejecting it.
+- **Project**: endless
