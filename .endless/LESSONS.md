@@ -8648,3 +8648,7 @@ In the E-1850 brainstorm I described Mike's idea as moving his tmux config out o
 ### [2026-12-09] Treat a decision Mike has overturned in a task's context as dead
 In the E-1850 brainstorm, Mike's 2026-12-09 update in the task context said Endless's tmux servers no longer source the user's tmux config, which overturns ED-1607's layering. I still cited ED-1607 ('ED-1607 says endless setup installs...') as if it were live. Mike: 'As I said, ED-1607 should be rejected.' When a task's context records that Mike changed direction from a decision, reason from the new direction, not the decision.
 - **Project**: endless
+
+### [2026-12-09] The tmux layering change supersedes ED-1673, it does not reject ED-1607
+In the E-1850 brainstorm Mike first said ED-1607 (Endless's tmux servers layered over the user's tmux config) should be rejected, then corrected himself: ED-1673, which already modifies ED-1607 and limits Endless to its two tmux servers, will be superseded. An accepted decision is retired by a newer decision that supersedes it, not by rejection; here the replacement is the decision that Endless's servers run a self-contained config.
+- **Project**: endless
