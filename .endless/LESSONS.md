@@ -8660,3 +8660,7 @@ Correction to the lesson 'The tmux layering change supersedes ED-1673'. In the E
 ### [2026-12-10] Decided-without-asking lines must read as plain sentences
 While planning E-2254 (group type, epic objective/strategy), I listed under 'Decided without asking': 'No endless group command group: --type group files one.' Mike said the wording did not make sense. The line packed a jargon fragment ('command group') and an elliptical clause into one line. In that plan's open-question message, a decided item needed to say plainly what exists and what the user types, e.g. 'There is no endless group subcommand like endless epic; you file a group with endless task add --type group.'
 - **Project**: endless
+
+### [2026-12-10] E-2504 contemplates epics and groups, not a separate 'group' concept
+While planning E-2254, I framed the name clash with E-2504's 'group projects' as two different things competing for the word 'group', and said E-2504 would 'lose the word group'. Mike corrected this: E-2504 was filed explicitly contemplating epics and groups, so the epic or group task types apply to E-2504 (epic more often than group). There is no clash for that task to resolve; read a related task's intent before calling its terminology a conflict.
+- **Project**: endless
