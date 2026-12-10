@@ -1,0 +1,1 @@
+The harness asserts no longer run commands and new verify.sh suites are forbidden
