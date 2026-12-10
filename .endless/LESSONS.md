@@ -8656,3 +8656,7 @@ In the E-1850 brainstorm Mike first said ED-1607 (Endless's tmux servers layered
 ### [2026-12-09] My earlier ED-1673 lesson was wrong: ED-1607 is superseded, ED-1673 stands
 Correction to the lesson 'The tmux layering change supersedes ED-1673'. In the E-1850 brainstorm Mike confirmed he meant ED-1607 (Endless's tmux servers layered over the user's tmux config) is superseded rather than rejected. ED-1708 supersedes ED-1607. ED-1673 (Endless works only on its two servers, reached by socket path) does not conflict with ED-1708 and stays in force. Retire an accepted decision by superseding it with the newer decision, not by rejecting it.
 - **Project**: endless
+
+### [2026-12-10] Decided-without-asking lines must read as plain sentences
+While planning E-2254 (group type, epic objective/strategy), I listed under 'Decided without asking': 'No endless group command group: --type group files one.' Mike said the wording did not make sense. The line packed a jargon fragment ('command group') and an elliptical clause into one line. In that plan's open-question message, a decided item needed to say plainly what exists and what the user types, e.g. 'There is no endless group subcommand like endless epic; you file a group with endless task add --type group.'
+- **Project**: endless
