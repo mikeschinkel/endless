@@ -61,7 +61,7 @@ linked to it.
 
 ## Decisions
 
-ED-1611 and ED-1612 are accepted; ED-1610 is still proposed.
+All three are accepted.
 
 
 - ED-1610: an epic carries objective and strategy rows, required to claim or
@@ -78,4 +78,6 @@ ED-1611 and ED-1612 are accepted; ED-1610 is still proposed.
   ED-1550. It covers the group type, the objective and strategy rows with the
   claim/spawn check, the container states and four sections in the status
   views, and sorting the open epics. It implements all three decisions.
-  E-2255 and E-2256 were folded into it and superseded.
+  E-2255 and E-2256 were folded into it and superseded. It has since become a
+  plan task, spawned 2026-12-10, whose analysis holds the first-pass open
+  questions.
