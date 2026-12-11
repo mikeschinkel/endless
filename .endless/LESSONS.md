@@ -8672,3 +8672,7 @@ While planning E-2254, I listed 'ED-1611 has to change' as a con of a group crit
 ### [2026-12-11] Scope of a planning task is the user's call, not mine
 While planning E-2254, Mike said priming should go, and I replied that removing it was 'a decision beyond E-2254' and suggested a separate brainstorm task. Mike said that is not my call, and pointed at ED-1550 (filing is the exception; fold into open tasks). When the user makes a decision during planning, record it in the current task (and as a decision if it passes the tests) instead of deferring it to a newly filed task; whether follow-up work is filed separately is the user's choice.
 - **Project**: endless
+
+### [2026-12-11] Say 'command', not 'verb', for a CLI command
+While explaining E-1606 (verify seed/fixtures) to Mike, I called a proposed 'endless verify seed' command a 'seed verb', echoing the task's own title. Mike said this is very confusing because Endless has its own 'verb' command (endless verb, verbs.jsonl), so 'verb' reads as that feature. Say 'command' when meaning a CLI command, and reword task titles/descriptions that use 'verb' that way.
+- **Project**: endless
