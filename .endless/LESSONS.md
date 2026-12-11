@@ -8664,3 +8664,7 @@ While planning E-2254 (group type, epic objective/strategy), I listed under 'Dec
 ### [2026-12-10] E-2504 contemplates epics and groups, not a separate 'group' concept
 While planning E-2254, I framed the name clash with E-2504's 'group projects' as two different things competing for the word 'group', and said E-2504 would 'lose the word group'. Mike corrected this: E-2504 was filed explicitly contemplating epics and groups, so the epic or group task types apply to E-2504 (epic more often than group). There is no clash for that task to resolve; read a related task's intent before calling its terminology a conflict.
 - **Project**: endless
+
+### [2026-12-11] Changing a decision is not a con
+While planning E-2254, I listed 'ED-1611 has to change' as a con of a group criteria row, and earlier cited decision wording as a cost in other options. Mike said this has been a continuous problem: any decision can be changed when we recognize a better one, so needing to change a decision is never a con of an option. The planning guide already says so; in question tables, name what the change actually costs, or write none.
+- **Project**: endless
