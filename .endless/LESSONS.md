@@ -8688,3 +8688,7 @@ While planning E-2254, on whether a group needs a criteria row, Mike wrote 'we c
 ### [2026-12-11] Fixture options framed as SQL-only
 In the E-1606 brainstorm (whether verify needs fixtures and a seed command), I listed a 'captured SQLite snapshot' among fixture options, which implied fixtures are SQL. Mike pushed back: verify is meant to be extracted for any AI and any project (E-1793), so an option list for a generic mechanism should not assume Endless's own storage. Reason: options framed around this project's internals mislead the PRODUCT discussion.
 - **Project**: endless
+
+### [2026-12-11] Past verify suites are research input, not remediation targets
+In the E-1606 brainstorm I proposed a remediation pass over the ~119 legacy verify suites that write SQL directly. Mike said past suites are water under the bridge: we study them for research, and future bugfix tasks handle any real breakage they hid. Scope: this was about legacy verify suites in E-1606; don't propose fixing them as part of verify design work.
+- **Project**: endless
