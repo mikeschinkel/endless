@@ -8680,3 +8680,7 @@ While explaining E-1606 (verify seed/fixtures) to Mike, I called a proposed 'end
 ### [2026-12-11] A one-task choice is not a decision record
 While planning E-2254, Mike decided priming should be removed, and I recorded it as decision ED-1709. Mike said that is a task decision, not an architectural one, and had me reject it. A choice that one task carries out (remove feature X) belongs in that task's brief or plan, not in endless decision add, even when it passes the three tests on a loose reading.
 - **Project**: endless
+
+### [2026-12-11] Agents carry the burden of optional fields, not users
+While planning E-2254, on whether a group needs a criteria row, Mike wrote 'we could make it an option for users but not for agents' and I inverted it into 'only the user can write it; agents read it', and recommended that. Mike meant the opposite: optional for the user, required of agents, because agents take the path of least resistance and should shoulder the burden. Restate a user's proposal back before building an option on it when its direction (who may vs. who must) is ambiguous.
+- **Project**: endless
