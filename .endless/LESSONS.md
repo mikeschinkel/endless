@@ -8684,3 +8684,7 @@ While planning E-2254, Mike decided priming should be removed, and I recorded it
 ### [2026-12-11] Agents carry the burden of optional fields, not users
 While planning E-2254, on whether a group needs a criteria row, Mike wrote 'we could make it an option for users but not for agents' and I inverted it into 'only the user can write it; agents read it', and recommended that. Mike meant the opposite: optional for the user, required of agents, because agents take the path of least resistance and should shoulder the burden. Restate a user's proposal back before building an option on it when its direction (who may vs. who must) is ambiguous.
 - **Project**: endless
+
+### [2026-12-11] Fixture options framed as SQL-only
+In the E-1606 brainstorm (whether verify needs fixtures and a seed command), I listed a 'captured SQLite snapshot' among fixture options, which implied fixtures are SQL. Mike pushed back: verify is meant to be extracted for any AI and any project (E-1793), so an option list for a generic mechanism should not assume Endless's own storage. Reason: options framed around this project's internals mislead the PRODUCT discussion.
+- **Project**: endless
