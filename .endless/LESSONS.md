@@ -8676,3 +8676,7 @@ While planning E-2254, Mike said priming should go, and I replied that removing 
 ### [2026-12-11] Say 'command', not 'verb', for a CLI command
 While explaining E-1606 (verify seed/fixtures) to Mike, I called a proposed 'endless verify seed' command a 'seed verb', echoing the task's own title. Mike said this is very confusing because Endless has its own 'verb' command (endless verb, verbs.jsonl), so 'verb' reads as that feature. Say 'command' when meaning a CLI command, and reword task titles/descriptions that use 'verb' that way.
 - **Project**: endless
+
+### [2026-12-11] A one-task choice is not a decision record
+While planning E-2254, Mike decided priming should be removed, and I recorded it as decision ED-1709. Mike said that is a task decision, not an architectural one, and had me reject it. A choice that one task carries out (remove feature X) belongs in that task's brief or plan, not in endless decision add, even when it passes the three tests on a loose reading.
+- **Project**: endless
